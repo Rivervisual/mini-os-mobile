@@ -215,6 +215,40 @@ echo "[autostart] os-init launched (pid=$!)"
   /bin/busybox mdev -s 2>/dev/null || true
   fix_dev_perms
   echo "[wifi] init sequence done" >> /tmp/wifi.log
+  # 9a. Auto-connect Wi-Fi (idempotent; aktif jika $CACHE/wpa_supplicant.conf tersedia)
+  if [ -f "$CACHE/wpa_supplicant.conf" ] && command -v wpa_supplicant >/dev/null 2>&1; then
+    ip link set wlan0 up 2>/dev/null || true
+    if ! pidof wpa_supplicant >/dev/null 2>&1; then
+      wpa_supplicant -B -i wlan0 -c "$CACHE/wpa_supplicant.conf" >> /tmp/wifi.log 2>&1 || true
+      sleep 2
+    fi
+    if command -v udhcpc >/dev/null 2>&1 && ! ip -4 addr show wlan0 2>/dev/null | grep -q "inet "; then
+      udhcpc -i wlan0 -b -q >> /tmp/wifi.log 2>&1 || true
+    fi
+  fi
+  # 9b. Persistensi NAT (ip_forward=1 + iptables MASQUERADE & FORWARD untuk dock0 <-> wlan0)
+  echo 1 > /proc/sys/net/ipv4/ip_forward 2>/dev/null || true
+  if command -v iptables >/dev/null 2>&1 && iptables -L -n >/dev/null 2>&1; then
+    iptables -t nat -C POSTROUTING -s 192.168.250.0/24 -o wlan0 -j MASQUERADE 2>/dev/null \
+      || iptables -t nat -A POSTROUTING -s 192.168.250.0/24 -o wlan0 -j MASQUERADE >> /tmp/wifi.log 2>&1 || true
+    iptables -C FORWARD -i dock0 -o wlan0 -j ACCEPT 2>/dev/null \
+      || iptables -A FORWARD -i dock0 -o wlan0 -j ACCEPT >> /tmp/wifi.log 2>&1 || true
+    iptables -C FORWARD -i wlan0 -o dock0 -m state --state RELATED,ESTABLISHED -j ACCEPT 2>/dev/null \
+      || iptables -A FORWARD -i wlan0 -o dock0 -m state --state RELATED,ESTABLISHED -j ACCEPT >> /tmp/wifi.log 2>&1 || true
+  fi
+  # 9c. Pastikan gpu-overlay Mali-G76 terpasang di /var/lib/dockdroid/overlays/gpu-overlay
+  if [ -f "$CACHE/gpu-overlay/lib64/egl/libEGL_mali.so" ] && [ ! -f /var/lib/dockdroid/overlays/gpu-overlay/lib64/egl/libEGL_mali.so ]; then
+    mkdir -p /var/lib/dockdroid/overlays/gpu-overlay
+    cp -a "$CACHE/gpu-overlay/." /var/lib/dockdroid/overlays/gpu-overlay/ 2>> /tmp/wifi.log || true
+  fi
+  # 9d. Jalankan dhcpd_mini pada bridge dock0 begitu interface muncul
+  if [ -x "$CACHE/dhcpd_mini" ]; then
+    w=0
+    while [ $w -lt 60 ] && [ ! -d /sys/class/net/dock0 ]; do sleep 1; w=$((w + 1)); done
+    if [ -d /sys/class/net/dock0 ] && ! pidof dhcpd_mini >/dev/null 2>&1; then
+      "$CACHE/dhcpd_mini" dock0 >> /tmp/dhcpd.log 2>&1 &
+    fi
+  fi
   # Wait for DockDroid guest.pid and ensure static IPv4 stays on eth0 (netd may flush it)
   for i in 1 2 3 4 5 6 7 8 9 10 11 12; do
     if [ -f /run/dockdroid/guest.pid ]; then

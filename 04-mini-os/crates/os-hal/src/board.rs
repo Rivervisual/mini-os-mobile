@@ -107,9 +107,9 @@ impl Board {
             DoorStatus::Ready("vendor-gpu-sysfs")
         } else if Path::new("/dev/dri/renderD128").exists() {
             DoorStatus::Ready("drm-render")
-        } else if Path::new("/dev/kgsl-3d0").exists() {
+        } else if crate::soc::qcom::probe::has_kgsl_gpu() {
             DoorStatus::Ready("kgsl")
-        } else if Path::new("/dev/mali0").exists() {
+        } else if crate::soc::mtk::probe::has_mali_gpu() {
             DoorStatus::Ready("mali-kernel")
         } else {
             DoorStatus::Absent
@@ -170,7 +170,7 @@ impl Board {
             } else {
                 DoorStatus::Ready("linux-wlan")
             }
-        } else if d.wifi_driver == "wcnss" && Path::new("/sys/class/wcnss/wcnss_wlan/dev").exists() {
+        } else if d.wifi_driver == "wcnss" && crate::soc::qcom::probe::has_wcnss_wlan() {
             DoorStatus::Degraded("wcnss belum aktif".into())
         } else {
             DoorStatus::Absent

@@ -73,11 +73,11 @@ pub fn classify_input_name(name: &str) -> (bool, bool, bool) {
     let n = name.to_ascii_lowercase();
     let is_touch = n.contains("touch") || n.contains("ft5") || n.contains("gt9") || n.contains("synaptics") || n.contains("goodix");
     let is_keys = n.contains("gpio-keys")
-        || n.contains("qpnp_pon")
         || n.contains("pwrkey")
         || n.contains("button")
         || n.contains("key")
-        || n.contains("kpd");
+        || crate::soc::qcom::probe::is_keys_input(&n)
+        || crate::soc::mtk::probe::is_keys_input(&n);
     let is_ptr_kbd = n.contains("mouse") || n.contains("trackpad") || n.contains("keyboard") || n.contains("hid");
     (is_touch, is_keys, is_ptr_kbd)
 }
@@ -169,7 +169,7 @@ pub fn probe_thermal() -> DoorStatus {
 pub fn probe_gnss() -> DoorStatus {
     if has_dir_entry_prefix("/dev", "gnss") || Path::new("/sys/class/gnss").exists() {
         DoorStatus::Ready("linux-gnss")
-    } else if Path::new("/dev/stpgps").exists() {
+    } else if crate::soc::mtk::probe::has_gnss_node() {
         DoorStatus::Ready("mtk-stpgps")
     } else {
         DoorStatus::Absent
@@ -204,7 +204,7 @@ pub fn probe_ir_fm() -> DoorStatus {
     let has_ir = has_dir_entry_prefix("/dev", "lirc") || Path::new("/sys/class/leds/infrared").exists();
     let has_fm = has_dir_entry_prefix("/dev", "radio")
         || has_dir_entry_prefix("/sys/class/video4linux", "radio")
-        || Path::new("/dev/fm").exists();
+        || crate::soc::mtk::probe::has_fm_node();
     match (has_ir, has_fm) {
         (true, true) => DoorStatus::Ready("ir+fm"),
         (true, false) => DoorStatus::Ready("ir"),

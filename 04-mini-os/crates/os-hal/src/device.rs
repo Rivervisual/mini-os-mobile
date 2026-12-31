@@ -60,6 +60,8 @@ pub struct Device {
     pub bt_driver: String,
     /// Backend kamera (`"v4l2"`, `"hal3"`, `"none"`, atau kosong).
     pub camera_backend: String,
+    /// Pemetaan sumbu accelerometer ke layar (`"portrait"`, `"rot90"`, `"rot180"`, `"rot270"`).
+    pub sensor_axis: String,
     pub usb_serial: String,
 }
 
@@ -94,6 +96,7 @@ impl Default for Device {
             modem_driver: String::new(),
             bt_driver: String::new(),
             camera_backend: String::new(),
+            sensor_axis: "portrait".into(),
             usb_serial: "minios".into(),
         }
     }
@@ -145,6 +148,7 @@ impl Device {
                 "modem_driver" => d.modem_driver = value.into(),
                 "bt_driver" => d.bt_driver = value.into(),
                 "camera_backend" => d.camera_backend = value.into(),
+                "sensor_axis" => d.sensor_axis = value.into(),
                 "usb_serial" => d.usb_serial = value.into(),
                 _ => {}
             }
@@ -223,7 +227,27 @@ impl Device {
                 self.camera_backend
             ));
         }
+        if !self.sensor_axis.is_empty()
+            && !matches!(self.sensor_axis.as_str(), "portrait" | "rot90" | "rot180" | "rot270")
+        {
+            issues.push(format!(
+                "sensor_axis '{}' tidak dikenal (harus portrait|rot90|rot180|rot270)",
+                self.sensor_axis
+            ));
+        }
         issues
+    }
+
+    /// Petakan percepatan `(ax, ay)` (m/s²) ke koordinat layar ter-normalisasi `(-1.0..=1.0)`
+    /// sesuai orientasi pemasangan sensor pada `device.toml` (`sensor_axis`).
+    pub fn map_accel_dot(&self, ax: f32, ay: f32) -> (f32, f32) {
+        let (rx, ry) = match self.sensor_axis.as_str() {
+            "rot90" => (-ay, ax),
+            "rot180" => (ax, -ay),
+            "rot270" => (ay, -ax),
+            _ => (-ax, ay), // "portrait" (default Android modern)
+        };
+        ((rx / 9.81).clamp(-1.0, 1.0), (ry / 9.81).clamp(-1.0, 1.0))
     }
 
     /// Hitung DPI Android agar tampilan HP selalu proporsional (`sw360dp`),
@@ -340,10 +364,21 @@ mod tests {
         assert_eq!(d.wifi_driver, "wcnss");
         assert_eq!(d.audio_hal, "msm8937");
         assert_eq!(d.camera_backend, "v4l2");
+        assert_eq!(d.sensor_axis, "rot90");
         assert!(d.has_feature("wifi"));
         assert!(d.validate().is_empty(), "mi8937 validate errors: {:?}", d.validate());
         let scoped = Device::parse("features = \"display touch wifi\"");
         assert!(scoped.has_feature("wifi") && !scoped.has_feature("modem"));
+    }
+
+    #[test]
+    fn maps_accel_dot_axes() {
+        let p = Device::parse("sensor_axis = \"portrait\"");
+        assert_eq!(p.map_accel_dot(9.81, -9.81), (-1.0, -1.0));
+        let r90 = Device::parse("sensor_axis = \"rot90\"");
+        assert_eq!(r90.map_accel_dot(9.81, -9.81), (1.0, 1.0));
+        let bad = Device::parse("sensor_axis = \"diagonal\"");
+        assert!(bad.validate().iter().any(|e| e.contains("sensor_axis")));
     }
 
     #[test]

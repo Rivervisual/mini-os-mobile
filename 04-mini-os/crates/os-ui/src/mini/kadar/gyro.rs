@@ -133,19 +133,9 @@ impl Jembatan for L {
         let tx = ax - st.tare_x;
         let ty = ay - st.tare_y;
 
-        let (dot_x, dot_y) = if BACKEND.load(Ordering::Relaxed) == 2 {
-            // Pada begonia / MTK portrait standar: X = kiri/kanan, Y = atas/bawah.
-            (
-                (0.5 + (-tx / 9.81).clamp(-1.0, 1.0) * 0.42).clamp(0.08, 0.92),
-                (0.5 + (ty / 9.81).clamp(-1.0, 1.0) * 0.42).clamp(0.08, 0.92),
-            )
-        } else {
-            // Pada Redmi 3S (land): miring kiri/kanan pada -Y, maju/mundur pada X.
-            (
-                (0.5 + (-ty / 9.81).clamp(-1.0, 1.0) * 0.42).clamp(0.08, 0.92),
-                (0.5 + (tx / 9.81).clamp(-1.0, 1.0) * 0.42).clamp(0.08, 0.92),
-            )
-        };
+        let (mx, my) = os_hal::device::Device::get().map_accel_dot(tx, ty);
+        let dot_x = (0.5 + mx * 0.42).clamp(0.08, 0.92);
+        let dot_y = (0.5 + my * 0.42).clamp(0.08, 0.92);
 
         let (gx_off, gx_len) = bar_gyro(gx);
         let (gy_off, gy_len) = bar_gyro(gy);

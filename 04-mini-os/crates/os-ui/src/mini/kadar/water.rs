@@ -30,11 +30,11 @@ fn pastikan_poller() {
                     std::thread::sleep(std::time::Duration::from_millis(250));
                     continue;
                 }
-                let ok = os_hal::sensor_qrtr::stream_accel_gyro(50, |accel, gyro| {
+                let res = os_hal::sensor::stream_accel_gyro(50, |_backend, accel, gyro| {
                     if let Some(a) = accel {
-                        // Pada Redmi 3S (land): miring kiri/kanan pada -Y, tegak pada X.
-                        TILT_X_BITS.store((-a.y).to_bits(), Ordering::Relaxed);
-                        GRAV_Y_BITS.store(a.x.to_bits(), Ordering::Relaxed);
+                        let (mx, my) = os_hal::device::Device::get().map_accel_dot(a.x, a.y);
+                        TILT_X_BITS.store((mx * 9.81).to_bits(), Ordering::Relaxed);
+                        GRAV_Y_BITS.store((my * 9.81).to_bits(), Ordering::Relaxed);
                     }
                     if let Some(g) = gyro {
                         let mag = (g.x * g.x + g.y * g.y + g.z * g.z).sqrt();
@@ -42,7 +42,7 @@ fn pastikan_poller() {
                     }
                     SENSOR_AKTIF.load(Ordering::Relaxed)
                 });
-                if !ok {
+                if res.is_none() {
                     std::thread::sleep(std::time::Duration::from_millis(300));
                 }
             })

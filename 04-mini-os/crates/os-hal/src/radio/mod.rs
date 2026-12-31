@@ -88,7 +88,7 @@ pub fn probe_radio() -> RadioStatus {
         }
         bt_adapters.sort();
     }
-    if bt_adapters.is_empty() && Path::new("/dev/stpbt").exists() {
+    if bt_adapters.is_empty() && crate::soc::mtk::probe::has_bt_node() {
         bt_adapters.push("stpbt".to_string());
     }
 
@@ -97,7 +97,10 @@ pub fn probe_radio() -> RadioStatus {
             let Ok(name) = ent.file_name().into_string() else {
                 continue;
             };
-            if name.starts_with("smd") || name.starts_with("cdc-wdm") || name.starts_with("ttyC") {
+            if crate::soc::qcom::probe::is_modem_dev(&name)
+                || name.starts_with("cdc-wdm")
+                || crate::soc::mtk::probe::is_modem_dev(&name)
+            {
                 modem_nodes.push(format!("/dev/{name}"));
             }
         }

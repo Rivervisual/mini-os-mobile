@@ -13,9 +13,10 @@ ui_width = 720
 ui_height = 2340
 ui_dpi = 440
 
-# GPU & display backend
+# GPU, display & orientasi sensor
 egl = "mali"
 display_backend = "hwc"
+sensor_axis = "portrait"
 
 # Status bootloader & ABI (terverifikasi via getprop)
 abi = "arm64-v8a"

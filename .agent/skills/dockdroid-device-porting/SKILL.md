@@ -70,9 +70,13 @@ Push-Location "e:\1. Project\031 Xiaomi 3S\04-mini-os"
 cargo +stable-x86_64-pc-windows-gnu check --target aarch64-unknown-linux-musl -p os-init
 Pop-Location
 
-# 4. Script & HAL boundary checks
+# 4. Script, HAL boundary, deploy & health-check tools
 powershell -ExecutionPolicy Bypass -File "e:\1. Project\031 Xiaomi 3S\01-ports-target\tools\check_hal_boundaries.ps1"
+python -m py_compile "e:\1. Project\031 Xiaomi 3S\01-ports-target\tools\deploy_os_init.py" "e:\1. Project\031 Xiaomi 3S\01-ports-target\tools\device_health_check.py"
 python -m py_compile "e:\1. Project\031 Xiaomi 3S\01-ports-target\devices\mi8937\scripts\push-gpu-overlay.py"
+# Deploy atomik os-init & verifikasi live HP (1 perintah):
+python "e:\1. Project\031 Xiaomi 3S\01-ports-target\tools\deploy_os_init.py" --bin "04-mini-os\target\aarch64-unknown-linux-musl\ukur\os-init"
+python "e:\1. Project\031 Xiaomi 3S\01-ports-target\tools\device_health_check.py" --host 192.168.7.2
 wsl -d os-project -- bash -n "/mnt/e/1. Project/031 Xiaomi 3S/01-ports-target/tools/install_dockdroid_images.sh"
 wsl -d os-project -- bash -n "/mnt/e/1. Project/031 Xiaomi 3S/01-ports-target/tools/strip_dockdroid_system_wsl.sh"
 ```

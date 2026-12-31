@@ -44,6 +44,10 @@ Push-Location "02-dockdroid"; cargo +stable-x86_64-pc-windows-gnu build --releas
 Push-Location "04-mini-os"; cargo +stable-x86_64-pc-windows-gnu check --target aarch64-unknown-linux-musl -p os-init; Pop-Location
 # Build cepat saat develop (bukan --release): ~2.5 menit bersih / ~22 detik inkremental
 Push-Location "04-mini-os"; cargo +stable-x86_64-pc-windows-gnu build --profile ukur --target aarch64-unknown-linux-musl -p os-init; Pop-Location
+# Deploy atomik + verifikasi 1 perintah + guardrail 1 pintu
+python "01-ports-target\tools\deploy_os_init.py" --bin "04-mini-os\target\aarch64-unknown-linux-musl\ukur\os-init"
+python "01-ports-target\tools\device_health_check.py" --host 192.168.7.2
+powershell -ExecutionPolicy Bypass -File "01-ports-target\tools\check_hal_boundaries.ps1"
 ```
 
 Detail lengkap, checklist porting, dan daftar gap yang belum selesai ada di `.agent/skills/dockdroid-device-porting/SKILL.md` dan `01-ports-target/README.md`.

@@ -60,22 +60,35 @@ if ($SedViolations.Count -gt 0) {
     Write-Host "[OK] Tidak ada sed device.toml di os-init" -ForegroundColor Green
 }
 
-# 3. Peringatan token vendor hardcoded di os-init & os-ui
+# 3. Larang panggilan modul vendor SoC langsung di os-init & os-ui
 $VendorFiles = @()
 $VendorFiles += $InitFiles
 $UiDir = Join-Path $MiniOs "os-ui\src"
 if (Test-Path $UiDir) {
     $VendorFiles += Get-ChildItem -Path $UiDir -Recurse -File -Filter "*.rs"
 }
+$SocBypass = @()
+foreach ($f in $VendorFiles) {
+    $SocBypass += Test-NoCommentMatch -FilePath $f.FullName -Pattern "sensor_qrtr::|soc::(qcom|mtk|exynos|unisoc|kirin|tensor)::"
+}
+if ($SocBypass.Count -gt 0) {
+    Write-Host "[ERROR] Ditemukan panggilan langsung modul SoC vendor di luar os-hal:" -ForegroundColor Red
+    $SocBypass | ForEach-Object { Write-Host "  $_" -ForegroundColor Red }
+    $Failed = $true
+} else {
+    Write-Host "[OK] Tidak ada panggilan langsung sensor_qrtr/soc::<vendor> di os-init/os-ui" -ForegroundColor Green
+}
+
+# 4. Peringatan token vendor hardcoded di os-init & os-ui
 $VendorWarnings = @()
 foreach ($f in $VendorFiles) {
-    $VendorWarnings += Test-NoCommentMatch -FilePath $f.FullName -Pattern "wcnss_wlan|kgsl-3d0|msm8937|7824900"
+    $VendorWarnings += Test-NoCommentMatch -FilePath $f.FullName -Pattern "wcnss_wlan|kgsl-3d0|msm8937|7824900|m_gyro_misc|m_acc_misc|stpbt|stpgps|mt6785|mali0"
 }
 if ($VendorWarnings.Count -gt 0) {
     Write-Host "[WARN] Ditemukan token vendor hardcoded di luar os-hal:" -ForegroundColor Yellow
     $VendorWarnings | ForEach-Object { Write-Host "  $_" -ForegroundColor Yellow }
 } else {
-    Write-Host "[OK] Tidak ada token vendor hardcoded (wcnss_wlan/kgsl-3d0/msm8937/7824900) di os-init/os-ui" -ForegroundColor Green
+    Write-Host "[OK] Tidak ada token vendor hardcoded (QCOM/MTK) di os-init/os-ui" -ForegroundColor Green
 }
 
 if ($Failed) {

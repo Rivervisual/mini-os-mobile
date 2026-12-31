@@ -1,0 +1,8 @@
+# Source kernel Redmi 3S (keluarga MSM8937). Satu baris per bagian:
+# folder-di-dalam-source | alamat repo | nomor commit | folder patch
+. https://github.com/Mi-Thorium/kernel_msm-4.19.git b22b61aa0b3cce1df017905750e5399890234c10 kernel
+drivers/staging/prima https://github.com/Mi-Thorium/vendor_qcom_opensource_wlan_prima.git 7fbe512f0ea8cbaef681e2a54445c56e91fd80dd -
+techpack/xiaomi-msm8937 https://github.com/Mi-Thorium/kernel_techpack_xiaomi-msm8937.git 8bb3e9ba33bec89411a0309ee1c309cc06e55fb5 techpack-xiaomi
+techpack/audio-legacy https://github.com/Mi-Thorium/kernel_techpack_audio-legacy.git 625b3e5d26721f927b68cd6eb8a00c8a242bb418 -
+arch/arm64/boot/dts/xiaomi-msm8937 https://github.com/Mi-Thorium/kernel_devicetree_xiaomi-msm8937.git eca0b0dadbac0713824c3b42a1238c4e983982ae -
+# Dibangun dengan: Alpine 3.25 di WSL, clang 23.1.8, lld 23.1.8, make 4.4.1

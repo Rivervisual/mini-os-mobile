@@ -1,0 +1,39 @@
+<div class="layar">
+  <div class="blok">
+    <div class="besar" data-text="awal"></div>
+    <div class="nama" data-text="nama"></div>
+    <div class="nomor" data-text="nomor"></div>
+  </div>
+  <div class="hk" data-tap="suka" data-kelas="suka:go"><kadar-icon data-name="Heart"></kadar-icon></div>
+  <div class="bk" data-tap="kembali"><kadar-icon data-name="Left"></kadar-icon></div>
+  <div class="data" data-if="ada_data">
+    <div class="lr pendek" data-for="datum"><kadar-icon data-name="{item.ikon}"></kadar-icon><div class="jt"><div class="jn" data-text="item.isi"></div><div class="q" data-text="item.label"></div></div></div>
+  </div>
+  <div class="bicara" data-if="tanpa_data">
+    <div class="q">Minutes talked, last 8 weeks</div>
+    <div class="batang"><div class="btg" data-for="minggu" data-h="item.h" data-kelas="item.kini:kini"></div></div>
+  </div>
+  <div class="aksi">
+    <div class="lr" data-tap="telepon"><kadar-icon data-name="Phone"></kadar-icon><div class="jt"><div class="jn">Call</div><div class="q" data-text="nomor"></div></div></div>
+    <div class="lr" data-tap="pesan"><kadar-icon data-name="Messages"></kadar-icon><div class="jt"><div class="jn">Message</div><div class="q">Waiting for a modem</div></div></div>
+  </div>
+  <div class="deck">
+    <div class="k f1 go" data-tap="telepon"><kadar-icon data-name="Phone"></kadar-icon><div>Call</div></div>
+    <div class="k" data-tap="ubah"><kadar-icon data-name="Edit"></kadar-icon></div>
+    <div class="k" data-tap="bagi"><kadar-icon data-name="Share"></kadar-icon></div>
+  </div>
+</div>
+
+<style>
+  .blok { position: absolute; left: 0; right: 0; top: 0; height: 250px; background: var(--acc34); overflow: hidden; }
+  .besar { position: absolute; right: -10px; top: -40px; font-size: 300px; line-height: 1; opacity: 0.2; }
+  .nama { position: absolute; left: 24px; right: 24px; bottom: 37px; font-size: 40px; letter-spacing: -1.2px; text-overflow: ellipsis; }
+  .nomor { position: absolute; left: 24px; bottom: 20px; font-size: 14px; }
+  .data { position: absolute; left: 12px; right: 12px; top: 262px; }
+  .pendek { height: 48px; }
+  .bicara { position: absolute; left: 24px; right: 24px; top: 272px; }
+  .batang { margin-top: 12px; height: 110px; display: flex; align-items: flex-end; gap: 4px; }
+  .btg { flex: 1; border-radius: 3px; background: var(--acc34); }
+  .kini { background: var(--acc); }
+  .aksi { position: absolute; left: 12px; right: 12px; bottom: 94px; }
+</style>

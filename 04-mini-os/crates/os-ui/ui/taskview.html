@@ -1,0 +1,42 @@
+<div class="layar">
+  <div class="ram"><div class="angka" data-text="ram_angka" data-anim="ya"></div><div class="satuan" data-text="ram_satuan"></div></div>
+  <div class="kosong" data-if="kosong">
+    <kadar-icon class="ik" data-name="Layers"></kadar-icon>
+    <div class="judul">No open apps</div>
+    <div class="q ket">Apps you leave open wait here</div>
+  </div>
+  <div class="lb" data-for="label" data-x="item.x" data-y="item.y" data-w="item.w" data-alpha="item.a">
+    <kadar-icon class="i20" data-if="item.ada_ikon" data-name="{item.ikon}"></kadar-icon>
+    <div class="i20" data-if="item.apk"></div>
+    <div class="nm" data-text="item.nama"></div>
+    <kadar-icon class="i16 q" data-if="item.semat" data-name="Pin"></kadar-icon>
+    <div class="q" data-text="item.mb"></div>
+  </div>
+  <div class="kartu" data-for="kartu" data-x="item.x" data-y="item.y" data-w="item.w" data-h="item.h" data-tap="buka:item.i"></div>
+  <div class="pita">
+    <div class="ruas" data-for="ruas" data-x="item.x" data-w="item.w" data-tint="item.warna" data-terbalik="item.pekat"><div data-if="item.lebar" data-text="item.nama"></div></div>
+    <div class="ruas bebas" data-x="bebas_x" data-w="bebas_w"><div data-if="bebas_lebar">Free</div></div>
+  </div>
+  <div class="deck">
+    <div class="k f1" data-if="kosong" data-tap="kembali">Back to Start</div>
+    <div class="k f1 go" data-if="ada" data-tap="tutup"><kadar-icon data-name="Close"></kadar-icon><div>Close all</div></div>
+    <div class="k" data-if="ada" data-kelas="semat:on" data-tap="semat"><kadar-icon data-name="Pin"></kadar-icon></div>
+  </div>
+</div>
+
+<style>
+  .ram { position: absolute; left: 24px; top: 36px; display: flex; align-items: flex-end; }
+  .angka { margin-left: -3.6px; font-size: 72px; letter-spacing: -3.96px; line-height: 1; font-variant-numeric: tabular-nums; }
+  .satuan { font-size: 26px; line-height: 1; letter-spacing: -0.52px; margin-left: 8px; padding-bottom: 9px; }
+  .kosong { position: absolute; left: 20px; top: 230px; display: flex; flex-direction: column; }
+  .ik { width: 96px; height: 96px; color: var(--ter); }
+  .judul { margin-top: 20px; font-size: 20px; }
+  .ket { margin-top: 4px; font-size: 13px; }
+  .lb { position: absolute; height: 20px; display: flex; align-items: center; gap: 7px; font-size: 14px; }
+  .nm { flex: 1; min-width: 0; font-size: 14px; line-height: 1.25; text-overflow: ellipsis; }
+  .i16 { width: 16px; height: 16px; }
+  .kartu { position: absolute; border-radius: 14px; background: var(--card); }
+  .pita { position: absolute; left: 12px; right: 12px; bottom: 96px; height: 40px; }
+  .ruas { position: absolute; top: 0; height: 40px; border-radius: 5px; padding: 12px 8px; font-size: 12px; line-height: 1.25; overflow: hidden; }
+  .bebas { background: var(--card); color: var(--sec); }
+</style>

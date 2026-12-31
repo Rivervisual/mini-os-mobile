@@ -1,0 +1,13 @@
+target/
+*.img
+*.simg
+*.cpio.gz
+*.tar.gz
+*.log
+vendor-blobs/
+waydroid-images/
+apks/
+tools/out/
+
+__pycache__/
+*.pyc

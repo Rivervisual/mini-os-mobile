@@ -1,0 +1,11 @@
+{
+  "_note": "TEMPLATE PLACEHOLDER — baca nilai asli dari boot.img bawaan HP (jangan ditebak).",
+  "header_version": "TODO",
+  "page_size": "TODO",
+  "base": "TODO",
+  "kernel_offset": "TODO",
+  "ramdisk_offset": "TODO",
+  "second_offset": "TODO",
+  "tags_offset": "TODO",
+  "cmdline": "TODO"
+}

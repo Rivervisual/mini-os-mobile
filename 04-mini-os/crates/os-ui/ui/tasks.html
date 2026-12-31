@@ -1,0 +1,40 @@
+<div class="layar">
+  <div class="hero">
+    <div class="angka" data-text="sisa"></div>
+    <div class="info"><div>left today</div><div class="q sub" data-text="ringkas"></div></div>
+  </div>
+  <div class="daftar" data-scroll="">
+    <div class="baris" data-for="butir" data-tap="baris:item.i">
+      <div class="isi penuh" data-if="item.selesai" data-tint="item.tint">
+        <div class="t"><div class="pudar" data-text="item.nama"></div><div class="kanan"><kadar-icon data-name="Check"></kadar-icon></div></div>
+      </div>
+      <div class="isi" data-if="item.belum">
+        <kadar-track data-value="item.isi">
+          <div class="t"><div data-text="item.nama"></div><div class="kanan persen" data-text="item.persen"></div></div>
+        </kadar-track>
+      </div>
+    </div>
+  </div>
+  <div class="deck">
+    <div class="k f1 pergi" data-tap="tambah"><kadar-icon data-name="Plus"></kadar-icon><div>Add a task</div></div>
+    <div class="k" data-if="ada_selesai" data-tap="bersih"><kadar-icon data-name="Trash"></kadar-icon></div>
+  </div>
+</div>
+
+<style>
+  .hero { position: absolute; left: 24px; right: 24px; top: 36px; display: flex; align-items: center; gap: 12px; }
+  .angka { margin-left: -5px; font-size: 104px; line-height: 1; letter-spacing: -5.72px; font-variant-numeric: tabular-nums; }
+  .info { font-size: 20px; }
+  .sub { margin-top: 4px; font-size: 13px; }
+  .daftar { position: absolute; left: 12px; right: 12px; top: 152px; bottom: 98px; display: flex; flex-direction: column; gap: 4px; }
+  .baris { position: relative; height: 56px; flex: 0; }
+  .isi { position: relative; height: 56px; }
+  .penuh { border-radius: 7px; }
+  .isi .lay { height: 56px; background: var(--base); border-radius: 7px; }
+  .isi .lay.acc { background: var(--acc); color: var(--on); }
+  .t { position: absolute; left: 12px; right: 12px; top: 0; height: 56px; display: flex; align-items: center; gap: 12px; font-size: 16px; }
+  .pudar { opacity: 0.7; text-decoration: line-through; }
+  .kanan { margin-left: 0px; position: absolute; right: 0; top: 16px; }
+  .persen { top: 20px; font-size: 13px; opacity: 0.75; }
+  .pergi { background: var(--acc); color: var(--on); }
+</style>

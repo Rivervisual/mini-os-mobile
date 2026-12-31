@@ -1,0 +1,41 @@
+<div class="layar">
+  <div class="bidang" data-tap="geser">
+    <kadar-level data-value="isi">
+      <div class="hd masuk"><div>Keep free</div><div class="small">Drag to choose how much</div></div>
+      <div class="angka"><div data-text="mb"></div><div class="satuan">MB</div></div>
+      <div class="kini" data-text="kini"></div>
+    </kadar-level>
+  </div>
+  <div class="bk" data-tap="kembali"><kadar-icon data-name="Left"></kadar-icon></div>
+  <div class="daftar">
+    <div class="q cap" data-if="ada">Would close, oldest first</div>
+    <div class="q cap besar" data-if="kosong">Nothing needs closing.</div>
+    <div class="tr" data-for="app">
+      <kadar-track data-value="item.isi">
+        <kadar-icon data-name="{item.ikon}"></kadar-icon>
+        <div class="nm" data-text="item.nama"></div>
+        <div class="ek" data-text="item.sub"></div>
+      </kadar-track>
+    </div>
+  </div>
+  <div class="deck"><div class="k f1 go" data-tap="bebaskan"><kadar-icon data-name="Memory"></kadar-icon><div>Free it now</div></div></div>
+</div>
+
+<style>
+  .bidang { position: absolute; left: 0; right: 0; top: 0; bottom: 250px; }
+  .angka { position: absolute; left: 24px; top: 140px; margin-left: -4.8px; display: flex; font-size: 96px; line-height: 1; letter-spacing: -5.28px; font-variant-numeric: tabular-nums; }
+  .satuan { margin-top: 57px; margin-left: 3px; font-size: 30px; }
+  .kini { position: absolute; left: 24px; top: 250px; }
+  .small { opacity: 1; }
+  .acc .small { color: inherit; }
+  .daftar { position: absolute; left: 12px; right: 12px; bottom: 98px; height: 142px; }
+  .cap { padding: 8px 12px; }
+  .besar { font-size: 14px; }
+  .tr { position: relative; height: 48px; margin-bottom: 4px; }
+  .tr .lay { background: var(--card); border-radius: 7px; display: flex; align-items: center; padding: 0 12px; gap: 12px; }
+  .tr .lay.acc { background: var(--acc34); color: var(--fg); }
+  .tr kadar-icon { width: 20px; height: 20px; }
+  .nm { flex: 1; font-size: 16px; line-height: 1.25; text-overflow: ellipsis; }
+  .ek { font-size: 13px; line-height: 1.25; opacity: 0.75; }
+  .go { background: var(--acc); color: var(--on); }
+</style>

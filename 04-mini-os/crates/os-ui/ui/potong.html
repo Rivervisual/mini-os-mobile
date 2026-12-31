@@ -1,0 +1,24 @@
+<div class="tembus">
+  <div class="hd"><div data-text="judul"></div><div class="small q" data-text="sub"></div></div>
+  <div class="bingkai" data-x="x" data-w="w" data-h="h">
+    <div class="tirai ta" data-h="atas"></div>
+    <div class="tirai tb" data-h="bawah"></div>
+    <div class="tepi" data-y="y_atas" data-tap="atas"><div class="garis"></div><div class="pegang"></div></div>
+    <div class="tepi" data-y="y_bawah" data-tap="bawah"><div class="garis"></div><div class="pegang"></div></div>
+  </div>
+  <div class="deck">
+    <div class="k f1 go" data-tap="simpan"><kadar-icon data-name="Check"></kadar-icon><div>Save</div></div>
+    <div class="k" data-tap="bagi"><kadar-icon data-name="Share"></kadar-icon></div>
+    <div class="k" data-tap="buang"><kadar-icon data-name="Trash"></kadar-icon></div>
+  </div>
+</div>
+
+<style>
+  .bingkai { position: absolute; top: 108px; }
+  .tirai { position: absolute; left: 0; right: 0; background: var(--base); opacity: 0.82; }
+  .ta { top: 0; }
+  .tb { bottom: 0; }
+  .tepi { position: absolute; left: 0; right: 0; height: 36px; margin-top: -18px; }
+  .garis { position: absolute; left: 0; right: 0; top: 16px; height: 4px; background: var(--acc); }
+  .pegang { position: absolute; left: 50%; margin-left: -28px; top: 10px; width: 56px; height: 16px; border-radius: 6px; background: var(--acc); }
+</style>

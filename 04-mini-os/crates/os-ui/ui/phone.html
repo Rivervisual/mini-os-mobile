@@ -1,0 +1,60 @@
+<div class="layar">
+  <div class="hd"><div>Phone</div><div class="small q" data-text="sub"></div></div>
+  <div class="cocok">
+    <div class="orang" data-for="hasil" data-tap="orang:item.i">
+      <div class="av" data-tint="item.kadar" data-terbalik="item.pekat"><div data-text="item.awal"></div></div>
+      <div class="jt"><div class="nm" data-text="item.nama"></div><div class="q" data-text="item.nomor"></div></div>
+    </div>
+    <div class="k" data-if="simpan_baru" data-tap="simpan"><kadar-icon data-name="UserPlus"></kadar-icon><div>Add to contacts</div></div>
+  </div>
+  <div class="nomor" data-if="pendek" data-text="nomor"></div>
+  <div class="nomor sedang" data-if="sedang" data-text="nomor"></div>
+  <div class="nomor panjang" data-if="panjang" data-text="nomor"></div>
+  <div class="nomor kosong" data-if="tanpa_nomor">Enter a number</div>
+  <div class="hapus" data-if="ada_nomor" data-tap="hapus"><kadar-icon data-name="Backspace"></kadar-icon></div>
+  <div class="papan">
+    <div class="deret">
+    <div class="tombol" data-tap="angka:0"><div class="digit">1</div><div class="q huruf"></div></div>
+    <div class="tombol" data-tap="angka:1"><div class="digit">2</div><div class="q huruf">ABC</div></div>
+    <div class="tombol" data-tap="angka:2"><div class="digit">3</div><div class="q huruf">DEF</div></div>
+    </div>
+    <div class="deret">
+    <div class="tombol" data-tap="angka:3"><div class="digit">4</div><div class="q huruf">GHI</div></div>
+    <div class="tombol" data-tap="angka:4"><div class="digit">5</div><div class="q huruf">JKL</div></div>
+    <div class="tombol" data-tap="angka:5"><div class="digit">6</div><div class="q huruf">MNO</div></div>
+    </div>
+    <div class="deret">
+    <div class="tombol" data-tap="angka:6"><div class="digit">7</div><div class="q huruf">PQRS</div></div>
+    <div class="tombol" data-tap="angka:7"><div class="digit">8</div><div class="q huruf">TUV</div></div>
+    <div class="tombol" data-tap="angka:8"><div class="digit">9</div><div class="q huruf">WXYZ</div></div>
+    </div>
+    <div class="deret">
+    <div class="tombol" data-tap="angka:9"><div class="digit">*</div><div class="q huruf"></div></div>
+    <div class="tombol" data-tap="angka:10"><div class="digit">0</div><div class="q huruf"></div></div>
+    <div class="tombol" data-tap="angka:11"><div class="digit">#</div><div class="q huruf"></div></div>
+    </div>
+  </div>
+  <div class="deck">
+    <div class="k f1 go" data-tap="telepon"><kadar-icon data-name="Phone"></kadar-icon></div>
+    <div class="k on" data-tap="tab:0"><kadar-icon data-name="Dialpad"></kadar-icon></div>
+    <div class="k" data-tap="tab:2"><kadar-icon data-name="Users"></kadar-icon></div>
+    <div class="k" data-tap="tab:1"><kadar-icon data-name="Clock"></kadar-icon></div>
+  </div>
+</div>
+
+<style>
+  .cocok { position: absolute; left: 12px; right: 12px; top: 96px; display: flex; flex-direction: column; gap: 4px; }
+  .orang { height: 56px; flex: 0; border-radius: 7px; background: var(--card); display: flex; align-items: center; gap: 12px; padding: 0 8px; }
+  .av { width: 40px; height: 40px; border-radius: 7px; font-size: 20px; display: flex; justify-content: center; align-items: center; }
+  .nm { font-size: 14px; line-height: 1.25; text-overflow: ellipsis; }
+  .nomor { position: absolute; left: 64px; right: 64px; bottom: 348px; height: 64px; display: flex; justify-content: center; align-items: center; font-size: 44px; letter-spacing: -0.88px; }
+  .sedang { font-size: 34px; letter-spacing: -0.68px; }
+  .panjang { font-size: 28px; letter-spacing: -0.56px; }
+  .kosong { font-size: 16px; letter-spacing: 0; color: var(--ter); }
+  .hapus { position: absolute; right: 12px; bottom: 354px; width: 52px; height: 52px; display: flex; justify-content: center; align-items: center; }
+  .papan { position: absolute; left: 12px; right: 12px; bottom: 98px; height: 242px; display: flex; flex-direction: column; gap: 6px; }
+  .deret { display: flex; gap: 6px; height: 56px; }
+  .tombol { position: relative; flex: 1; height: 56px; border-radius: 14px; background: var(--card); }
+  .digit { position: absolute; left: 0; right: 0; top: 9px; font-size: 24px; line-height: 1.1; text-align: center; }
+  .huruf { position: absolute; left: 0; right: 0; top: 36px; height: 11px; font-size: 10px; letter-spacing: 0.8px; text-align: center; }
+</style>

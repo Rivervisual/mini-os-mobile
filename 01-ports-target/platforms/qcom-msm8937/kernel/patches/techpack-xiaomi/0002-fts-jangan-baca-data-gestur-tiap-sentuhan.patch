@@ -1,0 +1,14 @@
+diff --git a/touchscreen/focaltech_touch/focaltech_core.c b/touchscreen/focaltech_touch/focaltech_core.c
+index 0c8bf07..1517331 100644
+--- a/touchscreen/focaltech_touch/focaltech_core.c
++++ b/touchscreen/focaltech_touch/focaltech_core.c
+@@ -2217,7 +2217,8 @@ static int fts_report_buffer_init(struct fts_ts_data *ts_data)
+ 	int events_num = 0;
+ 
+ 	point_num = FTS_MAX_POINTS_SUPPORT;
+-	ts_data->pnt_buf_size = FTS_TOUCH_DATA_LEN + FTS_GESTURE_DATA_LEN;
++	/* Gestures are read separately, by fts_gesture_readdata(). */
++	ts_data->pnt_buf_size = FTS_TOUCH_DATA_LEN;
+ 	ts_data->point_buf = (u8 *)kzalloc(ts_data->pnt_buf_size + 1, GFP_KERNEL);
+ 	if (!ts_data->point_buf) {
+ 		FTS_ERROR("failed to alloc memory for point buf");

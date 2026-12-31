@@ -1,0 +1,118 @@
+//! Jalur normal: daftar gambar dikirim ke compositor GPU, app Android jadi bidang sendiri.
+
+use std::time::Instant;
+
+use os_ui::canvas::Backbuffer;
+use os_ui::mini::{MiniOs, STATUS_H};
+
+use super::Turn;
+use crate::android::{snapshot, Session, View};
+use crate::gpu_ui::{self, GpuUi};
+use crate::wl_compositor::EmbeddedCompositor;
+
+pub struct GpuPath {
+    client: GpuUi,
+    list: mini_gfx::DrawList,
+    /// Animasi yang sedang diputar program GPU sendiri.
+    playing: bool,
+}
+
+impl GpuPath {
+    pub fn new(device: os_hal::device::Device, canvas: (u32, u32)) -> Self {
+        Self { client: GpuUi::new(device, canvas), list: Default::default(), playing: false }
+    }
+
+    /// `true` bila layar harus digambar ulang (server GPU baru hidup atau mati).
+    pub fn poll(&mut self) -> bool {
+        self.client.poll()
+    }
+
+    pub fn client(&self) -> &GpuUi {
+        &self.client
+    }
+
+    pub fn app_active(&self) -> bool {
+        self.client.app_active()
+    }
+
+    pub fn label(&self) -> String {
+        if self.client.ready() && self.client.frames > 0 {
+            format!("GPU · {} frame", self.client.frames)
+        } else {
+            "CPU (darurat)".into()
+        }
+    }
+
+    /// `false` bila GPU tidak hidup: jalur CPU yang harus menampilkan putaran ini.
+    pub(super) fn present(
+        &mut self,
+        turn: &Turn,
+        os: &mut MiniOs,
+        bb: &mut Backbuffer,
+        mut compositor: Option<&mut EmbeddedCompositor>,
+        session: &mut Session,
+    ) -> bool {
+        if !self.client.ready() {
+            return false;
+        }
+        let android_fg = turn.view != View::Shell;
+        let app = compositor
+            .as_deref()
+            .filter(|_| android_fg && self.client.app_ok())
+            .and_then(|c| c.single_dma_frame());
+        // Selagi GPU memutar animasi, OS tidak perlu mengirim apa pun kecuali disentuh.
+        self.playing &= os.animating_ahead() && !turn.touched && app.is_none();
+        let redraw = !self.playing && (turn.dirty || app.is_some() != self.client.app_active());
+        os.app_plane = app.is_some();
+        // Animasi tutup/Task View memakai potret app: ambil sekali saat shell mulai menimpa.
+        if turn.covered && !session.shell_over_app && app.is_some() {
+            if let Some(comp) = compositor.as_deref_mut() {
+                snapshot(os, comp);
+            }
+        }
+        session.shell_over_app |= turn.covered;
+
+        if redraw && os.animating_ahead() && !turn.touched && app.is_none() && !android_fg {
+            if let Some(frames) = self.build_ahead(os, bb) {
+                self.playing = self.client.play(frames);
+                return self.client.ready();
+            }
+        }
+        if redraw || (app.is_some() && turn.app.committed) {
+            let building = Instant::now();
+            let frame = if redraw { self.build(os, bb) } else { Vec::new() };
+            self.client.note_build(building.elapsed(), frame.len());
+            let placed = app.map(|f| {
+                let full = [0, 0, f.width as i32, f.height as i32];
+                let shown = os.app_rect.unwrap_or([full, [0, STATUS_H, full[2], full[3]]]);
+                (f, shown)
+            });
+            if self.client.present(frame, placed, !turn.app.committed) && turn.app.committed {
+                if let Some(comp) = compositor {
+                    comp.finish_frame();
+                }
+            }
+        }
+        self.client.ready()
+    }
+
+    fn build(&mut self, os: &mut MiniOs, bb: &mut Backbuffer) -> Vec<u8> {
+        self.list.clear();
+        bb.list = Some(std::mem::take(&mut self.list));
+        os.render(bb);
+        self.list = bb.list.take().unwrap_or_default();
+        self.list.frame()
+    }
+
+    /// Seluruh deretan frame animasi sekaligus, untuk diputar program GPU.
+    fn build_ahead(&mut self, os: &mut MiniOs, bb: &mut Backbuffer) -> Option<Vec<u8>> {
+        bb.list = Some(std::mem::take(&mut self.list));
+        let building = Instant::now();
+        let frames = os.render_ahead(bb);
+        if let Some(f) = &frames {
+            gpu_ui::log(&format!("ANIMASI cpu: susun {} ms, {} KB", building.elapsed().as_millis(), f.len() / 1024));
+        }
+        self.list = bb.list.take().unwrap_or_default();
+        frames
+    }
+}

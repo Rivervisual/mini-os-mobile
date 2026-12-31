@@ -1,0 +1,43 @@
+<div class="layar">
+  <div class="hd"><div>Power</div><div class="small q" data-text="ket"></div></div>
+  <div class="baris b0" data-tap="baris:0">
+    <kadar-track data-value="isi0">
+      <div class="isi">
+        <kadar-icon data-name="Power"></kadar-icon>
+        <div class="dua"><div class="nama">Power off</div><div class="anak" data-text="ket0"></div></div>
+        <kadar-icon class="panah" data-name="Right"></kadar-icon>
+      </div>
+    </kadar-track>
+  </div>
+  <div class="baris b1" data-tap="baris:1">
+    <kadar-track data-value="isi1">
+      <div class="isi">
+        <kadar-icon data-name="Restart"></kadar-icon>
+        <div class="dua"><div class="nama">Restart</div><div class="anak" data-text="ket1"></div></div>
+        <kadar-icon class="panah" data-name="Right"></kadar-icon>
+      </div>
+    </kadar-track>
+  </div>
+  <div class="deck atas">
+    <div class="k f1" data-tap="kunci"><kadar-icon data-name="Lock"></kadar-icon><div>Lock</div></div>
+    <div class="k f1" data-tap="tangkap"><kadar-icon data-name="Scan"></kadar-icon><div>Screenshot</div></div>
+  </div>
+  <div class="deck">
+    <div class="k f1" data-tap="batal"><kadar-icon data-name="Close"></kadar-icon><div>Cancel</div></div>
+  </div>
+</div>
+
+<style>
+  .baris { position: absolute; left: 12px; right: 12px; height: 96px; }
+  .b0 { top: 278px; }
+  .b1 { top: 380px; }
+  .baris .lay { height: 96px; background: var(--card); border-radius: 14px; }
+  .baris .lay.acc { background: var(--acc); color: var(--on); }
+  .isi { position: absolute; left: 12px; right: 12px; top: 0; height: 96px; display: flex; align-items: center; gap: 12px; }
+  .isi kadar-icon { width: 32px; height: 32px; }
+  .isi .panah { width: 20px; height: 20px; }
+  .dua { flex: 1; display: flex; flex-direction: column; }
+  .nama { font-size: 16px; line-height: 1.25; }
+  .anak { font-size: 13px; line-height: 1.25; margin-top: 2px; opacity: 0.75; }
+  .atas { bottom: 92px; }
+</style>

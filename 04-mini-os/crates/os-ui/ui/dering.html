@@ -1,0 +1,34 @@
+<div class="layar">
+  <kadar-level data-value="isi" data-if="bunyi">
+    <div class="hd"><div data-text="nama"></div><div class="small q" data-text="tanggal"></div></div>
+    <div class="jam a" data-text="jam"></div>
+    <div class="jam b" data-text="menit"></div>
+    <div class="beat"><div class="bt" data-for="denyut" data-h="item.t" data-delay="item.d"></div></div>
+    <div class="ajakan"><kadar-icon data-name="Up"></kadar-icon><div data-text="ajakan"></div></div>
+  </kadar-level>
+  <kadar-level data-value="isi" data-if="tunda">
+    <div class="hd"><div>Snoozed</div><div class="small q">Fills back up until it rings</div></div>
+    <div class="sisa" data-text="sisa"></div>
+  </kadar-level>
+  <div class="penuh" data-if="henti">
+    <div class="pukul" data-text="pukul"></div>
+    <div class="ket"><div>Stopped</div><div class="q lagi" data-text="lagi"></div></div>
+  </div>
+  <div class="deck" data-if="bunyi"><div class="k f1" data-tap="tunda"><kadar-icon data-name="Sleep"></kadar-icon><div>Snooze 9 minutes</div></div></div>
+  <div class="deck" data-if="tunda"><div class="k f1 go" data-tap="henti"><kadar-icon data-name="Check"></kadar-icon><div>Stop now</div></div></div>
+  <div class="deck" data-if="henti"><div class="k f1" data-tap="ulang"><kadar-icon data-name="Refresh"></kadar-icon><div>Ring again</div></div></div>
+</div>
+
+<style>
+  @keyframes beat { from { transform: scaleY(0.25); } }
+  .jam { position: absolute; left: 24px; margin-left: -8.6px; font-size: 172px; line-height: 0.84; letter-spacing: -9.46px; font-variant-numeric: tabular-nums; }
+  .a { top: 96px; }
+  .b { top: 240.5px; }
+  .beat { position: absolute; left: 24px; right: 24px; top: 415px; height: 56px; display: flex; align-items: center; gap: 5px; }
+  .bt { flex: 1; border-radius: 2px; background: currentColor; animation: beat 0.5s ease-in-out infinite alternate; }
+  .ajakan { position: absolute; left: 0; right: 0; bottom: 118px; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .sisa { position: absolute; left: 24px; top: 220px; margin-left: -6.4px; font-size: 128px; line-height: 1; letter-spacing: -7.04px; font-variant-numeric: tabular-nums; }
+  .pukul { position: absolute; left: 24px; top: 120px; margin-left: -6px; font-size: 120px; line-height: 1; letter-spacing: -6.6px; font-variant-numeric: tabular-nums; }
+  .ket { position: absolute; left: 24px; top: 250px; font-size: 20px; }
+  .lagi { margin-top: 4px; font-size: 13px; }
+</style>

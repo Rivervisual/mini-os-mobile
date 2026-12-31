@@ -1,0 +1,67 @@
+<div class="layar">
+  <div class="penuh" data-if="ada">
+    <div class="siang" data-tint="siang"></div>
+    <div class="hd"><div class="kt1" data-text="kota"></div><div class="small q">Drag across the day</div></div>
+    <div class="suhu" data-text="suhu" data-anim="ya"></div>
+    <kadar-icon class="cuaca" data-name="{ikon}"></kadar-icon>
+    <div class="ket"><div data-text="langit"></div><div class="q hj" data-text="hujan_teks"></div></div>
+    <div class="grafik">
+      <div class="isi redup" data-kurva="kurva"></div>
+      <div class="isi terang" data-kurva="kurva" data-potong-x="kini"></div>
+      <div class="hu" data-for="hujan" data-x="item.x" data-h="item.h"></div>
+      <div class="garis" data-x="kini" data-y="titik_y" data-h="garis_h"></div>
+      <div class="titik" data-x="kini" data-y="titik_y"></div>
+    </div>
+    <div class="minggu">
+      <div class="hr" data-for="minggu">
+        <div class="nh" data-text="item.hari"></div>
+        <div class="dg" data-text="item.rendah"></div>
+        <div class="rel"><div class="btg" data-x="item.x" data-w="item.w"></div></div>
+        <div data-text="item.tinggi"></div>
+      </div>
+    </div>
+  </div>
+  <div class="hd" data-if="memuat"><div class="kt1" data-text="kota"></div></div>
+  <div class="sv" data-if="memuat">
+    <div class="muat"><div class="pt" data-for="petak" data-delay="item.d"></div></div>
+    <div class="svj">Getting the weather</div>
+    <div class="svk">This takes a few seconds on a slow network.</div>
+  </div>
+  <div class="hd" data-if="gagal"><div class="kt1" data-text="kota"></div></div>
+  <div class="sv" data-if="gagal">
+    <kadar-icon class="svi" data-name="WifiOff"></kadar-icon>
+    <div class="svj">Weather could not update</div>
+    <div class="svk">No forecast service is connected yet.</div>
+  </div>
+  <div class="hk" data-kelas="ada:lok" data-if="tenang" data-tap="kota"><kadar-icon data-name="Location"></kadar-icon></div>
+  <div class="hk" data-if="ada" data-tap="muat"><kadar-icon data-name="Refresh"></kadar-icon></div>
+  <div class="deck" data-if="gagal">
+    <div class="k f1 go" data-tap="muat"><kadar-icon data-name="Refresh"></kadar-icon><div>Try again</div></div>
+  </div>
+</div>
+
+<style>
+  .siang { position: absolute; left: 0; right: 0; top: 0; bottom: 138px; }
+  .kt1 { width: 208px; text-overflow: ellipsis; }
+  .lok { right: 68px; }
+  .suhu { position: absolute; left: 24px; top: 96px; margin-left: -7.4px; font-size: 148px; line-height: 1; letter-spacing: -8.14px; font-variant-numeric: tabular-nums; }
+  .cuaca { position: absolute; right: 24px; top: 110px; width: 72px; height: 72px; color: var(--acc); }
+  .ket { position: absolute; left: 24px; top: 250px; font-size: 16px; line-height: 1.25; }
+  .hj { margin-top: 4px; font-size: 13px; line-height: 1.25; }
+  .grafik { position: absolute; left: 0; right: 0; top: 252px; bottom: 138px; }
+  .isi { position: absolute; left: 0; right: 0; top: 0; bottom: 0; }
+  .redup { background: var(--acc34); }
+  .terang { background: var(--acc); }
+  .hu { position: absolute; bottom: 0; width: 10px; margin-left: -5px; border-radius: 2px; background: var(--base); opacity: 0.5; }
+  .garis { position: absolute; width: 2px; margin-left: -1px; background: var(--fg); }
+  .titik { position: absolute; width: 16px; height: 16px; margin-left: -8px; margin-top: -8px; border-radius: 8px; background: var(--fg); }
+  .minggu { position: absolute; left: 0; right: 0; bottom: 0; height: 138px; padding: 16px 24px; background: var(--base); }
+  .hr { display: flex; align-items: center; height: 22px; gap: 10px; font-size: 13px; }
+  .nh { width: 30px; color: var(--sec); }
+  .dg { width: 22px; }
+  .rel { position: relative; flex: 1; height: 6px; border-radius: 3px; background: var(--acc14); }
+  .btg { position: absolute; top: 0; height: 6px; border-radius: 3px; background: var(--acc); }
+  .muat { height: 96px; width: 164px; display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+  @keyframes wink { 50% { opacity: 0.15; } }
+  .pt { height: 28px; border-radius: 6px; background: var(--acc); animation: wink 1.1s ease-in-out infinite; }
+</style>

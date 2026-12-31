@@ -1,0 +1,10 @@
+[package]
+name = "mini-view"
+version = "0.1.0"
+edition = "2021"
+description = "Mesin tampilan: susun (taffy), huruf (swash), gambar lewat UiPainter"
+
+[dependencies]
+mini-ui-kit = { path = "../mini-ui-kit" }
+taffy = "0.9"
+swash = "0.2"

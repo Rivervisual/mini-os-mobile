@@ -1,0 +1,45 @@
+<div class="layar">
+  <div class="hero">
+    <div class="angka" data-text="tanggal"></div>
+    <div class="info"><div data-text="hari"></div><div class="q sub" data-text="bulan"></div><div class="q sub2" data-text="rencana"></div></div>
+  </div>
+  <div class="grid">
+    <div class="sel" data-for="sel" data-x="item.x" data-y="item.y" data-w="item.w" data-h="item.h" data-tap="hari:item.n">
+      <div class="cincin" data-if="item.pilih"></div>
+      <div class="dasar" data-tint="item.dasar"></div>
+      <div class="muat" data-if="item.ada" data-potong="item.isi" data-tint="item.tint"></div>
+      <div class="nomor" data-if="item.terang" data-text="item.teks"></div>
+      <div class="nomor gelap" data-if="item.gelap" data-text="item.teks"></div>
+    </div>
+  </div>
+  <div class="acara">
+    <div class="satu" data-for="acara" data-tap="acara:item.i"><div class="pukul" data-text="item.pukul"></div><div class="nama" data-text="item.judul"></div></div>
+    <div class="q bebas" data-if="bebas">A free day.</div>
+  </div>
+  <div class="deck">
+    <div class="k" data-tap="mundur"><kadar-icon data-name="Left"></kadar-icon></div>
+    <div class="k f1 pergi" data-tap="baru"><kadar-icon data-name="CalendarPlus"></kadar-icon><div>Add an event</div></div>
+    <div class="k" data-tap="maju"><kadar-icon data-name="Right"></kadar-icon></div>
+  </div>
+</div>
+
+<style>
+  .hero { position: absolute; left: 24px; right: 24px; top: 36px; display: flex; align-items: center; gap: 12px; }
+  .angka { margin-left: -5px; font-size: 104px; line-height: 1; letter-spacing: -5.72px; font-variant-numeric: tabular-nums; }
+  .info { font-size: 20px; }
+  .sub { margin-top: 4px; font-size: 13px; }
+  .sub2 { font-size: 13px; }
+  .grid { position: absolute; left: 12px; right: 12px; top: 144px; height: 246px; }
+  .sel { position: absolute; }
+  .cincin { position: absolute; left: -2px; right: -2px; top: -2px; bottom: -2px; border-radius: 9px; background: var(--fg); }
+  .dasar { position: absolute; left: 0; right: 0; top: 0; bottom: 0; border-radius: 7px; }
+  .muat { position: absolute; left: 0; right: 0; top: 0; bottom: 0; border-radius: 7px; }
+  .nomor { position: absolute; left: 8px; top: 0; bottom: 0; display: flex; align-items: center; font-size: 13px; }
+  .gelap { color: var(--on); }
+  .acara { position: absolute; left: 12px; right: 12px; top: 402px; display: flex; flex-direction: column; gap: 4px; }
+  .satu { flex: 0; height: 44px; border-radius: 7px; background: var(--card); display: flex; align-items: center; gap: 12px; padding: 12px; font-size: 14px; }
+  .pukul { color: var(--acc); }
+  .nama { flex: 1; min-width: 0; text-overflow: ellipsis; }
+  .bebas { margin-left: 12px; margin-top: 8px; font-size: 14px; }
+  .pergi { background: var(--acc); color: var(--on); }
+</style>

@@ -1,0 +1,61 @@
+<div class="layar">
+  <div class="isi" data-if="daftar" data-scroll="1" data-h="tinggi">
+    <div class="butir" data-for="butir" data-h="item.tinggi" data-tap="orang:item.i">
+      <div class="q kh" data-if="item.kepala" data-text="item.nama"></div>
+      <div class="orang" data-if="item.baris">
+        <div class="av" data-tint="item.kadar" data-terbalik="item.pekat"><div data-text="item.awal"></div></div>
+        <div class="jt"><div class="nm" data-text="item.nama"></div><div class="q" data-text="item.nomor"></div></div>
+        <kadar-icon class="i20 suka" data-if="item.suka" data-name="Heart"></kadar-icon>
+      </div>
+    </div>
+  </div>
+  <div class="tak" data-if="nihil">No contact matches.</div>
+  <div class="bidang" data-if="petak" data-h="tinggi">
+    <div class="blk" data-for="blok" data-x="item.x" data-y="item.y" data-w="item.w" data-h="item.h" data-tint="item.kadar" data-terbalik="item.pekat" data-tap="orang:item.i">
+      <div class="gd g1" data-if="item.g1" data-text="item.awal"></div>
+      <div class="gd g2" data-if="item.g2" data-text="item.awal"></div>
+      <div class="gd g3" data-if="item.g3" data-text="item.awal"></div>
+      <div class="gd g4" data-if="item.g4" data-text="item.awal"></div>
+      <div class="bn" data-text="item.nama"></div>
+    </div>
+  </div>
+  <div class="kepala"></div>
+  <div class="hd"><div>Contacts</div><div class="small q" data-text="sub"></div></div>
+  <div class="sv" data-if="kosong"><kadar-icon class="svi" data-name="Users"></kadar-icon><div class="svj">No contacts</div><div class="svk">Add one with the button below.</div></div>
+  <div class="foot" data-h="kaki"></div>
+  <div class="deck" data-if="mengetik" data-kelas="mengetik:naik">
+    <div class="k f1 kt" data-tap="cari"><kadar-icon class="i20" data-name="Search"></kadar-icon><div class="baris"><div data-text="depan"></div><div class="krs"></div><div data-text="belakang"></div></div></div>
+  </div>
+  <div class="deck" data-if="diam" data-kelas="ada_tab:atas">
+    <div class="k f1 kt" data-tap="cari"><kadar-icon class="i20" data-name="Search"></kadar-icon><div data-if="isian" data-text="depan"></div><div class="tr3" data-if="petunjuk">Search</div></div>
+    <div class="k" data-if="jadi_petak" data-tap="tampil"><kadar-icon class="i20" data-name="LayoutGrid"></kadar-icon></div>
+    <div class="k" data-if="jadi_daftar" data-tap="tampil"><kadar-icon class="i20" data-name="List"></kadar-icon></div>
+    <div class="k" data-tap="baru"><kadar-icon class="i20" data-name="UserPlus"></kadar-icon></div>
+  </div>
+  <div class="deck" data-if="tab">
+    <div class="k" data-tap="tab:0"><kadar-icon data-name="Dialpad"></kadar-icon></div>
+    <div class="k on" data-tap="tab:2"><kadar-icon data-name="Users"></kadar-icon></div>
+    <div class="k" data-tap="tab:1"><kadar-icon data-name="Clock"></kadar-icon></div>
+  </div>
+</div>
+
+<style>
+  .isi { position: absolute; left: 12px; right: 12px; top: 96px; display: flex; flex-direction: column; }
+  .butir { position: relative; flex: 0; }
+  .kh { position: absolute; left: 12px; top: 8px; }
+  .orang { height: 56px; border-radius: 7px; background: var(--card); display: flex; align-items: center; gap: 12px; padding: 0 8px; }
+  .av { width: 40px; height: 40px; border-radius: 7px; font-size: 20px; display: flex; justify-content: center; align-items: center; }
+  .nm { font-size: 14px; line-height: 1.25; text-overflow: ellipsis; }
+  .suka { color: var(--acc); margin-right: 0; }
+  .tak { position: absolute; left: 24px; top: 108px; font-size: 14px; color: var(--sec); }
+  .bidang { position: absolute; left: 12px; right: 8px; top: 96px; }
+  .blk { position: absolute; border-radius: 7px; overflow: hidden; }
+  .gd { position: absolute; right: -4px; opacity: 0.26; line-height: 1.2; }
+  .g1 { top: -11px; font-size: 62px; }
+  .g2 { top: -18px; font-size: 100px; }
+  .g3 { top: -26px; font-size: 146px; }
+  .g4 { top: -36px; font-size: 200px; }
+  .bn { position: absolute; left: 12px; right: 8px; bottom: 12px; text-overflow: ellipsis; }
+  .atas { bottom: 92px; }
+  .baris { display: flex; align-items: center; }
+</style>

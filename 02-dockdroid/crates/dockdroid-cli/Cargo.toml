@@ -1,0 +1,19 @@
+[package]
+name = "dockdroid-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "dockdroid"
+path = "src/main.rs"
+
+[dependencies]
+dockdroid-core.workspace = true
+dockdroid-container.workspace = true
+dockdroid-power.workspace = true
+dockdroid-display.workspace = true
+dockdroid-notify.workspace = true
+dockdroid-net.workspace = true
+libc.workspace = true

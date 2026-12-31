@@ -1,0 +1,23 @@
+# Large binary images, rootfs, archives, and vendor blobs (never commit)
+*.img
+*.simg
+*.zip
+*.apk
+*.apkm
+*.tar
+*.tar.gz
+*.cpio
+*.cpio.gz
+*.bin
+*.dtb
+*.log
+
+devices/*/images/
+!devices/*/images/README.md
+devices/*/archive/
+!devices/*/archive/README.md
+devices/*/vendor-blobs/
+!devices/*/vendor-blobs/README.md
+**/rootfs-staging/
+**/__pycache__/
+*.pyc

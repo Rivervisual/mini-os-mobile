@@ -1,0 +1,33 @@
+<div class="layar">
+  <div class="bk" data-tap="kembali"><kadar-icon data-name="Left"></kadar-icon></div>
+  <div class="angka"><div data-text="jam"></div><div class="satuan spasi">h</div><div data-text="menit"></div><div class="satuan">m</div></div>
+  <div class="q ket">Used today. Drag a row to change its limit</div>
+  <div class="daftar">
+    <div class="tr" data-for="app" data-kelas="item.lewat:lewat" data-tap="geser:item.i">
+      <kadar-track data-value="item.isi">
+        <div class="nama"><kadar-icon data-name="{item.ikon}"></kadar-icon><div data-text="item.nama"></div></div>
+        <div class="pakai" data-text="item.pakai"></div>
+        <div class="sisa" data-text="item.sisa"></div>
+      </kadar-track>
+    </div>
+  </div>
+  <div class="q kosong" data-if="kosong">Nothing used yet today.</div>
+  <div class="deck"><div class="k f1 go" data-tap="kembali"><kadar-icon data-name="Check"></kadar-icon><div>Done</div></div></div>
+</div>
+
+<style>
+  .angka { position: absolute; left: 56px; top: 40px; margin-left: -4px; display: flex; font-size: 80px; line-height: 1; letter-spacing: -4.4px; font-variant-numeric: tabular-nums; }
+  .satuan { margin-top: 43px; font-size: 30px; }
+  .spasi { margin-right: 4px; }
+  .ket { position: absolute; left: 24px; top: 124px; }
+  .daftar { position: absolute; left: 12px; right: 12px; top: 152px; display: flex; flex-direction: column; gap: 4px; }
+  .tr { position: relative; height: 64px; }
+  .tr .lay { background: var(--card); border-radius: 7px; }
+  .tr .lay.acc { background: var(--acc34); color: var(--fg); }
+  .tr.lewat .lay.acc { background: var(--acc); color: var(--on); }
+  .nama { position: absolute; left: 12px; top: 12px; display: flex; align-items: center; gap: 10px; }
+  .pakai { position: absolute; left: 12px; bottom: 12px; font-size: 12px; line-height: 1.25; }
+  .sisa { position: absolute; right: 12px; top: 22px; }
+  .kosong { position: absolute; left: 24px; top: 164px; font-size: 14px; }
+  .go { background: var(--acc); color: var(--on); }
+</style>

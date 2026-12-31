@@ -1,0 +1,101 @@
+rootfs sh /root/test_mcp.sh
+=== [1] Start headless DockDroid (Android 13) ===
+[    5.918030] loop0: detected capacity change from 0 to 3569760
+[    5.919328] EXT4-fs (loop0): mounted filesystem a3153466-002a-481f-8143-b4849fd03dd7 ro without journal. Quota mode: none.
+[    5.920344] loop1: detected capacity change from 0 to 1098416
+[    5.922005] EXT4-fs (loop1): mounted filesystem 367f6b80-1acf-45f3-a0e1-9578d0f2eff3 ro without journal. Quota mode: none.
+[    5.995870] init: init first stage started!
+[    5.996223] init: Unable to open /lib/modules, skipping module loading.
+[    5.996656] init: Skipped setting INIT_AVB_VERSION (not in recovery mode)
+[    6.003010] init: init second stage started!
+[    6.019196] init: Using Android DT directory /proc/device-tree/firmware/android/
+[    6.020229] init: Couldn't load property file '/vendor_extra/build.prop': open() failed: No such file or directory: No such file or directory
+[    6.021522] init: Couldn't load property file '/system_dlkm/etc/build.prop': open() failed: No such file or directory: No such file or directory
+[    6.022335] init: Couldn't load property file '/vendor/default.prop': open() failed: No such file or directory: No such file or directory
+[    6.024270] init: Couldn't load property file '/odm_dlkm/etc/build.prop': open() failed: No such file or directory: No such file or directory
+[    6.025462] init: Overriding previous property 'ro.config.notification_sound':'OnTheHunt.ogg' with new value 'Argon.ogg'
+[    6.026140] init: Overriding previous property 'ro.config.alarm_alert':'Alarm_Classic.ogg' with new value 'Hassium.ogg'
+[    6.026863] init: Overriding previous property 'ro.adb.secure':'0' with new value '1'
+[    6.027352] init: Overriding previous property 'ro.debuggable':'1' with new value '0'
+[    6.097172] cgroup: Unknown subsys name 'memory'
+[    6.097639] cgroup: Unknown subsys name 'schedtune'
+[    6.127067] linkerconfig: Unable to access VNDK APEX at path: /apex/com.android.vndk.v33: No such file or directory
+[    6.141686] ueventd: ueventd started!
+[    6.143786] selinux: SELinux: Loaded file_contexts
+[    6.144102] selinux: 
+[    6.144319] ueventd: Parsing file /system/etc/ueventd.rc...
+[    6.145209] ueventd: Added '/vendor/etc/ueventd.rc' to import list
+[    6.145910] ueventd: Added '/odm/etc/ueventd.rc' to import list
+[    6.146405] ueventd: Parsing file /vendor/etc/ueventd.rc...
+[    6.146967] ueventd: Unable to read config file '/vendor/etc/ueventd.rc': open() failed: No such file or directory
+[    6.147733] ueventd: Parsing file /odm/etc/ueventd.rc...
+[    6.148078] ueventd: Unable to read config file '/odm/etc/ueventd.rc': open() failed: No such file or directory
+[    6.163405] apexd: Bootstrap subcommand detected
+[    6.164259] apexd: ActivateFlattenedApex
+[    6.164593] apexd: Scanning /system/apex
+[    6.165082] apexd: Bind mounting /system/apex/com.android.adbd onto /apex/com.android.adbd
+[    6.166100] apexd: Bind mounting /system/apex/com.android.adservices onto /apex/com.android.adservices
+[    6.167204] apexd: Bind mounting /system/apex/com.android.appsearch onto /apex/com.android.appsearch
+[    6.168154] apexd: Bind mounting /system/apex/com.android.art onto /apex/com.android.art
+[    6.169114] apexd: Bind mounting /system/apex/com.android.btservices onto /apex/com.android.btservices
+[    6.170193] apexd: Bind mounting /system/apex/com.android.conscrypt onto /apex/com.android.conscrypt
+[    6.171143] apexd: Bind mounting /system/apex/com.android.extservices onto /apex/com.android.extservices
+[    6.179016] printk: apexd: 24 output lines suppressed due to ratelimiting
+[    6.198573] linkerconfig (139) used greatest stack depth: 13208 bytes left
+[    6.260804] prng_seeder: Hanging forever because setup failed: Unable to open hwrng /dev/hw_random
+[    6.260804] 
+[    6.261657] Caused by:
+[    6.261878]     No such file or directory (os error 2)
+[    6.281151] boringssl_self_ (141) used greatest stack depth: 13088 bytes left
+[    6.351094] logd.auditd: start
+[    6.353692] logd: Loaded bug_map file: /system_ext/etc/selinux/bug_map
+[    6.354131] logd: Loaded bug_map file: /vendor/etc/selinux/selinux_denial_metadata
+[    6.355045] logd: Loaded bug_map file: /system/etc/selinux/bug_map
+[    6.427078] vold: Failed to opendir: No such file or directory
+[    6.475093] incfs: IncFs_Features: failed to open features dir, assuming v1/none.: No such file or directory
+[    6.588977] vold: keystore2 Keystore earlyBootEnded returned service specific error: -68
+[    6.598969] logd: logd reinit
+[    6.599784] logd: FrameworkListener: read() failed (Connection reset by peer)
+[    6.604986] apexd: This device does not support updatable APEX. Exiting
+[    6.605512] apexd: Marking APEXd as activated
+[    6.668945] derive_classpat (190) used greatest stack depth: 12744 bytes left
+[    6.697556] apexd: This device does not support updatable APEX. Exiting
+[    6.698026] apexd: Marking APEXd as ready
+[    6.719378] bpfloader: Failed to create directory: /sys/fs/bpf/tethering/, ret: No such file or directory
+[    6.720226] bpfloader: Failed to create directory: /sys/fs/bpf/netd_shared/, ret: No such file or directory
+[    6.720831] bpfloader: Failed to create directory: /sys/fs/bpf/netd_readonly/, ret: No such file or directory
+[    6.721444] bpfloader: Failed to create directory: /sys/fs/bpf/net_shared/, ret: No such file or directory
+[    6.722048] bpfloader: Failed to create directory: /sys/fs/bpf/net_private/, ret: No such file or directory
+[    6.722766] bpfloader: Failed to create directory: /sys/fs/bpf/vendor/, ret: No such file or directory
+[    6.723839] LibBpfLoader: Section bpfloader_min_ver value is 2 [0x2]
+[    6.724257] LibBpfLoader: Section bpfloader_max_ver value is 65536 [0x10000]
+[    6.724710] LibBpfLoader: Section size_of_bpf_map_def value is 116 [0x74]
+[    6.740778] printk: bpfloader: 104 output lines suppressed due to ratelimiting
+[   11.026557] init: processing action (sys.sysctl.extra_free_kbytes=*) from (/system/etc/init/hw/init.rc:1195)
+[   11.027498] init: starting service 'exec 18 (/system/bin/extra_free_kbytes.sh 10530)'...
+[   11.029616] libprocessgroup: Failed to make and chown /sys/fs/cgroup/uid_0: Read-only file system
+[   11.030223] init: createProcessGroup(0, 344) failed for service 'exec 18 (/system/bin/extra_free_kbytes.sh 10530)': Read-only file system
+[   11.031619] init: SVC_EXEC service 'exec 18 (/system/bin/extra_free_kbytes.sh 10530)' pid 344 (uid 0 gid 0+0 context default) started; waiting...
+[   11.108650] init: Service 'exec 18 (/system/bin/extra_free_kbytes.sh 10530)' (pid 344) exited with status 0 waiting took 0.079000 seconds
+[   11.109804] init: Sending signal 9 to service 'exec 18 (/system/bin/extra_free_kbytes.sh 10530)' (pid 344) process group...
+[   11.110885] libprocessgroup: Successfully killed process cgroup uid 0 pid 344 in 0ms
+[   13.524049] init: processing action (sys.boot_completed=1) from (/system/etc/init/hw/init.rc:1186)
+[   13.525038] init: starting service 'exec 19 (/bin/rm -rf /data/per_boot)'...
+system_server PID=398 (boot_completed at 8s)
+=== [2] JSON-RPC session against PID=398 ===
+=== [3] MCP RAW OUTPUT ===
+{"id":1,"jsonrpc":"2.0","result":{"capabilities":{"tools":{}},"protocolVersion":"2024-11-05","serverInfo":{"name":"dockdroid-mcp","version":"0.1.0"}}}
+{"id":2,"jsonrpc":"2.0","result":{"tools":[{"description":"Daftar proses aktif beserta PID, RSS/PSS (KB), dan cmdline.","inputSchema":{"properties":{"filter":{"type":"string"}},"type":"object"},"name":"list_apps"},{"description":"Ringkasan MemAvailable, ZRAM, dan PSI memory.","inputSchema":{"properties":{},"type":"object"},"name":"memory_summary"},{"description":"Baca region /proc/<pid>/maps (default hanya rw-p scannable).","inputSchema":{"properties":{"limit":{"type":"integer"},"pid":{"type":"integer"},"scannable_only":{"type":"boolean"}},"required":["pid"],"type":"object"},"name":"list_maps"},{"description":"Scan awal nilai (i32/i64/f32) pada region rw-p proses (read-only).","inputSchema":{"properties":{"kind":{"enum":["i32","i64","f32"],"type":"string"},"max_hits":{"type":"integer"},"pid":{"type":"integer"},"value":{"type":"number"}},"required":["pid","kind","value"],"type":"object"},"name":"scan_value"},{"description":"Filter ulang kandidat alamat dari scan_value sebelumnya dengan nilai baru.","inputSchema":{"properties":{"kind":{"enum":["i32","i64","f32"],"type":"string"},"value":{"type":"number"}},"required":["kind","value"],"type":"object"},"name":"narrow_scan"},{"description":"Baca memori read-only (hexdump + preview) pada alamat hex (mis. 0x12c00000).","inputSchema":{"properties":{"addr":{"type":"string"},"len":{"type":"integer"},"pid":{"type":"integer"}},"required":["pid","addr"],"type":"object"},"name":"read_mem"},{"description":"Bekukan cgroup DockDroid agar snapshot memori konsisten (CPU 0%).","inputSchema":{"properties":{},"type":"object"},"name":"freeze"},{"description":"Bangunkan kembali cgroup DockDroid.","inputSchema":{"properties":{},"type":"object"},"name":"thaw"}]}}
+{"id":3,"jsonrpc":"2.0","result":{"content":[{"text":"MemTotal:        2021728 kB\nMemAvailable:    1277288 kB\nSwapTotal:       1572860 kB\nSwapFree:        1572860 kB\nzram_mm_stat: 4096       40    12288        0    12288        0        0        0        0\npsi_avg10: 0.36","type":"text"}]}}
+{"id":4,"jsonrpc":"2.0","result":{"content":[{"text":"pid=398    pss= 228641KB  system_server","type":"text"}]}}
+{"id":5,"jsonrpc":"2.0","result":{"content":[{"text":"0x12c00000-0x52c00000 rw-p (1048576 KB) \n0x56c00000-0x56c04000 rw-p (16 KB) \n0x56c08000-0x56c0c000 rw-p (16 KB) \n0x56c10000-0x56c3f000 rw-p (188 KB) \n0x56c43000-0x56c50000 rw-p (52 KB) \n0x56c5f000-0x56c73000 rw-p (80 KB) \n0x56c86000-0x56cab000 rw-p (148 KB) \n0x56cb2000-0x56cc5000 rw-p (76 KB) ","type":"text"}]}}
+{"id":6,"jsonrpc":"2.0","result":{"content":[{"text":"frozen","type":"text"}]}}
+{"id":7,"jsonrpc":"2.0","result":{"content":[{"text":"found=10 (showing 10)\n0x12c000c0\n0x12c000d0\n0x12c000e0\n0x12c0045c\n0x12c00484\n0x12c004c8\n0x12c004d8\n0x12c038a4\n0x12c03dec\n0x12c04284","type":"text"}]}}
+{"id":8,"jsonrpc":"2.0","result":{"content":[{"text":"remaining=10 (showing 10)\n0x12c000c0\n0x12c000d0\n0x12c000e0\n0x12c0045c\n0x12c00484\n0x12c004c8\n0x12c004d8\n0x12c038a4\n0x12c03dec\n0x12c04284","type":"text"}]}}
+{"id":9,"jsonrpc":"2.0","result":{"content":[{"text":"thawed","type":"text"}]}}
+=== [4] EXTRACT HIT FROM id:7 & TEST read_mem ===
+read_mem pid=398 addr=0x12c000c0
+{"id":10,"jsonrpc":"2.0","result":{"content":[{"text":"0x12c000c0: e8 03 00 00 00 00 00 00 50 b2 14 70 00 00 00 00\n0x12c000d0: e8 03 00 00 00 00 00 00 50 b2 14 70 00 00 00 00","type":"text"}]}}
+=== [5] CLEANUP ===
+DONE=1
+rust-os> 

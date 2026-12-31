@@ -1,0 +1,13 @@
+[package]
+name = "os-ui-hot"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+crate-type = ["cdylib"]
+
+[features]
+contoh = ["os-ui/contoh"]
+
+[dependencies]
+os-ui = { path = "../os-ui" }

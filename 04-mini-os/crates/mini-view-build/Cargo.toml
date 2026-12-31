@@ -1,0 +1,8 @@
+[package]
+name = "mini-view-build"
+version = "0.1.0"
+edition = "2021"
+description = "Penerjemah HTML/CSS jadi Rust, dipakai di build.rs"
+
+[dependencies]
+roxmltree = "0.20"

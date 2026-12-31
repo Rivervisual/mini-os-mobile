@@ -1,0 +1,25 @@
+# Profil perangkat Redmi Note 8 Pro (begonia / MediaTek Helio G90T mt6785)
+# Nilai yang sudah terverifikasi dari HP (MIUI V12.0.4.0.QGGIDXM, Android 10, kernel 4.14.141).
+# Nilai yang belum dibaca dari device tree / hardware ditandai "TODO".
+
+name = "xiaomi-begonia"
+codename = "begonia"
+soc = "mt6785"
+compatible = "TODO"
+usb_serial = "RUSTOS-BEGONIA"
+
+# Layar (panel fisik terverifikasi: 1080x2340 440dpi; ui_width adalah lebar kanvas desain!)
+ui_width = 720
+ui_height = 2340
+ui_dpi = 440
+
+# GPU & display backend
+egl = "mali"
+display_backend = "hwc"
+
+# Status bootloader & ABI (terverifikasi via getprop)
+abi = "arm64-v8a"
+treble = true
+stock_android = "10"
+stock_miui = "V12.0.4.0.QGGIDXM"
+stock_kernel = "4.14.141-g77f1f89"

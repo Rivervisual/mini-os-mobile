@@ -1,0 +1,94 @@
+<!-- dibuat sekali oleh skrip karena empat baris kembar; sesudah itu disunting tangan -->
+<div class="layar">
+  <div class="hd"><div>Alarms</div><div class="small q">Tap on or off, drag the time, hold to edit</div></div>
+  <div class="kosong" data-if="kosong">
+    <kadar-icon data-name="Alarm"></kadar-icon>
+    <div class="judul">No alarms</div>
+    <div class="q">Add one and it shows as a row for the whole day.</div>
+  </div>
+  <div class="al r0 nyala" data-if="nyala0" data-tap="baris:0">
+    <kadar-track data-value="isi0">
+      <div class="big" data-text="jam0"></div>
+      <div class="q ket" data-text="ket0"></div>
+      <div class="lonceng"><kadar-icon data-name="BellRing"></kadar-icon></div>
+    </kadar-track>
+  </div>
+  <div class="al r0 mati" data-if="mati0" data-tap="baris:0">
+    <kadar-track data-value="isi0">
+      <div class="big" data-text="jam0"></div>
+      <div class="q ket" data-text="ket0"></div>
+      <div class="lonceng"><kadar-icon data-name="BellOff"></kadar-icon></div>
+    </kadar-track>
+  </div>
+  <div class="al r1 nyala" data-if="nyala1" data-tap="baris:1">
+    <kadar-track data-value="isi1">
+      <div class="big" data-text="jam1"></div>
+      <div class="q ket" data-text="ket1"></div>
+      <div class="lonceng"><kadar-icon data-name="BellRing"></kadar-icon></div>
+    </kadar-track>
+  </div>
+  <div class="al r1 mati" data-if="mati1" data-tap="baris:1">
+    <kadar-track data-value="isi1">
+      <div class="big" data-text="jam1"></div>
+      <div class="q ket" data-text="ket1"></div>
+      <div class="lonceng"><kadar-icon data-name="BellOff"></kadar-icon></div>
+    </kadar-track>
+  </div>
+  <div class="al r2 nyala" data-if="nyala2" data-tap="baris:2">
+    <kadar-track data-value="isi2">
+      <div class="big" data-text="jam2"></div>
+      <div class="q ket" data-text="ket2"></div>
+      <div class="lonceng"><kadar-icon data-name="BellRing"></kadar-icon></div>
+    </kadar-track>
+  </div>
+  <div class="al r2 mati" data-if="mati2" data-tap="baris:2">
+    <kadar-track data-value="isi2">
+      <div class="big" data-text="jam2"></div>
+      <div class="q ket" data-text="ket2"></div>
+      <div class="lonceng"><kadar-icon data-name="BellOff"></kadar-icon></div>
+    </kadar-track>
+  </div>
+  <div class="al r3 nyala" data-if="nyala3" data-tap="baris:3">
+    <kadar-track data-value="isi3">
+      <div class="big" data-text="jam3"></div>
+      <div class="q ket" data-text="ket3"></div>
+      <div class="lonceng"><kadar-icon data-name="BellRing"></kadar-icon></div>
+    </kadar-track>
+  </div>
+  <div class="al r3 mati" data-if="mati3" data-tap="baris:3">
+    <kadar-track data-value="isi3">
+      <div class="big" data-text="jam3"></div>
+      <div class="q ket" data-text="ket3"></div>
+      <div class="lonceng"><kadar-icon data-name="BellOff"></kadar-icon></div>
+    </kadar-track>
+  </div>
+  <div class="deck">
+    <div class="k f1 pergi" data-if="bisa_tambah" data-tap="tambah"><kadar-icon data-name="Plus"></kadar-icon></div>
+  </div>
+  <div class="deck tab">
+    <div class="k" data-tap="tab:0"><kadar-icon data-name="Timer"></kadar-icon></div>
+    <div class="k" data-tap="tab:1"><kadar-icon data-name="Stopwatch"></kadar-icon></div>
+    <div class="k on" data-tap="tab:2"><kadar-icon data-name="Alarm"></kadar-icon></div>
+  </div>
+</div>
+
+<style>
+  .al { position: absolute; left: 0; right: 0; height: 112px; }
+  .r0 { top: 96px; }
+  .r1 { top: 208px; }
+  .r2 { top: 320px; }
+  .r3 { top: 432px; }
+  .al .lay { height: 112px; }
+  .al .lay.acc { background: var(--acc); color: var(--on); }
+  .mati .lay { color: var(--ter); }
+  .mati .lay.acc { background: var(--acc14); color: var(--ter); }
+  .al .lay.acc .q { color: inherit; opacity: 1; }
+  .al .big { position: absolute; left: 24px; margin-left: -3px; top: 20px; font-size: 64px; line-height: 1; letter-spacing: -3.52px; font-variant-numeric: tabular-nums; }
+  .ket { position: absolute; left: 24px; right: 60px; bottom: 12px; text-overflow: ellipsis; }
+  .lonceng { position: absolute; right: 24px; top: 44px; }
+  .kosong { position: absolute; left: 24px; right: 24px; top: 180px; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+  .kosong kadar-icon { width: 96px; height: 96px; }
+  .judul { font-size: 20px; }
+  .pergi { background: var(--acc); color: var(--on); }
+  .tab { bottom: 92px; right: auto; width: 180px; }
+</style>

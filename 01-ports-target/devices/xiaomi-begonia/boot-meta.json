@@ -1,0 +1,19 @@
+{
+  "header_version": 2,
+  "pagesize": 2048,
+  "base": "0x40000000",
+  "kernel_addr": "0x40080000",
+  "kernel_offset": "0x80000",
+  "ramdisk_addr": "0x47c80000",
+  "ramdisk_offset": "0x7c80000",
+  "second_addr": "0x40f00000",
+  "tags_addr": "0x4bc80000",
+  "tags_offset": "0xbc80000",
+  "kernel_size": 10649960,
+  "ramdisk_size": 791264,
+  "os_version": "10.0.0",
+  "os_patch_level": "2021-01",
+  "board": "",
+  "cmdline": "bootopt=64S3,32N2,64N2 buildvariant=user",
+  "source": "begonia_id_global_images_V12.0.4.0.QGGIDXM (boot.img)"
+}

@@ -1,0 +1,31 @@
+<div class="tembus">
+  <div class="tirai" data-tap="tutup"></div>
+  <div class="lembar" data-tap="diam" data-anim="1">
+    <div class="judul" data-text="judul" data-anim="1"></div>
+    <div class="isi">
+      <div class="brs" data-for="pilihan" data-tap="pilih:item.i">
+        <kadar-track data-value="item.isi"><div class="jt jn" data-text="item.label"></div><kadar-icon data-if="item.on" data-name="Check"></kadar-icon></kadar-track>
+      </div>
+      <div class="brs" data-tap="selalu">
+        <kadar-track data-value="selalu"><div class="jt"><div class="jn">Always use this</div><div class="js" data-text="untuk"></div></div><div class="je" data-text="nyala"></div></kadar-track>
+      </div>
+    </div>
+    <div class="aksi">
+      <div class="k f1" data-tap="tutup">Cancel</div>
+      <div class="k f1 go" data-tap="buka">Open</div>
+    </div>
+    <div class="ekor"></div>
+  </div>
+</div>
+
+<style>
+  .tirai { position: absolute; left: 0; top: 0; width: 100%; height: 100%; background: var(--hitam); opacity: 0.5; }
+  .lembar { position: absolute; left: 0; right: 0; bottom: -20px; padding: 18px 12px 0; display: flex; flex-direction: column; background: var(--base); border-radius: 20px; }
+  .judul { margin: 0 12px; font-size: 20px; line-height: 1.25; white-space: normal; }
+  .isi { margin-top: 12px; display: flex; flex-direction: column; }
+  .brs { position: relative; height: 56px; margin-bottom: 4px; }
+  .brs .lay { background: var(--card); border-radius: 7px; display: flex; align-items: center; padding: 0 12px; gap: 12px; }
+  .brs .lay.acc { background: var(--acc); color: var(--on); }
+  .aksi { display: flex; gap: 6px; margin-top: 8px; height: 56px; }
+  .ekor { height: 50px; }
+</style>

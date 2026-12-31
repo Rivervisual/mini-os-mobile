@@ -1,0 +1,20 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  check-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-unknown-linux-musl, x86_64-unknown-linux-musl
+      - name: Host tests (dockdroid-core, dockdroid-power)
+        run: cargo test -p dockdroid-core -p dockdroid-power
+      - name: Check x86_64-unknown-linux-musl
+        run: cargo check --target x86_64-unknown-linux-musl
+      - name: Check aarch64-unknown-linux-musl
+        run: cargo check --target aarch64-unknown-linux-musl -p dockdroid-cli

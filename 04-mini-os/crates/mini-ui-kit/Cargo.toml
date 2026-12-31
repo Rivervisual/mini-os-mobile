@@ -1,0 +1,8 @@
+[package]
+name = "mini-ui-kit"
+version = "0.1.0"
+edition = "2021"
+description = "Reusable Fluent 2 Tiles component library for MINI OS"
+
+[dependencies]
+resvg = { version = "0.44", default-features = false }

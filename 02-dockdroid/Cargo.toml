@@ -1,0 +1,38 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/dockdroid-core",
+    "crates/dockdroid-container",
+    "crates/dockdroid-power",
+    "crates/dockdroid-display",
+    "crates/dockdroid-notify",
+    "crates/dockdroid-net",
+    "crates/dockdroid-mem",
+    "crates/dockdroid-mcp",
+    "crates/dockdroid-cli",
+    "crates/dockdroid-selftest",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "LicenseRef-Proprietary"
+publish = false
+
+[workspace.dependencies]
+dockdroid-core = { path = "crates/dockdroid-core" }
+dockdroid-container = { path = "crates/dockdroid-container" }
+dockdroid-power = { path = "crates/dockdroid-power" }
+dockdroid-display = { path = "crates/dockdroid-display" }
+dockdroid-notify = { path = "crates/dockdroid-notify" }
+dockdroid-net = { path = "crates/dockdroid-net" }
+dockdroid-mem = { path = "crates/dockdroid-mem" }
+nix = { version = "0.29", default-features = false }
+libc = "0.2"
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

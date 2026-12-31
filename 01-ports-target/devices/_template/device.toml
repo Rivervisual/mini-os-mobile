@@ -1,0 +1,37 @@
+# TEMPLATE device.toml — Salin ke devices/<merek>-<codename>/device.toml
+# JANGAN menebak nilai! Biarkan TODO sampai terbaca dari HP asli.
+# Semua kunci sesuai 04-mini-os/crates/os-hal/src/device.rs.
+
+# --- Pengenal ---
+name = "TODO Brand Model"
+compatible = "TODO"                  # Dari /proc/device-tree/compatible (dipisah spasi). Kosong/TODO = dianggap QEMU!
+usb_serial = "rustos-TODO"
+
+# --- Layar & GPU ---
+ui_width = 720                       # Lebar kanvas logis (tinggi ikut rasio panel)
+egl = "TODO"                         # Akhiran libEGL_<egl>.so (mis. adreno, mali)
+gpu_nodes = "TODO"                   # Node /dev yang dibutuhkan (node pertama = node GPU utama)
+gpu_props = ""                       # Properti tambahan dipisah spasi (mis. vendor.gralloc.disable_ubwc=1)
+ui_pipe = 16                         # Pipe MDP5 UI (hanya relevan bila backend MDP5)
+app_pipe = 1                         # Pipe MDP5 App (hanya relevan bila backend MDP5)
+gpu_sysfs = ""                       # Folder sysfs GPU devfreq (kosong = tidak diatur)
+gpu_governors = "simple_ondemand"    # Dicoba berurutan
+
+# --- Memori & CPU ---
+android_ram_cap_mb = 0               # Batas RAM DockDroid (MB): 0 = tanpa batas, atau minimal 1024
+zram_mb = 1024                       # Ukuran ZRAM (MB)
+app_cores = ""                       # Core CPU untuk DockDroid (format cpuset, mis. "4-7")
+
+# --- Penyimpanan, Firmware & Wi-Fi ---
+userdata = "/dev/block/by-name/userdata"
+sdcard = ""
+storage = "mmcblk0"
+firmware = ""                        # Format: "sumber,tujuan,fstype" dipisah spasi (kosong bila tidak perlu)
+sys_nodes = ""                       # Node /dev dari /sys/class/<entri>/dev (kernel tanpa devtmpfs)
+wifi_driver = "TODO"                 # "wcnss" (Qualcomm Pronto), "generic", atau "none"
+display_backend = "hwc"              # "mdp" (Qualcomm MDP5) atau "hwc" (DRM/KMS generik)
+audio_hal = "default"                # Backend HAL audio DockDroid (kosong/"default" = generik)
+modem_driver = ""                    # Opsional: "qcom-qmi", "mtk-ccci", "mbim", atau "none"
+bt_driver = ""                       # Opsional: "wcnss", "hci-uart", "generic", atau "none"
+camera_backend = ""                  # Opsional: "v4l2", "hal3", atau "none"
+features = ""                        # Opsional bertahap: "display touch wifi dockdroid audio sensor modem" (kosong = semua aktif)

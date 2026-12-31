@@ -1,0 +1,22 @@
+<div class="layar">
+  <div class="hd" data-text="judul"></div>
+  <div class="sv">
+    <kadar-icon class="svi" data-if="ada_ikon" data-name="{ikon}"></kadar-icon>
+    <div class="muat" data-if="memuat"><div class="pt" data-for="petak" data-alpha="item.a"></div></div>
+    <div class="svj" data-text="inti"></div>
+    <div class="svk" data-text="ket"></div>
+  </div>
+  <div class="deck atas">
+    <div class="k f1 kecil" data-for="tab" data-kelas="item.pilih:on" data-tap="tab:item.i" data-text="item.t"></div>
+  </div>
+  <div class="deck">
+    <div class="k f1" data-kelas="utama:go" data-tap="lanjut"><kadar-icon data-name="{ikon2}"></kadar-icon><div data-text="tombol"></div></div>
+  </div>
+</div>
+
+<style>
+  .muat { height: 96px; width: 164px; display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+  .pt { height: 28px; border-radius: 6px; background: var(--acc); }
+  .atas { bottom: 92px; }
+  .kecil { font-size: 13px; }
+</style>

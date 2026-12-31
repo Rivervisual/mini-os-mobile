@@ -1,0 +1,30 @@
+diff --git a/drivers/staging/Kconfig b/drivers/staging/Kconfig
+index 5786c2e57..a45731b53 100644
+--- a/drivers/staging/Kconfig
++++ b/drivers/staging/Kconfig
+@@ -122,7 +122,7 @@ source "drivers/staging/gasket/Kconfig"
+ 
+ source "drivers/staging/axis-fifo/Kconfig"
+ 
+-source "drivers/staging/qcacld-3.0/Kconfig"
++# source "drivers/staging/qcacld-3.0/Kconfig"
+ 
+ source "drivers/staging/prima/Kconfig"
+ 
+diff --git a/techpack/Kconfig b/techpack/Kconfig
+index 7fce676e4..88cb6b15b 100644
+--- a/techpack/Kconfig
++++ b/techpack/Kconfig
+@@ -9,9 +9,9 @@ config TECHPACK_AUDIO_DISABLE
+ 
+ source "techpack/data/Kconfig"
+ 
+-source "techpack/camera-legacy/Kconfig"
+-source "techpack/camera-legacy-m/Kconfig"
++# source "techpack/camera-legacy/Kconfig"
++# source "techpack/camera-legacy-m/Kconfig"
+ source "techpack/xiaomi-msm8937/Kconfig"
+-source "techpack/xiaomi-sdm439/Kconfig"
++# source "techpack/xiaomi-sdm439/Kconfig"
+ 
+ endmenu

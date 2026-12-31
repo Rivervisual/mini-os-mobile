@@ -1,0 +1,40 @@
+<div class="layar">
+  <div class="hd"><div class="jd" data-text="judul"></div><div class="small q" data-text="sub"></div></div>
+  <div class="wajah" data-if="ada_wajah">
+    <div data-if="ada_huruf" data-text="huruf"></div>
+    <kadar-icon data-if="tanpa_huruf" data-name="User"></kadar-icon>
+  </div>
+  <div class="daftar" data-kelas="ada_wajah:turun">
+    <div class="fl" data-for="kolom" data-tap="isi:item.i">
+      <div class="lb" data-text="item.label"></div>
+      <div class="nl"><div data-text="item.depan"></div><div class="kursor" data-if="item.fokus"></div><div data-text="item.belakang"></div></div>
+      <div class="bar" data-w="item.penuh"></div>
+    </div>
+  </div>
+  <div class="deck" data-if="diam">
+    <div class="k f1 hapus" data-if="ada_hapus" data-tap="hapus">
+      <kadar-track data-value="tahan"><kadar-icon data-name="Trash"></kadar-icon><div>Delete</div></kadar-track>
+    </div>
+    <div class="k f1" data-if="ada_batal" data-tap="batal"><kadar-icon data-name="Close"></kadar-icon><div>Cancel</div></div>
+    <div class="k f1 go" data-if="boleh" data-tap="simpan"><kadar-icon data-name="Check"></kadar-icon><div data-text="selesai"></div></div>
+    <div class="k f1 mati" data-if="belum"><kadar-icon data-name="Check"></kadar-icon><div data-text="selesai"></div></div>
+  </div>
+</div>
+
+<style>
+  .jd { text-overflow: ellipsis; }
+  .wajah { position: absolute; left: 144px; top: 96px; width: 72px; height: 72px; border-radius: 14px; background: var(--acc34); display: flex; align-items: center; justify-content: center; font-size: 36px; }
+  .wajah kadar-icon { width: 32px; height: 32px; }
+  .daftar { position: absolute; left: 12px; right: 12px; top: 96px; display: flex; flex-direction: column; gap: 6px; }
+  .turun { top: 180px; }
+  .fl { position: relative; height: 64px; border-radius: 7px; background: var(--card); padding: 10px 12px; }
+  .lb { font-size: 12px; line-height: 1.25; color: var(--sec); text-overflow: ellipsis; }
+  .nl { margin-top: 5px; height: 20px; font-size: 16px; line-height: 1.25; display: flex; align-items: center; }
+  .kursor { width: 2px; height: 18px; background: var(--acc); }
+  .bar { position: absolute; left: 0; bottom: 0; height: 4px; background: var(--acc); }
+  .hapus { position: relative; color: var(--bad); }
+  .hapus .lay { background: var(--card); color: var(--bad); border-radius: var(--r-tombol); display: flex; align-items: center; justify-content: center; gap: 8px; }
+  .hapus .lay.acc { background: var(--bad); color: var(--base); }
+  .go { background: var(--acc); color: var(--on); }
+  .mati { color: var(--ter); }
+</style>

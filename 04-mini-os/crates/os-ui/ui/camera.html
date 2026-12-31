@@ -1,0 +1,59 @@
+<div class="layar">
+  <div class="penuh" data-if="minta">
+    <div class="hd">Camera</div>
+    <div class="sv">
+      <kadar-icon class="svi" data-name="Camera"></kadar-icon>
+      <div class="svj">Camera access is off</div>
+      <div class="svk">Allow it to use the camera of this phone</div>
+    </div>
+    <div class="deck">
+      <div class="k f1 go" data-tap="izinkan">Allow camera</div>
+    </div>
+  </div>
+  <div class="penuh" data-if="siap">
+    <div class="bidik" data-tap="terang">
+      <div class="sv">
+        <kadar-icon class="svi" data-name="CameraOff"></kadar-icon>
+        <div class="svj" data-text="judul"></div>
+        <div class="svk" data-text="sub"></div>
+      </div>
+      <div class="penuh cerah" data-if="lebih" data-alpha="pekat"></div>
+      <div class="penuh gelap" data-if="kurang" data-alpha="pekat"></div>
+      <div class="ev" data-text="ev" data-anim="ya"></div>
+      <div class="hist"><div class="hb" data-for="hist" data-h="item.h"></div></div>
+      <div class="penuh cerah" data-if="kilat" data-alpha="kilat_isi"></div>
+    </div>
+    <div class="mode">
+      <div class="md" data-kelas="foto:on" data-tap="mode:0">Photo</div>
+      <div class="md" data-kelas="video:on" data-tap="mode:1">Video</div>
+    </div>
+    <div class="rekam" data-if="merekam"><kadar-icon class="i16" data-name="Record"></kadar-icon><div data-text="lama"></div></div>
+    <div class="zum">
+      <div class="zb" data-for="zum" data-kelas="item.pilih:on" data-tap="zum:item.n" data-text="item.t"></div>
+    </div>
+    <div class="deck tinggi">
+      <div class="k besar" data-tap="galeri"><kadar-icon data-name="Photos"></kadar-icon></div>
+      <div class="k f1 besar go" data-tap="jepret"><kadar-icon class="i32" data-name="{ikon}"></kadar-icon></div>
+      <div class="k besar" data-tap="tukar"><kadar-icon data-name="CameraSwitch"></kadar-icon></div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .bidik { position: absolute; left: 0; right: 0; top: 0; bottom: 120px; background: var(--base); }
+  .cerah { background: var(--putih); }
+  .gelap { background: var(--hitam); }
+  .ev { position: absolute; left: 24px; top: 38px; margin-left: -2.8px; font-size: 56px; line-height: 1; letter-spacing: -3.08px; font-variant-numeric: tabular-nums; }
+  .hist { position: absolute; left: 0; right: 0; bottom: 80px; height: 84px; display: flex; align-items: flex-end; gap: 2px; }
+  .hb { flex: 1; background: var(--acc); opacity: 0.82; }
+  .mode { position: absolute; right: 12px; top: 40px; display: flex; gap: 6px; }
+  .md { height: 44px; padding: 0 14px; border-radius: var(--r-tombol); background: var(--card); display: flex; align-items: center; font-size: 14px; }
+  .rekam { position: absolute; left: 24px; top: 108px; display: flex; gap: 8px; align-items: center; padding: 6px 12px; border-radius: var(--r-tombol); background: var(--bad); color: var(--base); font-size: 14px; }
+  .i16 { width: 16px; height: 16px; }
+  .i32 { width: 32px; height: 32px; }
+  .zum { position: absolute; left: 12px; right: 12px; bottom: 132px; display: flex; justify-content: center; gap: 6px; }
+  .zb { width: 56px; height: 56px; border-radius: var(--r-tombol); background: var(--card); display: flex; align-items: center; justify-content: center; font-size: 16px; }
+  .tinggi { height: 76px; }
+  .besar { height: 76px; min-width: 76px; }
+  .on { background: var(--fg); color: var(--base); }
+</style>

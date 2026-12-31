@@ -1,0 +1,22 @@
+<div class="layar">
+  <kadar-level data-value="isi">
+    <div class="hd"><div>Incoming call</div><div class="small q" data-text="ket"></div></div>
+    <div class="nama">
+      <div class="kata" data-for="kata" data-text="item.t"></div>
+      <div class="q nomor" data-text="nomor"></div>
+    </div>
+    <div class="ajakan"><kadar-icon data-name="Up"></kadar-icon><div data-text="ajakan"></div></div>
+  </kadar-level>
+  <div class="deck">
+    <div class="k f1" data-tap="tolak"><kadar-icon data-name="PhoneOff"></kadar-icon><div>Decline</div></div>
+    <div class="k balas" data-tap="balas"><kadar-icon data-name="Messages"></kadar-icon></div>
+  </div>
+</div>
+
+<style>
+  .nama { position: absolute; left: 24px; right: 12px; top: 110px; display: flex; flex-direction: column; }
+  .kata { margin-left: -4.4px; font-size: 88px; line-height: 0.95; letter-spacing: -4.84px; }
+  .nomor { margin-top: 22.8px; font-size: 16px; }
+  .ajakan { position: absolute; left: 0; right: 0; bottom: 118px; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .balas { width: 76px; }
+</style>

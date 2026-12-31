@@ -1,0 +1,53 @@
+<div class="layar">
+  <div class="penuh main" data-if="lagu">
+    <kadar-track data-value="isi">
+      <div class="hd artis"><div class="satu" data-text="artis"></div></div>
+      <div class="judul" data-text="judul"></div>
+      <div class="gel"><div class="bt" data-for="batang" data-h="item.h"></div></div>
+      <div class="wk"><div data-text="kini"></div><div data-text="panjang"></div></div>
+    </kadar-track>
+  </div>
+  <div class="deck" data-if="lagu">
+    <div class="k" data-tap="mundur"><kadar-icon data-name="Prev"></kadar-icon></div>
+    <div class="k f1 on" data-tap="putar"><kadar-icon data-if="jalan" data-name="Pause"></kadar-icon><kadar-icon data-if="henti" data-name="Play"></kadar-icon></div>
+    <div class="k" data-tap="maju"><kadar-icon data-name="Next"></kadar-icon></div>
+    <div class="k" data-tap="antre"><kadar-icon data-name="Playlist"></kadar-icon></div>
+  </div>
+  <div class="penuh" data-if="antrean">
+    <div class="isi" data-scroll="1">
+      <div class="ba" data-for="baris" data-tap="pilih:item.i">
+        <div class="jalur" data-if="item.kini"><kadar-track data-value="item.isi"><div class="jt"><div class="jn" data-text="item.nama"></div><div class="js" data-text="item.artis"></div></div><div class="je" data-text="item.lama"></div></kadar-track></div>
+        <div class="jalur redam" data-if="item.lain"><kadar-track data-value="item.isi"><div class="jt"><div class="jn" data-text="item.nama"></div><div class="js" data-text="item.artis"></div></div><div class="je" data-text="item.lama"></div></kadar-track></div>
+      </div>
+    </div>
+    <div class="hd"><div>Up next</div><div class="small q">Bar length is the length of the song</div></div>
+    <div class="deck naikdek">
+      <div class="k f1" data-kelas="acak:on" data-tap="acak"><kadar-icon data-name="Shuffle"></kadar-icon><div>Shuffle</div></div>
+      <div class="k f1" data-kelas="ulang:on" data-tap="ulang"><kadar-icon data-name="Repeat"></kadar-icon><div>Repeat</div></div>
+    </div>
+    <div class="deck">
+      <div class="k f1 on" data-tap="antre"><kadar-icon data-name="Close"></kadar-icon><div>Back to the song</div></div>
+    </div>
+  </div>
+  <div class="hd" data-if="kosong">Music</div>
+  <div class="sv" data-if="kosong">
+    <kadar-icon class="svi" data-name="Media"></kadar-icon>
+    <div class="svj">No songs yet</div>
+    <div class="svk">Audio files in the music folder show up here.</div>
+  </div>
+</div>
+
+<style>
+  .main .lay { color: var(--sec); }
+  .main .lay.acc { color: var(--on); }
+  .artis { font-size: 16px; }
+  .satu { text-overflow: ellipsis; }
+  .judul { position: absolute; left: 24px; right: 24px; top: 72px; height: 184px; margin-left: -3.1px; font-size: 62px; line-height: 0.98; letter-spacing: -2.79px; white-space: normal; overflow: hidden; }
+  .gel { position: absolute; left: 0; right: 0; bottom: 190px; height: 150px; display: flex; align-items: center; gap: 3px; }
+  .bt { flex: 1; border-radius: 2px; background: currentColor; opacity: 0.85; }
+  .wk { position: absolute; left: 24px; right: 24px; bottom: 147px; display: flex; justify-content: space-between; font-size: 20px; line-height: 1.25; }
+  .isi { position: absolute; left: 12px; right: 12px; top: 96px; bottom: 152px; display: flex; flex-direction: column; }
+  .ba { flex-shrink: 0; }
+  .jalur { height: 64px; }
+  .naikdek { bottom: 92px; }
+</style>

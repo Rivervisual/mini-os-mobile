@@ -1,0 +1,48 @@
+<div class="layar">
+  <div class="penuh" data-if="jalan">
+    <kadar-level data-value="maju">
+      <div class="hd masuk"><div>Backup</div><div class="small">To the microSD card</div></div>
+      <div class="angka gede"><div data-text="persen"></div><div class="satuan gs">%</div></div>
+      <div class="status" data-text="status"></div>
+    </kadar-level>
+  </div>
+  <div class="bk" data-tap="kembali"><kadar-icon data-name="Left"></kadar-icon></div>
+  <div class="penuh" data-if="pilih">
+    <div class="angka"><div data-text="jumlah"></div><div class="satuan" data-text="satuan"></div></div>
+    <div class="q ket">To back up. Tap to include or leave out</div>
+    <div class="daftar">
+      <div class="tr" data-for="isi" data-kelas="item.ikut:ikut" data-tap="ikut:item.i">
+        <kadar-track data-value="item.isi">
+          <kadar-icon data-name="{item.ikon}"></kadar-icon>
+          <div class="nm" data-text="item.nama"></div>
+          <div class="ek" data-text="item.ukuran"></div>
+        </kadar-track>
+      </div>
+      <div class="q cap" data-text="kartu"></div>
+    </div>
+  </div>
+  <div class="deck" data-if="pilih"><div class="k f1 go" data-tap="mulai"><kadar-icon data-name="Upload"></kadar-icon><div>Back up now</div></div></div>
+  <div class="deck" data-if="jalan"><div class="k f1 balik" data-tap="selesai"><kadar-icon data-name="{ikon}"></kadar-icon><div data-text="tombol"></div></div></div>
+</div>
+
+<style>
+  .penuh { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+  .bk { color: var(--fg); }
+  .acc .small { color: inherit; }
+  .angka { position: absolute; left: 56px; top: 40px; margin-left: -4px; display: flex; font-size: 80px; line-height: 1; letter-spacing: -4.4px; font-variant-numeric: tabular-nums; }
+  .satuan { margin-top: 45px; margin-left: 3px; font-size: 28px; }
+  .gede { top: 220px; margin-left: -6.6px; font-size: 132px; letter-spacing: -7.26px; }
+  .gs { margin-top: 73px; margin-left: 0; font-size: 48px; }
+  .status { position: absolute; left: 24px; top: 380px; }
+  .ket { position: absolute; left: 24px; top: 124px; }
+  .daftar { position: absolute; left: 12px; right: 12px; top: 152px; }
+  .tr { position: relative; height: 56px; margin-bottom: 4px; }
+  .tr .lay { background: var(--card); border-radius: 7px; display: flex; align-items: center; padding: 0 12px; gap: 12px; }
+  .tr .lay.acc { background: var(--acc14); color: var(--fg); }
+  .tr.ikut .lay.acc { background: var(--acc); color: var(--on); }
+  .nm { flex: 1; font-size: 16px; line-height: 1.25; }
+  .ek { font-size: 13px; line-height: 1.25; opacity: 0.75; }
+  .cap { padding: 8px 12px; }
+  .go { background: var(--acc); color: var(--on); }
+  .balik { background: var(--base); color: var(--fg); }
+</style>

@@ -1,0 +1,46 @@
+<div class="layar">
+  <div class="bk" data-tap="kembali"><kadar-icon data-name="Left"></kadar-icon></div>
+  <div class="hd masuk"><div class="jd" data-text="judul"></div><div class="small q" data-text="sub"></div></div>
+  <div class="panel" data-if="pdf">
+    <div class="lembar"><div class="bab" data-text="bab"></div><div class="gr" data-for="garis" data-w="item.w"></div></div>
+  </div>
+  <div class="panel" data-if="media"><div class="tengah"><kadar-icon class="besar" data-name="{ikon}" data-kelas="main:hidup"></kadar-icon></div></div>
+  <div class="ptrack" data-if="lacak" data-tap="halaman">
+    <kadar-track data-value="isi"><div class="jt jn" data-text="lacak_nama"></div><div class="je" data-text="lacak_sub"></div></kadar-track>
+  </div>
+  <div class="teks" data-if="teks" data-scroll="1"><div class="pr" data-for="baris" data-text="item.isi"></div></div>
+  <div class="gambar" data-if="gambar" data-tap="perbesar"><div class="ck" data-text="ket"></div></div>
+  <div class="daftar" data-if="zip" data-scroll="1">
+    <div class="cap" data-text="dalam"></div>
+    <div class="jalur redam ps" data-for="isizip"><kadar-track data-value="item.isi"><kadar-icon data-name="{item.ikon}"></kadar-icon><div class="jt jn" data-text="item.nama"></div><div class="je" data-text="item.besar"></div></kadar-track></div>
+  </div>
+  <div class="sv" data-if="lain"><kadar-icon class="svi" data-name="File"></kadar-icon><div class="svj" data-text="lain_judul"></div><div class="svk">Choose an app with Open with.</div></div>
+  <div class="deck">
+    <div class="k f1" data-if="u_buka" data-tap="dengan"><kadar-icon data-name="ExternalLink"></kadar-icon><div>Open with…</div></div>
+    <div class="k f1 go" data-if="u_putar" data-tap="putar"><kadar-icon data-name="{putar_ikon}"></kadar-icon><div data-text="putar_nama"></div></div>
+    <div class="k f1 go" data-if="u_zip" data-tap="keluarkan"><kadar-icon data-name="Folder"></kadar-icon><div>Extract here</div></div>
+    <div class="k" data-if="ada_dengan" data-tap="dengan"><kadar-icon data-name="ExternalLink"></kadar-icon></div>
+    <div class="k" data-tap="bagi"><kadar-icon data-name="Share"></kadar-icon></div>
+    <div class="k" data-tap="hapus"><kadar-icon data-name="Trash"></kadar-icon></div>
+  </div>
+</div>
+
+<style>
+  .jd { text-overflow: ellipsis; }
+  .panel { position: absolute; left: 12px; right: 12px; top: 96px; bottom: 172px; border-radius: 7px; background: var(--card); overflow: hidden; }
+  .lembar { position: absolute; left: 24px; right: 24px; top: 24px; display: flex; flex-direction: column; gap: 14px; }
+  .bab { font-size: 20px; line-height: 1.25; margin-bottom: 8px; }
+  .gr { height: 6px; background: var(--ter); opacity: 0.45; }
+  .tengah { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; color: var(--ter); }
+  .besar { width: 96px; height: 96px; }
+  .hidup { color: var(--acc); }
+  .ptrack { position: absolute; left: 12px; right: 12px; bottom: 114px; height: 48px; }
+  .ptrack .lay { background: var(--card); border-radius: 7px; display: flex; align-items: center; padding: 0 12px; gap: 12px; }
+  .ptrack .lay.acc { background: var(--acc); color: var(--on); }
+  .teks { position: absolute; left: 24px; right: 24px; top: 96px; bottom: 102px; display: flex; flex-direction: column; }
+  .pr { margin-bottom: 10px; font-size: 15px; line-height: 1.7; white-space: normal; flex-shrink: 0; }
+  .gambar { position: absolute; left: 12px; right: 12px; top: 96px; bottom: 114px; border-radius: 7px; background: var(--card); }
+  .ck { position: absolute; left: 16px; bottom: 14px; font-size: 13px; line-height: 1.25; }
+  .daftar { position: absolute; left: 12px; right: 12px; top: 96px; bottom: 102px; display: flex; flex-direction: column; }
+  .ps { flex-shrink: 0; }
+</style>

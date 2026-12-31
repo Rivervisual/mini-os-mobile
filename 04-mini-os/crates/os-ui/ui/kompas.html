@@ -1,0 +1,27 @@
+<div class="layar" data-tap="putar">
+  <div class="hd"><div>Compass</div><div class="small q">No sensor yet, drag to turn</div></div>
+  <div class="derajat" data-text="derajat" data-anim="ya"></div>
+  <div class="arah" data-text="arah"></div>
+  <div class="pita">
+    <div class="gr" data-for="garis" data-x="item.x" data-h="item.h" data-kelas="item.utama:nyala"></div>
+    <div class="hu" data-for="huruf" data-x="item.x" data-text="item.t"></div>
+    <div class="tengah"></div>
+  </div>
+  <div class="datar"><div class="luar"><div class="dalam"><div class="gelembung"></div></div></div></div>
+  <div class="ket">Lying flat</div>
+</div>
+
+<style>
+  .derajat { position: absolute; left: 24px; top: 96px; margin-left: -7.4px; font-size: 148px; line-height: 1; letter-spacing: -8.14px; font-variant-numeric: tabular-nums; }
+  .arah { position: absolute; left: 24px; top: 252px; font-size: 20px; line-height: 1.25; }
+  .pita { position: absolute; left: 0; right: 0; top: 300px; height: 104px; }
+  .gr { position: absolute; bottom: 24px; width: 4px; border-radius: 2px; background: var(--acc34); }
+  .nyala { background: var(--acc); }
+  .hu { position: absolute; bottom: 0; width: 40px; text-align: center; font-size: 13px; line-height: 1.25; }
+  .tengah { position: absolute; left: 50%; margin-left: -2px; top: 0; width: 4px; height: 104px; background: var(--fg); }
+  .datar { position: absolute; left: 12px; right: 12px; top: 452px; height: 56px; border-radius: var(--r-tombol); background: var(--card); display: flex; align-items: center; justify-content: center; }
+  .luar { width: 44px; height: 40px; border-radius: 10px; background: var(--acc34); display: flex; align-items: center; justify-content: center; }
+  .dalam { width: 40px; height: 36px; border-radius: 8px; background: var(--card); display: flex; align-items: center; justify-content: center; }
+  .gelembung { width: 28px; height: 28px; border-radius: 8px; background: var(--acc); }
+  .ket { position: absolute; left: 0; right: 0; top: 520px; text-align: center; font-size: 12px; line-height: 1.25; color: var(--sec); }
+</style>

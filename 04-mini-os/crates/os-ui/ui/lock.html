@@ -1,0 +1,23 @@
+<div class="layar">
+  <kadar-level data-value="isi">
+    <div class="hd"><div data-text="tanggal"></div><div class="small q" data-text="acara"></div></div>
+    <div class="besar atas" data-text="jam"></div>
+    <div class="besar bawah" data-text="menit"></div>
+    <div class="tak" data-if="ada_tak"><kadar-icon data-name="PhoneMissed"></kadar-icon><div><div data-text="tak"></div><div class="q tk" data-text="tak_jam"></div></div></div>
+    <div class="baterai"><div data-text="baterai"></div><div class="q" data-text="daya"></div></div>
+    <div class="geser q"><kadar-icon data-name="Up"></kadar-icon><div class="q">Swipe up</div></div>
+  </kadar-level>
+</div>
+
+<style>
+  .besar { position: absolute; left: 24px; margin-left: -11.4px; font-size: 228px; line-height: 0.82; letter-spacing: -12.54px; font-variant-numeric: tabular-nums; }
+  .atas { top: 112px; }
+  .bawah { top: 299px; }
+  .tak { position: absolute; left: 24px; right: 24px; bottom: 103px; display: flex; gap: 12px; align-items: center; font-size: 14px; line-height: 1.25; }
+  .tak kadar-icon { width: 24px; height: 24px; }
+  .tk { font-size: 14px; }
+  .baterai { position: absolute; left: 24px; bottom: 46px; font-size: 14px; line-height: 1.25; }
+  .geser { position: absolute; right: 24px; bottom: 48.5px; display: flex; gap: 6px; align-items: center; }
+  .geser div { font-size: 13px; }
+  .geser kadar-icon { width: 20px; height: 20px; }
+</style>

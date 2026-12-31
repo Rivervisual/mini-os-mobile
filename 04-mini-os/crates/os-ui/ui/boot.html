@@ -1,0 +1,16 @@
+<div class="layar">
+  <div class="petak"><div class="sel" data-for="sel" data-delay="item.d"></div></div>
+  <div class="judul">
+    <div class="nama">Mini OS</div>
+    <div class="q sub">Alpine Linux</div>
+  </div>
+</div>
+
+<style>
+  @keyframes boot { to { opacity: 1; } }
+  .petak { position: absolute; left: 107px; top: 50%; margin-top: -114px; width: 146px; display: grid; grid-template-columns: repeat(4,1fr); gap: 6px; }
+  .sel { height: 32px; border-radius: var(--r-sel); background: var(--acc); opacity: 0.12; animation: boot 0.5s ease-out forwards; }
+  .judul { position: absolute; left: 0; right: 0; top: 50%; margin-top: 80px; display: flex; flex-direction: column; align-items: center; }
+  .nama { font-size: 20px; }
+  .sub { margin-top: 4px; font-size: 13px; }
+</style>

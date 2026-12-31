@@ -1,0 +1,52 @@
+<!-- tombol angka dibuat sekali oleh skrip karena kembar; sesudah itu disunting tangan -->
+<div class="layar">
+  <div class="isi" data-h="tinggi" data-tint="pudar"></div>
+  <div class="atas">
+    <kadar-icon data-name="{ikon}"></kadar-icon>
+    <div class="judul" data-text="judul"></div>
+    <div class="titik">
+      <div class="ttk" data-if="ada0" data-tint="warna0"></div>
+      <div class="ttk" data-if="ada1" data-tint="warna1"></div>
+      <div class="ttk" data-if="ada2" data-tint="warna2"></div>
+      <div class="ttk" data-if="ada3" data-tint="warna3"></div>
+      <div class="ttk" data-if="ada4" data-tint="warna4"></div>
+      <div class="ttk" data-if="ada5" data-tint="warna5"></div>
+    </div>
+    <div class="pesan q" data-text="pesan"></div>
+  </div>
+  <div class="bk" data-if="bisa_kembali" data-tap="batal"><kadar-icon data-name="Left"></kadar-icon></div>
+  <div class="papan"></div>
+  <div class="tuts">
+    <div class="t b0 k0" data-tap="angka:1">1</div>
+    <div class="t b0 k1" data-tap="angka:2">2</div>
+    <div class="t b0 k2" data-tap="angka:3">3</div>
+    <div class="t b1 k0" data-tap="angka:4">4</div>
+    <div class="t b1 k1" data-tap="angka:5">5</div>
+    <div class="t b1 k2" data-tap="angka:6">6</div>
+    <div class="t b2 k0" data-tap="angka:7">7</div>
+    <div class="t b2 k1" data-tap="angka:8">8</div>
+    <div class="t b2 k2" data-tap="angka:9">9</div>
+    <div class="t b3 k1" data-tap="angka:0">0</div>
+    <div class="t b3 k2" data-tap="hapus"><kadar-icon data-name="Backspace"></kadar-icon></div>
+  </div>
+</div>
+
+<style>
+  .isi { position: absolute; left: 0; right: 0; top: 0; }
+  .atas { position: absolute; left: 0; right: 0; top: 56px; display: flex; flex-direction: column; align-items: center; gap: 18px; }
+  .atas kadar-icon { width: 40px; height: 40px; }
+  .judul { font-size: 20px; }
+  .titik { display: flex; gap: 14px; }
+  .ttk { width: 16px; height: 16px; min-width: 16px; border-radius: 5px; }
+  .pesan { font-size: 13px; }
+  .papan { position: absolute; left: 0; right: 0; top: 262px; bottom: 0; background: var(--card); }
+  .tuts { position: absolute; left: 0; right: 0; top: 262px; bottom: 30px; }
+  .t { position: absolute; width: 33.333%; height: 25%; display: flex; align-items: center; justify-content: center; font-size: 28px; }
+  .k0 { left: 0; }
+  .k1 { left: 33.333%; }
+  .k2 { left: 66.667%; }
+  .b0 { top: 0; }
+  .b1 { top: 25%; }
+  .b2 { top: 50%; }
+  .b3 { top: 75%; }
+</style>

@@ -1,0 +1,12 @@
+[target.aarch64-unknown-linux-musl]
+linker = "rust-lld"
+rustflags = ["-C", "target-feature=+crt-static", "-C", "target-cpu=cortex-a53"]
+
+[target.x86_64-unknown-linux-musl]
+linker = "rust-lld"
+rustflags = ["-C", "target-feature=+crt-static"]
+
+# Host Windows: memakai pustaka MinGW yang sudah ada di 04-mini-os (tanpa Visual Studio).
+[target.x86_64-pc-windows-gnu]
+linker = "rust-lld"
+rustflags = ["-C", "linker-flavor=ld.lld", "-C", "link-self-contained=no", "-L", "e:/1. Project/031 Xiaomi 3S/04-mini-os/tools/win-libs", "-C", "link-arg=e:/1. Project/031 Xiaomi 3S/04-mini-os/tools/win-libs/crt2.o"]

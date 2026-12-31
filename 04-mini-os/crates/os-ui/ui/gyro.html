@@ -1,0 +1,109 @@
+<div class="layar">
+  <div class="hd">
+    <div>Gyro Live</div>
+    <div class="small q" data-text="subjudul">Waiting for sensor stream...</div>
+  </div>
+
+  <div class="stage">
+    <div class="reticle">
+      <div class="ring-inner"></div>
+      <div class="axis-h"></div>
+      <div class="axis-v"></div>
+      <div class="dot-row" data-y="dot_y">
+        <div class="sp" data-w="dot_x"></div>
+        <div class="dot"></div>
+      </div>
+    </div>
+    <div class="rate-row">
+      <div class="q" data-text="rate_txt">0.0 Hz</div>
+      <div class="q" data-text="sample_txt">0 samples</div>
+    </div>
+  </div>
+
+  <div class="cards">
+    <div class="card">
+      <div class="ctitle">
+        <div>Gyroscope (rad/s)</div>
+        <div class="acc-txt" data-text="gyro_mag">|ω| 0.00</div>
+      </div>
+      <div class="brow">
+        <div class="blbl">X</div>
+        <div class="btrack"><div class="bmid"></div><div class="sp" data-w="gx_off"></div><div class="bfill" data-w="gx_len"></div></div>
+        <div class="bval" data-text="gx_txt">0.00</div>
+      </div>
+      <div class="brow">
+        <div class="blbl">Y</div>
+        <div class="btrack"><div class="bmid"></div><div class="sp" data-w="gy_off"></div><div class="bfill" data-w="gy_len"></div></div>
+        <div class="bval" data-text="gy_txt">0.00</div>
+      </div>
+      <div class="brow">
+        <div class="blbl">Z</div>
+        <div class="btrack"><div class="bmid"></div><div class="sp" data-w="gz_off"></div><div class="bfill" data-w="gz_len"></div></div>
+        <div class="bval" data-text="gz_txt">0.00</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="ctitle">
+        <div>Accelerometer (m/s²)</div>
+        <div class="acc-txt" data-text="acc_mag">|a| 0.00</div>
+      </div>
+      <div class="grid3">
+        <div class="ac"><div class="al">X</div><div class="av" data-text="ax_txt">0.00</div></div>
+        <div class="ac"><div class="al">Y</div><div class="av" data-text="ay_txt">0.00</div></div>
+        <div class="ac"><div class="al">Z</div><div class="av" data-text="az_txt">0.00</div></div>
+      </div>
+      <div class="meta-row">
+        <div class="q" data-text="peak_txt">Peak |ω| 0.00</div>
+        <div class="q" data-text="tare_txt">Tare: off</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="deck">
+    <div class="k f1 btn acc" data-tap="zero">
+      <kadar-icon data-name="Rotate"></kadar-icon>
+      <div>Zero</div>
+    </div>
+    <div class="k f1 btn" data-tap="reset">
+      <kadar-icon data-name="Refresh"></kadar-icon>
+      <div>Reset</div>
+    </div>
+    <div class="k f1 btn" data-tap="tutup">
+      <kadar-icon data-name="Back"></kadar-icon>
+      <div>Back</div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .stage { position: absolute; left: 12px; right: 12px; top: 92px; height: 214px; border-radius: var(--r-petak); background: var(--card); display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .reticle { position: relative; width: 168px; height: 168px; border-radius: 84px; background: var(--base); border: 1.5px solid var(--line); }
+  .ring-inner { position: absolute; left: 48px; top: 48px; width: 72px; height: 72px; border-radius: 36px; border: 1px solid var(--line); }
+  .axis-h { position: absolute; left: 0; right: 0; top: 83.5px; height: 1px; background: var(--line); }
+  .axis-v { position: absolute; top: 0; bottom: 0; left: 83.5px; width: 1px; background: var(--line); }
+  .dot-row { position: absolute; left: 0; right: 0; height: 24px; margin-top: -12px; display: flex; align-items: center; }
+  .sp { height: 1px; }
+  .dot { width: 24px; height: 24px; margin-left: -12px; border-radius: 12px; background: var(--acc); }
+  .rate-row { position: absolute; left: 14px; right: 14px; bottom: 8px; display: flex; justify-content: space-between; font-size: 11px; font-variant-numeric: tabular-nums; }
+
+  .cards { position: absolute; left: 12px; right: 12px; top: 316px; display: flex; flex-direction: column; gap: 8px; }
+  .card { border-radius: var(--r-petak); background: var(--card); padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; }
+  .ctitle { display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: var(--fg); }
+  .acc-txt { color: var(--acc); font-size: 12px; font-variant-numeric: tabular-nums; }
+  .brow { display: flex; align-items: center; gap: 8px; height: 20px; }
+  .blbl { width: 14px; font-size: 12px; color: var(--sec); }
+  .btrack { position: relative; flex: 1; height: 10px; border-radius: 5px; background: var(--base); display: flex; align-items: center; }
+  .bmid { position: absolute; left: 50%; top: -2px; bottom: -2px; width: 1px; background: var(--line); }
+  .bfill { height: 10px; border-radius: 5px; background: var(--acc); }
+  .bval { width: 48px; font-size: 12px; color: var(--fg); font-variant-numeric: tabular-nums; display: flex; justify-content: flex-end; }
+
+  .grid3 { display: flex; gap: 8px; }
+  .ac { flex: 1; border-radius: var(--r-petak); background: var(--base); padding: 8px 10px; display: flex; flex-direction: column; }
+  .al { font-size: 11px; color: var(--sec); }
+  .av { font-size: 16px; color: var(--fg); margin-top: 2px; font-variant-numeric: tabular-nums; }
+  .meta-row { display: flex; justify-content: space-between; font-size: 11px; font-variant-numeric: tabular-nums; }
+
+  .btn { background: var(--card); color: var(--fg); }
+  .btn.acc { background: var(--acc); color: var(--on); }
+</style>

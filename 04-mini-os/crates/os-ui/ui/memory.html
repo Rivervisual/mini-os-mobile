@@ -1,0 +1,36 @@
+<div class="layar">
+  <div class="hd"><div>Memory</div><div class="small q" data-text="satu"></div></div>
+  <div class="besar"><div class="angka" data-text="angka" data-anim="ya"></div><div class="satuan" data-text="satuan"></div></div>
+  <div class="kisi">
+    <div class="sel" data-for="sel" data-x="item.x" data-y="item.y" data-tint="item.warna" data-alpha="item.a"></div>
+  </div>
+  <div class="milik">
+    <div class="pm" data-for="milik" data-kelas="item.pilih:on" data-tap="pilih:item.i">
+      <kadar-icon class="i20" data-name="{item.ikon}"></kadar-icon>
+      <div class="pn" data-text="item.nama"></div>
+      <div class="pb" data-text="item.mb"></div>
+    </div>
+  </div>
+  <div class="mesin">
+    <div class="q ket"><div data-text="info_kiri"></div><div data-text="info_kanan"></div></div>
+    <div class="batang"><div class="bt" data-for="inti"><div class="dalam" data-h="item.h"></div></div></div>
+  </div>
+</div>
+
+<style>
+  .besar { position: absolute; left: 24px; top: 92px; display: flex; align-items: flex-end; }
+  .angka { margin-left: -4.4px; font-size: 88px; line-height: 1; letter-spacing: -4.84px; font-variant-numeric: tabular-nums; }
+  .satuan { margin-left: 8px; padding-bottom: 12px; font-size: 26px; line-height: 1; letter-spacing: -0.52px; }
+  .kisi { position: absolute; left: 12px; right: 12px; top: 196px; height: 169.6px; }
+  .sel { position: absolute; width: 18px; height: 18px; border-radius: 3.6px; }
+  .milik { position: absolute; left: 12px; right: 12px; top: 374px; display: flex; gap: 4px; }
+  .pm { flex: 1; height: 72px; padding: 9px 8px; border-radius: 7px; background: var(--card); overflow: hidden; }
+  .on { background: var(--fg); color: var(--base); }
+  .pn { margin-top: 5px; font-size: 12px; line-height: 1.25; }
+  .pb { font-size: 12px; line-height: 1.25; opacity: 0.7; }
+  .mesin { position: absolute; left: 12px; right: 12px; top: 462px; height: 140px; }
+  .ket { margin: 0 12px 8px; display: flex; justify-content: space-between; line-height: 1.25; }
+  .batang { height: 100px; display: flex; gap: 4px; }
+  .bt { position: relative; flex: 1; height: 100px; border-radius: 5px; background: var(--acc14); overflow: hidden; }
+  .dalam { position: absolute; left: 0; right: 0; bottom: 0; border-radius: 5px; background: var(--acc); }
+</style>

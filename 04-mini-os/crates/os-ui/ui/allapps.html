@@ -1,0 +1,58 @@
+<div class="layar">
+  <div class="isi" data-scroll="1" data-h="tinggi">
+    <div class="br" data-for="baris" data-tap="buka:item.i">
+      <kadar-track data-value="item.isi">
+        <div class="ik"><kadar-icon data-if="item.ada_ikon" data-name="{item.ikon}"></kadar-icon></div>
+        <div class="nm" data-text="item.nama"></div>
+        <div class="sub" data-text="item.sub"></div>
+      </kadar-track>
+    </div>
+    <div class="kosong" data-if="kosong">No app with that name.</div>
+  </div>
+  <div class="kepala">
+    <div class="hd"><div>All apps</div><div class="small q">The bar is today’s screen time</div></div>
+  </div>
+  <div class="foot" data-h="kaki"></div>
+  <div class="deck" data-if="diam">
+    <div class="k f1 cari" data-tap="cari">
+      <kadar-icon data-name="Search"></kadar-icon>
+      <div class="ph" data-if="petunjuk">Search</div>
+      <div class="isian" data-if="isian"><div data-text="depan"></div><div class="kursor" data-if="mengetik"></div><div data-text="belakang"></div></div>
+    </div>
+    <div class="k urut" data-if="urut_off" data-tap="urut"><kadar-icon data-name="Sort"></kadar-icon></div>
+    <div class="k urut on" data-if="urut_on" data-tap="urut"><kadar-icon data-name="Sort"></kadar-icon></div>
+  </div>
+  <div class="deck naik" data-if="mengetik">
+    <div class="k f1 cari" data-tap="cari">
+      <kadar-icon data-name="Search"></kadar-icon>
+      <div class="ph" data-if="petunjuk">Search</div>
+      <div class="isian" data-if="isian"><div data-text="depan"></div><div class="kursor" data-if="mengetik"></div><div data-text="belakang"></div></div>
+    </div>
+    <div class="k urut" data-if="urut_off" data-tap="urut"><kadar-icon data-name="Sort"></kadar-icon></div>
+    <div class="k urut on" data-if="urut_on" data-tap="urut"><kadar-icon data-name="Sort"></kadar-icon></div>
+  </div>
+</div>
+
+<style>
+  .isi { position: absolute; left: 12px; right: 12px; top: 96px; display: flex; flex-direction: column; gap: 4px; }
+  .br { height: 48px; border-radius: 5px; flex-shrink: 0; }
+  .br .lay { border-radius: 5px; display: flex; align-items: center; padding: 0 12px; gap: 12px; }
+  .br .lay.acc { background: var(--acc34); color: var(--fg); }
+  .ik { width: 24px; height: 24px; flex-shrink: 0; }
+  .ik kadar-icon { width: 24px; height: 24px; }
+  .nm { font-size: 16px; flex: 1; min-width: 0; text-overflow: ellipsis; }
+  .sub { font-size: 13px; color: var(--sec); }
+  .kosong { padding: 12px; font-size: 14px; color: var(--sec); }
+  .kepala { position: absolute; left: 0; right: 0; top: 0; height: 96px; background: var(--base); }
+  .foot { position: absolute; left: 0; right: 0; bottom: 0; background: var(--base); }
+  .cari { justify-content: start; padding: 0 16px; font-size: 16px; gap: 10px; }
+  .cari kadar-icon { width: 20px; height: 20px; }
+  .naik { bottom: 288px; height: 50px; }
+  .naik .k { height: 50px; }
+  .isian { display: flex; align-items: center; }
+  .kursor { width: 2px; height: 18px; background: var(--acc); }
+  .ph { color: var(--ter); }
+  .urut { width: 56px; }
+  .urut kadar-icon { width: 24px; height: 24px; }
+  .urut.on { background: var(--fg); color: var(--base); }
+</style>

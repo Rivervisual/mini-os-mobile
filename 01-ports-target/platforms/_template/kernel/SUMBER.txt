@@ -1,0 +1,6 @@
+# Source kernel <vendor>-<soc>. Satu baris per bagian:
+# folder-di-dalam-source | alamat repo | nomor commit | folder patch
+# Contoh:
+# . https://github.com/<org>/<kernel-repo>.git <commit-sha> kernel
+# drivers/staging/<wifi> https://github.com/<org>/<wifi-repo>.git <commit-sha> -
+# Dibangun dengan: <distro/wsl, versi clang, lld, make>

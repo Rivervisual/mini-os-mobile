@@ -1,0 +1,30 @@
+# Profil Xiaomi Redmi 3S (land, Snapdragon 430/435, Adreno 505).
+name = "Xiaomi Redmi 3S"
+ui_width = 720
+egl = "adreno"
+gpu_nodes = "kgsl-3d0 ion ashmem fb0"
+# UBWC dimatikan supaya buffer linear dan bisa dipasang ke panel.
+gpu_props = "vendor.gralloc.disable_ubwc=1 debug.gralloc.gfx_ubwc_disable=1 debug.gralloc.enable_fb_ubwc=0"
+# Pipe MDSS: RGB untuk UI, ViG untuk app.
+ui_pipe = 16
+app_pipe = 1
+userdata = "/dev/block/platform/soc/7824900.sdhci/by-name/userdata /dev/block/by-name/userdata /dev/block/mmcblk0p49 /dev/mmcblk0p49"
+sdcard = "/dev/block/mmcblk1p2 /dev/mmcblk1p2"
+compatible = "xiaomi,land qcom,msm8937"
+gpu_sysfs = "/sys/class/kgsl/kgsl-3d0"
+gpu_governors = "msm-adreno-tz simple_ondemand"
+storage = "mmcblk0 mmcblk1"
+# Kosong: di kernel ini Android memegang cpuset (cgroup v1) dan membagi core sendiri.
+app_cores = ""
+# 0 = tanpa batas; batas keras membuat app Android mati sendiri di RAM 2 GB.
+android_ram_cap_mb = 0
+zram_mb = 1536
+firmware = "/dev/block/platform/soc/7824900.sdhci/by-name/modem,/vendor/firmware_mnt,vfat /dev/block/platform/soc/7824900.sdhci/by-name/dsp,/vendor/dsp,ext4 /dev/block/platform/soc/7824900.sdhci/by-name/persist,/mnt/vendor/persist,ext4"
+sys_nodes = "kgsl/kgsl-3d0 wcnss/wcnss_wlan wcnss/wcnss_ctrl subsys/subsys_adsp subsys/subsys_modem misc/msm_audio_cal misc/msm_rtac"
+subsys_boot = "subsys_adsp"
+wifi_driver = "wcnss"
+audio_hal = "msm8937"
+modem_driver = "none"
+bt_driver = "wcnss"
+camera_backend = "v4l2"
+usb_serial = "rustos-mi8937"

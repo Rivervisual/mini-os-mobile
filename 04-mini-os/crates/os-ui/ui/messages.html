@@ -1,0 +1,41 @@
+<div class="layar">
+  <div class="penuh" data-if="daftar">
+    <div class="isi" data-scroll="1">
+      <div class="jalur" data-for="baris" data-tap="buka:item.i" data-kelas="item.lama:redam"><kadar-track data-value="item.isi"><div class="jt"><div class="jn" data-text="item.nama"></div><div class="js" data-text="item.akhir"></div></div><div class="je" data-text="item.baru"></div></kadar-track></div>
+    </div>
+    <div class="tutup"></div>
+    <div class="hero"><div class="herob" data-text="belum"></div><div><div class="heroj">unread</div><div class="herok">Longer bar, longer conversation</div></div></div>
+    <div class="sv" data-if="kosong"><kadar-icon class="svi" data-name="Messages"></kadar-icon><div class="svj">No conversations</div><div class="svk">Start one with New message.</div></div>
+    <div class="foot kaki"></div>
+    <div class="deck"><div class="k f1 go" data-tap="baru"><kadar-icon data-name="Edit"></kadar-icon><div>New message</div></div></div>
+  </div>
+  <div class="penuh" data-if="utas">
+    <div class="obrol" data-scroll="1" data-h="tinggi">
+      <div class="f1"></div>
+      <div class="deretan" data-for="gelembung" data-kelas="item.keluar:kanan"><div class="bub" data-tap="pilih:item.i" data-kelas="item.keluar:go"><div class="isibub" data-text="item.teks"></div></div></div>
+    </div>
+    <div class="kepala sempit"></div>
+    <div class="bk" data-tap="kembali"><kadar-icon data-name="Left"></kadar-icon></div>
+    <div class="hd masuk"><div data-text="nama"></div><div class="small q">Sends when there is a modem</div></div>
+    <div class="hk" data-tap="telepon"><kadar-icon data-name="Phone"></kadar-icon></div>
+    <div class="deck" data-kelas="mengetik:naik">
+      <div class="k f1 kt" data-tap="ketik"><div data-text="depan"></div><div class="krs" data-if="mengetik"></div><div data-text="belakang"></div><div class="tr3" data-if="petunjuk">Message</div></div>
+      <div class="k go kirim" data-tap="kirim"><kadar-icon data-name="Send"></kadar-icon></div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .isi { position: absolute; left: 12px; right: 12px; top: 152px; bottom: 98px; display: flex; flex-direction: column; }
+  .jalur { height: 64px; flex-shrink: 0; }
+  .tutup { position: absolute; left: 0; right: 0; top: 0; height: 152px; background: var(--base); }
+  .kaki { height: 98px; }
+  .obrol { position: absolute; left: 12px; right: 12px; top: 80px; display: flex; flex-direction: column; }
+  .deretan { display: flex; flex-shrink: 0; margin-top: 4px; }
+  .kanan { justify-content: flex-end; }
+  .bub { max-width: 82%; padding: 10px 12px; border-radius: 14px; background: var(--card); font-size: 16px; line-height: 1.35; }
+  .go { background: var(--acc); color: var(--on); }
+  .isibub { white-space: normal; }
+  .sempit { height: 80px; }
+  .kirim { height: 100%; }
+</style>

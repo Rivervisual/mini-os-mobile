@@ -1,0 +1,25 @@
+<div class="layar">
+  <div class="hd"><div>Recorder</div><div class="small q">Keeps the length, no sound yet</div></div>
+  <div class="jam" data-text="waktu" data-anim="ya"></div>
+  <div class="gel"><div class="bt" data-for="batang" data-h="item.h" data-kelas="item.hidup:nyala"></div></div>
+  <div class="isi" data-scroll="1">
+    <div class="ba" data-for="baris" data-tap="putar:item.i">
+      <div class="jalur" data-if="item.main"><kadar-track data-value="item.isi"><kadar-icon class="i20" data-name="Pause"></kadar-icon><div class="jt jn" data-text="item.nama"></div><div class="je" data-text="item.lama"></div></kadar-track></div>
+      <div class="jalur redam" data-if="item.diam"><kadar-track data-value="item.isi"><kadar-icon class="i20" data-name="Play"></kadar-icon><div class="jt jn" data-text="item.nama"></div><div class="je" data-text="item.lama"></div></kadar-track></div>
+    </div>
+    <div class="hampa" data-if="kosong">No recordings yet. Tap Record to make one.</div>
+  </div>
+  <div class="deck">
+    <div class="k f1 go" data-tap="rekam"><kadar-icon data-if="berhenti" data-name="Record"></kadar-icon><kadar-icon data-if="jalan" data-name="Stop"></kadar-icon><div data-text="tombol"></div></div>
+  </div>
+</div>
+
+<style>
+  .jam { position: absolute; left: 24px; top: 92px; margin-left: -5.2px; font-size: 104px; line-height: 1; letter-spacing: -5.72px; font-variant-numeric: tabular-nums; }
+  .gel { position: absolute; left: 0; right: 0; top: 206px; height: 96px; padding: 0 12px; display: flex; align-items: center; gap: 3px; }
+  .bt { flex: 1; border-radius: 2px; background: var(--acc34); }
+  .nyala { background: var(--acc); }
+  .isi { position: absolute; left: 12px; right: 12px; top: 326px; bottom: 102px; display: flex; flex-direction: column; }
+  .ba { flex-shrink: 0; }
+  .hampa { padding: 12px; font-size: 14px; color: var(--sec); }
+</style>

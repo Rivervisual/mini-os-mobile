@@ -1,0 +1,69 @@
+<div class="layar">
+  <div class="isi" data-scroll="1" data-h="tinggi">
+    <div data-if="ada_rec">
+      <div class="q">Recent apps</div>
+      <div class="grid4">
+        <div class="sel" data-for="rec" data-tap="bukaRec:item.i">
+          <kadar-icon data-name="{item.ikon}"></kadar-icon>
+          <div class="lbl" data-text="item.nama"></div>
+        </div>
+      </div>
+    </div>
+    <div data-if="ada_orang">
+      <div class="q">People</div>
+      <div class="grid4">
+        <div class="sel" data-for="orang" data-tap="bukaOrang:item.i">
+          <div class="inis" data-text="item.huruf"></div>
+          <div class="lbl" data-text="item.nama"></div>
+        </div>
+      </div>
+    </div>
+    <div data-if="ada_hist">
+      <div class="q">Searched before</div>
+      <div class="hs" data-for="hist" data-tap="cariHist:item.i">
+        <kadar-icon data-name="Clock"></kadar-icon>
+        <div class="ht" data-text="item.teks"></div>
+      </div>
+    </div>
+    <div class="hb" data-for="hasil" data-tap="buka:item.i">
+      <div class="gr" data-if="item.judul" data-text="item.nama"></div>
+      <div class="jalur hit" data-if="item.hitung"><kadar-track data-value="item.isi"><kadar-icon data-name="Calculator"></kadar-icon><div class="jt"><div class="jn" data-text="item.nama"></div><div class="js" data-text="item.ket"></div></div></kadar-track></div>
+      <div class="jalur redam tipis" data-if="item.baris"><kadar-track data-value="item.isi"><kadar-icon data-name="{item.ikon}"></kadar-icon><div class="jt jn" data-text="item.nama"></div><div class="je" data-text="item.ket"></div></kadar-track></div>
+    </div>
+    <div class="kosong" data-if="kosong">Nothing on this phone matches.</div>
+  </div>
+  <div class="kepala">
+    <div class="hd"><div>Search</div><div class="small q">The bar is how much of the name you typed</div></div>
+  </div>
+  <div class="foot" data-h="kaki"></div>
+  <div class="deck" data-if="mengetik" data-kelas="mengetik:naik">
+    <div class="k f1 cari kt" data-tap="cari"><kadar-icon data-name="Search"></kadar-icon><div class="ketikan"><div data-text="depan"></div><div class="krs"></div><div data-text="belakang"></div></div></div>
+  </div>
+  <div class="deck" data-if="diam">
+    <div class="k f1 cari" data-tap="cari"><kadar-icon data-name="Search"></kadar-icon><div data-if="isian" data-text="depan"></div><div class="ph" data-if="petunjuk">Search everything</div></div>
+  </div>
+</div>
+
+<style>
+  .isi { position: absolute; left: 12px; right: 12px; top: 96px; }
+  .isi .q { padding: 8px 12px 6px; font-size: 12px; line-height: 1.25; color: var(--sec); }
+  .hb { flex-shrink: 0; }
+  .gr { padding: 8px 12px; font-size: 12px; line-height: 1.25; color: var(--sec); }
+  .hit { height: 64px; }
+  .tipis { height: 48px; }
+  .ketikan { display: flex; align-items: center; }
+  .grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .sel { height: 64px; border-radius: 5px; background: var(--card); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 12px; }
+  .sel kadar-icon { width: 24px; height: 24px; }
+  .inis { font-size: 22px; line-height: 24px; color: var(--acc); }
+  .lbl { font-size: 12px; }
+  .hs { height: 48px; margin-bottom: 4px; padding: 0 12px; border-radius: 5px; background: var(--card); display: flex; align-items: center; gap: 12px; font-size: 14px; }
+  .hs kadar-icon { width: 20px; height: 20px; }
+  .ht { font-size: 14px; }
+  .kosong { padding: 12px; font-size: 14px; color: var(--sec); }
+  .kepala { position: absolute; left: 0; right: 0; top: 0; height: 96px; background: var(--base); }
+  .foot { position: absolute; left: 0; right: 0; bottom: 0; background: var(--base); }
+  .cari { justify-content: start; padding: 0 16px; font-size: 16px; gap: 10px; }
+  .cari kadar-icon { width: 20px; height: 20px; }
+  .ph { color: var(--ter); }
+</style>

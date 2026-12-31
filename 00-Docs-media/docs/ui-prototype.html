@@ -1,0 +1,1005 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mi8937 OS — Metro × Monochrome Editorial iOS Prototype</title>
+  <style>
+    :root {
+      --accent: #f97316;
+      --accent-soft: rgba(249, 115, 22, 0.16);
+      --bg-top: #05060a;
+      --bg-bottom: #0b0d14;
+      --surface-1: #13141b;
+      --surface-2: #1c1d27;
+      --surface-contrast: #f4f4f6;
+      --hairline: rgba(255, 255, 255, 0.075);
+      --hairline-top: rgba(255, 255, 255, 0.14);
+      --ink-1: #fafafa;
+      --ink-2: #a1a1aa;
+      --ink-3: #6e6e78;
+      --ink-dark: #09090b;
+      --ink-dark-2: #52525b;
+      --r-tile: 24px;
+      --r-card: 20px;
+      --r-ctrl: 14px;
+      --spring: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at 50% 0%, #151824 0%, #07080c 70%);
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--ink-1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 36px;
+      padding: 24px;
+    }
+
+    /* Side Controls (for quick review) */
+    .studio-panel {
+      width: 280px;
+      background: rgba(19, 20, 27, 0.85);
+      border: 1px solid var(--hairline);
+      border-radius: 24px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      backdrop-filter: blur(20px);
+    }
+    .studio-panel h2 {
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+    .studio-panel p {
+      font-size: 12px;
+      color: var(--ink-2);
+      line-height: 1.5;
+    }
+    .studio-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .studio-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--ink-3);
+      font-weight: 600;
+    }
+    .studio-btns {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .studio-btn {
+      background: var(--surface-2);
+      border: 1px solid var(--hairline);
+      color: var(--ink-1);
+      padding: 9px 10px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: transform 0.15s var(--spring), background 0.15s;
+    }
+    .studio-btn:hover { background: #262835; }
+    .studio-btn:active { transform: scale(0.96); }
+    .studio-btn.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: #fff;
+    }
+    .accent-dots {
+      display: flex;
+      gap: 10px;
+    }
+    .accent-dot {
+      width: 28px;
+      height: 28px;
+      border-radius: 10px;
+      border: 2px solid transparent;
+      cursor: pointer;
+      transition: transform 0.15s var(--spring);
+    }
+    .accent-dot:hover { transform: scale(1.08); }
+    .accent-dot.active { border-color: #fff; }
+
+    /* Phone Shell (720x1280 scaled to 390x693 for comfortable desktop view) */
+    .phone-frame {
+      width: 396px;
+      height: 704px;
+      border-radius: 42px;
+      padding: 10px;
+      background: linear-gradient(145deg, #27272f, #111116);
+      box-shadow: 0 32px 80px rgba(0, 0, 0, 0.75), inset 0 1px 1px rgba(255, 255, 255, 0.15);
+    }
+
+    .screen {
+      width: 100%;
+      height: 100%;
+      border-radius: 34px;
+      overflow: hidden;
+      position: relative;
+      background:
+        radial-gradient(circle at 82% 14%, var(--accent-soft) 0%, transparent 45%),
+        linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Status Bar */
+    .status-bar {
+      height: 30px;
+      padding: 0 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--ink-1);
+      z-index: 30;
+      cursor: pointer;
+    }
+    .status-icons {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .battery {
+      width: 20px;
+      height: 10px;
+      border: 1.4px solid rgba(255, 255, 255, 0.75);
+      border-radius: 3px;
+      padding: 1.5px;
+      position: relative;
+    }
+    .battery::after {
+      content: "";
+      position: absolute;
+      right: -3.5px;
+      top: 2px;
+      width: 2px;
+      height: 4px;
+      background: rgba(255, 255, 255, 0.6);
+      border-radius: 0 1px 1px 0;
+    }
+    .battery-fill {
+      width: 88%;
+      height: 100%;
+      background: #4ade80;
+      border-radius: 1px;
+    }
+
+    /* Viewport & Pages */
+    .viewport {
+      flex: 1;
+      position: relative;
+      overflow: hidden;
+    }
+    .pages-track {
+      display: flex;
+      width: 300%;
+      height: 100%;
+      transition: transform 0.42s var(--spring);
+    }
+    .page {
+      width: 33.3333%;
+      height: 100%;
+      padding: 6px 16px 66px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      overflow-y: auto;
+    }
+    .page::-webkit-scrollbar { display: none; }
+
+    /* Home Screen */
+    .home-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 2px 2px 4px;
+    }
+    .clock-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .clock {
+      font-size: 42px;
+      font-weight: 700;
+      letter-spacing: -0.04em;
+      line-height: 1;
+    }
+    .clock-sub {
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      color: var(--ink-3);
+      font-weight: 600;
+    }
+    .quick-pair {
+      display: flex;
+      gap: 8px;
+    }
+    .q-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      border: 1px solid var(--hairline);
+      background: var(--surface-1);
+      color: var(--ink-2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.16s var(--spring), background 0.2s, color 0.2s;
+    }
+    .q-btn:active { transform: scale(0.92); }
+    .q-btn.on-white {
+      background: var(--surface-contrast);
+      color: var(--ink-dark);
+      border-color: transparent;
+    }
+    .q-btn.on-accent {
+      background: var(--accent);
+      color: #fff;
+      border-color: transparent;
+    }
+
+    /* Metro Hero Row */
+    .metro-row-hero {
+      flex: 1.15;
+      display: flex;
+      gap: 10px;
+      min-height: 0;
+    }
+    .tile {
+      border-radius: 20px;
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.18s var(--spring), filter 0.18s;
+    }
+    .tile:active { transform: scale(0.965); filter: brightness(0.95); }
+
+    .tile-contrast {
+      flex: 1.42;
+      background: linear-gradient(165deg, #ffffff 0%, #eaecef 100%);
+      color: var(--ink-dark);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+    }
+    .tile-dark {
+      flex: 1;
+      background: linear-gradient(165deg, #181922 0%, #111218 100%);
+      border: 1px solid var(--hairline);
+      box-shadow: inset 0 1px 0 var(--hairline-top);
+    }
+
+    .tile-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .icon-badge {
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .badge-dark { background: #09090b; color: #fff; }
+    .badge-surface { background: var(--surface-2); color: var(--ink-1); border: 1px solid var(--hairline); }
+
+    .sim-pill {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--ink-dark-2);
+    }
+    .dot-accent {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+    .tag-pill {
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      padding: 4px 7px;
+      border-radius: 7px;
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--ink-2);
+      border: 1px solid var(--hairline);
+    }
+
+    .tile-bottom {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .tile-title-lg { font-size: 20px; font-weight: 700; letter-spacing: -0.02em; }
+    .tile-title-md { font-size: 17px; font-weight: 600; letter-spacing: -0.02em; }
+    .tile-metric { font-size: 28px; font-weight: 700; letter-spacing: -0.03em; line-height: 1.05; }
+    .tile-sub { font-size: 11px; color: var(--ink-3); font-weight: 500; }
+    .tile-contrast .tile-sub { color: var(--ink-dark-2); }
+
+    /* Subsystems Row */
+    .metro-row-sub {
+      flex: 1;
+      display: flex;
+      gap: 10px;
+      min-height: 0;
+    }
+
+    /* Editorial App Row */
+    .icon-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      padding: 4px 0;
+    }
+    .app-icon-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+    .app-icon-item:active .app-squircle { transform: scale(0.91); }
+    .app-squircle {
+      width: 48px;
+      height: 48px;
+      border-radius: 15px;
+      background: linear-gradient(165deg, #1b1c26 0%, #13141b 100%);
+      border: 1px solid var(--hairline);
+      box-shadow: inset 0 1px 0 var(--hairline-top), 0 6px 14px rgba(0, 0, 0, 0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--ink-1);
+      transition: transform 0.16s var(--spring);
+    }
+    .app-label {
+      font-size: 10.5px;
+      color: var(--ink-2);
+      font-weight: 500;
+    }
+
+    /* Memory Strip */
+    .sys-strip {
+      background: linear-gradient(165deg, #161720 0%, #111218 100%);
+      border: 1px solid var(--hairline);
+      border-radius: 18px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      cursor: pointer;
+      transition: transform 0.16s var(--spring);
+    }
+    .sys-strip:active { transform: scale(0.98); }
+    .sys-strip-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+    }
+    .sys-strip-top span:first-child { font-weight: 600; color: var(--ink-1); }
+    .sys-strip-top span:last-child { color: var(--ink-3); font-size: 10px; }
+    .progress-track {
+      width: 100%;
+      height: 5px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      width: 16%;
+      height: 100%;
+      background: var(--accent);
+      border-radius: 99px;
+      box-shadow: 0 0 12px var(--accent);
+    }
+
+    /* Section Header for Tasks / All Apps */
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 2px 4px;
+    }
+    .section-head h1 {
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+    }
+    .section-head p {
+      font-size: 11px;
+      color: var(--ink-3);
+      margin-top: 2px;
+    }
+
+    /* All Apps List */
+    .app-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .app-row {
+      background: linear-gradient(165deg, #171821 0%, #12131a 100%);
+      border: 1px solid var(--hairline);
+      border-radius: 16px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      transition: transform 0.15s var(--spring);
+    }
+    .app-row:active { transform: scale(0.98); }
+    .app-row-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    /* Tasks Grid */
+    .tasks-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .task-card {
+      background: linear-gradient(165deg, #181922 0%, #111218 100%);
+      border: 1px solid var(--hairline);
+      border-radius: 20px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      cursor: pointer;
+    }
+    .task-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .task-thumb {
+      height: 170px;
+      border-radius: 13px;
+      background: #0a0b10;
+      border: 1px solid var(--hairline);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--ink-3);
+      font-size: 11px;
+    }
+
+    /* Floating Glass Pill Dock */
+    .dock-wrap {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 7px;
+      z-index: 25;
+      pointer-events: none;
+    }
+    .dock {
+      pointer-events: auto;
+      height: 44px;
+      padding: 0 10px;
+      border-radius: 22px;
+      background: rgba(20, 21, 29, 0.78);
+      backdrop-filter: blur(22px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .dock-btn {
+      width: 44px;
+      height: 32px;
+      border-radius: 16px;
+      border: none;
+      background: transparent;
+      color: var(--ink-3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.2s, color 0.2s, transform 0.15s var(--spring);
+    }
+    .dock-btn:active { transform: scale(0.9); }
+    .dock-btn.active {
+      background: rgba(255, 255, 255, 0.1);
+      color: var(--accent);
+    }
+    .home-indicator {
+      width: 96px;
+      height: 3.5px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.35);
+    }
+
+    /* Quick Settings Shade */
+    .shade {
+      position: absolute;
+      inset: 0;
+      background: rgba(6, 7, 11, 0.65);
+      backdrop-filter: blur(10px);
+      z-index: 40;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s;
+    }
+    .shade.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .shade-sheet {
+      background: linear-gradient(180deg, #161720 0%, #101118 100%);
+      border-bottom: 1px solid var(--hairline);
+      border-radius: 0 0 28px 28px;
+      padding: 36px 16px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      transform: translateY(-100%);
+      transition: transform 0.35s var(--spring);
+    }
+    .shade.open .shade-sheet { transform: translateY(0); }
+    .qs-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 9px;
+    }
+    .qs-tile {
+      height: 68px;
+      border-radius: 16px;
+      padding: 10px 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--hairline);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      color: var(--ink-2);
+    }
+    .qs-tile.on {
+      background: var(--accent);
+      color: #fff;
+      border-color: transparent;
+    }
+    .brightness-bar {
+      height: 28px;
+      border-radius: 14px;
+      background: var(--surface-2);
+      border: 1px solid var(--hairline);
+      overflow: hidden;
+      position: relative;
+    }
+    .brightness-fill {
+      width: 85%;
+      height: 100%;
+      background: var(--accent);
+      border-radius: 14px;
+    }
+    .power-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .btn-sys {
+      height: 44px;
+      border-radius: 14px;
+      border: 1px solid var(--hairline);
+      background: var(--surface-2);
+      color: var(--ink-1);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-danger {
+      background: #2b1116;
+      border-color: rgba(239, 68, 68, 0.25);
+      color: #fca5a5;
+    }
+
+    /* App Overlay */
+    .app-modal {
+      position: absolute;
+      inset: 30px 0 0 0;
+      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
+      z-index: 20;
+      padding: 10px 16px 66px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      transform: scale(0.92);
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.28s var(--spring), opacity 0.2s;
+    }
+    .app-modal.open {
+      transform: scale(1);
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .app-topbar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 16px;
+      font-weight: 700;
+    }
+    .dial-disp {
+      height: 58px;
+      border-radius: 16px;
+      background: var(--surface-1);
+      border: 1px solid var(--hairline);
+      display: flex;
+      align-items: center;
+      padding: 0 16px;
+      font-size: 22px;
+      font-weight: 600;
+      color: var(--ink-1);
+    }
+    .dial-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 9px;
+      flex: 1;
+    }
+    .dial-key {
+      border-radius: 16px;
+      background: var(--surface-1);
+      border: 1px solid var(--hairline);
+      color: var(--ink-1);
+      font-size: 20px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .dial-key:active { background: var(--surface-2); }
+    .dial-call {
+      grid-column: span 2;
+      background: #16a34a;
+      border: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="studio-panel">
+    <div>
+      <h2>Mi8937 UI Design System</h2>
+      <p>HTML/CSS Blueprint (720×1280) — Metro × Monochrome Editorial iOS. Klik layar atau tombol di bawah untuk menguji tiap halaman.</p>
+    </div>
+
+    <div class="studio-group">
+      <div class="studio-label">Screens</div>
+      <div class="studio-btns">
+        <button class="studio-btn active" onclick="goPage(1)">Home</button>
+        <button class="studio-btn" onclick="goPage(0)">Tasks</button>
+        <button class="studio-btn" onclick="goPage(2)">All Apps</button>
+        <button class="studio-btn" onclick="toggleShade()">Quick Shade</button>
+      </div>
+    </div>
+
+    <div class="studio-group">
+      <div class="studio-label">Apps</div>
+      <div class="studio-btns">
+        <button class="studio-btn" onclick="openApp('phone')">Phone</button>
+        <button class="studio-btn" onclick="openApp('settings')">Settings</button>
+      </div>
+    </div>
+
+    <div class="studio-group">
+      <div class="studio-label">Accent Token</div>
+      <div class="accent-dots">
+        <div class="accent-dot active" style="background:#f97316" onclick="setAccent('#f97316','rgba(249,115,22,0.16)',this)"></div>
+        <div class="accent-dot" style="background:#0ea5e9" onclick="setAccent('#0ea5e9','rgba(14,165,233,0.16)',this)"></div>
+        <div class="accent-dot" style="background:#10b981" onclick="setAccent('#10b981','rgba(16,185,129,0.16)',this)"></div>
+        <div class="accent-dot" style="background:#8b5cf6" onclick="setAccent('#8b5cf6','rgba(139,92,246,0.16)',this)"></div>
+        <div class="accent-dot" style="background:#f43f5e" onclick="setAccent('#f43f5e','rgba(244,63,94,0.16)',this)"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="phone-frame">
+    <div class="screen">
+      <div class="status-bar" onclick="toggleShade()" title="Tap to open Quick Settings">
+        <span id="sb-time">00:26</span>
+        <div class="status-icons">
+          <span>Wi-Fi</span>
+          <span>4G</span>
+          <div class="battery"><div class="battery-fill"></div></div>
+        </div>
+      </div>
+
+      <div class="viewport">
+        <div class="pages-track" id="pages-track" style="transform: translateX(-33.3333%)">
+          <!-- PAGE 0: TASKS -->
+          <div class="page">
+            <div class="section-head">
+              <div>
+                <h1>Tasks</h1>
+                <p>192 / 2048 MB • ZRAM 1536 MB</p>
+              </div>
+            </div>
+            <div class="tasks-grid">
+              <div class="task-card" onclick="openApp('phone')">
+                <div class="task-card-head"><span>Phone</span><span style="color:#ef4444">×</span></div>
+                <div class="task-thumb">Dialer Active</div>
+              </div>
+              <div class="task-card" onclick="openApp('settings')">
+                <div class="task-card-head"><span>Settings</span><span style="color:#ef4444">×</span></div>
+                <div class="task-thumb">Theme & System</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- PAGE 1: HOME -->
+          <div class="page">
+            <div class="home-header">
+              <div class="clock-wrap">
+                <div class="clock">00:26</div>
+                <div class="clock-sub">REDMI 3S • STANDBY</div>
+              </div>
+              <div class="quick-pair">
+                <button class="q-btn on-white" id="wifi-btn" onclick="this.classList.toggle('on-white')">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>
+                </button>
+                <button class="q-btn" id="flash-btn" onclick="this.classList.toggle('on-accent')">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 6c0 2-2 2-2 4v10a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2V10c0-2-2-2-2-4V2h12z"/></svg>
+                </button>
+              </div>
+            </div>
+
+            <div class="metro-row-hero">
+              <div class="tile tile-contrast" onclick="openApp('phone')">
+                <div class="tile-top">
+                  <div class="icon-badge badge-dark">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72"/></svg>
+                  </div>
+                  <div class="sim-pill"><span class="dot-accent"></span>SIM 1</div>
+                </div>
+                <div class="tile-bottom">
+                  <div class="tile-title-lg">Phone</div>
+                  <div class="tile-sub">4G Ready</div>
+                </div>
+              </div>
+
+              <div class="tile tile-dark">
+                <div class="tile-top">
+                  <div class="icon-badge badge-surface">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+                  </div>
+                </div>
+                <div class="tile-bottom">
+                  <div class="tile-metric">0</div>
+                  <div class="tile-sub">Camera</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="metro-row-sub">
+              <div class="tile tile-dark">
+                <div class="tile-top">
+                  <div class="icon-badge badge-surface" style="color:#4ade80">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+                  </div>
+                  <span class="tag-pill">APK</span>
+                </div>
+                <div class="tile-bottom">
+                  <div class="tile-title-md">Android</div>
+                  <div class="tile-sub">Container Standby</div>
+                </div>
+              </div>
+
+              <div class="tile tile-dark">
+                <div class="tile-top">
+                  <div class="icon-badge badge-surface" style="color:#a78bfa">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+                  </div>
+                  <span class="tag-pill">EXE</span>
+                </div>
+                <div class="tile-bottom">
+                  <div class="tile-title-md">Windows</div>
+                  <div class="tile-sub">Box64 + Wine</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="icon-row">
+              <div class="app-icon-item">
+                <div class="app-squircle">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+                </div>
+                <span class="app-label">Files</span>
+              </div>
+              <div class="app-icon-item">
+                <div class="app-squircle">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+                </div>
+                <span class="app-label">Terminal</span>
+              </div>
+              <div class="app-icon-item">
+                <div class="app-squircle">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/></svg>
+                </div>
+                <span class="app-label">3D Bench</span>
+              </div>
+              <div class="app-icon-item" onclick="openApp('settings')">
+                <div class="app-squircle">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33"/></svg>
+                </div>
+                <span class="app-label">Settings</span>
+              </div>
+            </div>
+
+            <div class="sys-strip" onclick="openApp('settings')">
+              <div class="sys-strip-top">
+                <span>System & Memory</span>
+                <span>192 / 2048 MB • ZRAM 1536M</span>
+              </div>
+              <div class="progress-track"><div class="progress-fill"></div></div>
+            </div>
+          </div>
+
+          <!-- PAGE 2: ALL APPS -->
+          <div class="page">
+            <div class="section-head">
+              <div>
+                <h1>All Apps</h1>
+                <p>9 Installed Modules</p>
+              </div>
+            </div>
+            <div class="app-list">
+              <div class="app-row"><div class="app-row-left"><div class="icon-badge badge-surface" style="color:#4ade80">A</div>Android Apps</div><span>›</span></div>
+              <div class="app-row"><div class="app-row-left"><div class="icon-badge badge-surface" style="color:#38bdf8">3D</div>3D Benchmark</div><span>›</span></div>
+              <div class="app-row"><div class="app-row-left"><div class="icon-badge badge-surface">C</div>Camera</div><span>›</span></div>
+              <div class="app-row"><div class="app-row-left"><div class="icon-badge badge-surface" style="color:#fbbf24">F</div>Files</div><span>›</span></div>
+              <div class="app-row" onclick="openApp('phone')"><div class="app-row-left"><div class="icon-badge badge-surface" style="color:#0ea5e9">P</div>Phone</div><span>›</span></div>
+              <div class="app-row" onclick="openApp('settings')"><div class="app-row-left"><div class="icon-badge badge-surface">S</div>Settings</div><span>›</span></div>
+              <div class="app-row"><div class="app-row-left"><div class="icon-badge badge-surface" style="color:#34d399">T</div>Terminal</div><span>›</span></div>
+              <div class="app-row"><div class="app-row-left"><div class="icon-badge badge-surface" style="color:#a78bfa">W</div>Windows (.exe)</div><span>›</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- APP MODAL -->
+      <div class="app-modal" id="app-modal">
+        <div class="app-topbar">
+          <div class="icon-badge badge-surface" id="app-badge">P</div>
+          <span id="app-title">Phone</span>
+        </div>
+        <div id="app-body" style="flex:1; display:flex; flex-direction:column; gap:10px;"></div>
+      </div>
+
+      <!-- QUICK SETTINGS SHADE -->
+      <div class="shade" id="shade" onclick="if(event.target===this) toggleShade()">
+        <div class="shade-sheet">
+          <div class="qs-grid">
+            <div class="qs-tile on" onclick="this.classList.toggle('on')"><span>Wi-Fi</span></div>
+            <div class="qs-tile on" onclick="this.classList.toggle('on')"><span>4G Data</span></div>
+            <div class="qs-tile" onclick="this.classList.toggle('on')"><span>Bluetooth</span></div>
+            <div class="qs-tile" onclick="this.classList.toggle('on')"><span>Flashlight</span></div>
+            <div class="qs-tile" onclick="this.classList.toggle('on')"><span>Airplane</span></div>
+            <div class="qs-tile on" onclick="this.classList.toggle('on')"><span>Rotate</span></div>
+          </div>
+          <div class="brightness-bar"><div class="brightness-fill"></div></div>
+          <div class="power-row">
+            <button class="btn-sys">Reboot</button>
+            <button class="btn-sys btn-danger">Power Off</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- FLOATING DOCK -->
+      <div class="dock-wrap">
+        <div class="dock">
+          <button class="dock-btn" id="dock-0" onclick="goPage(0)" title="Tasks">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="13" height="13" rx="3"/><path d="M8 21h10a3 3 0 0 0 3-3V8"/></svg>
+          </button>
+          <button class="dock-btn active" id="dock-1" onclick="goPage(1)" title="Home">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="8"/></svg>
+          </button>
+          <button class="dock-btn" id="dock-2" onclick="goPage(2)" title="All Apps">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+          </button>
+        </div>
+        <div class="home-indicator"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let curPage = 1;
+    let dialVal = "";
+    function goPage(p) {
+      document.getElementById('app-modal').classList.remove('open');
+      curPage = p;
+      document.getElementById('pages-track').style.transform = `translateX(-${p * 33.3333}%)`;
+      for (let i = 0; i < 3; i++) {
+        document.getElementById('dock-' + i).classList.toggle('active', i === p);
+      }
+    }
+    function toggleShade() {
+      document.getElementById('shade').classList.toggle('open');
+    }
+    function setAccent(hex, soft, el) {
+      document.documentElement.style.setProperty('--accent', hex);
+      document.documentElement.style.setProperty('--accent-soft', soft);
+      document.querySelectorAll('.accent-dot').forEach(d => d.classList.remove('active'));
+      if (el) el.classList.add('active');
+    }
+    function openApp(id) {
+      const modal = document.getElementById('app-modal');
+      const title = document.getElementById('app-title');
+      const badge = document.getElementById('app-badge');
+      const body = document.getElementById('app-body');
+      if (id === 'phone') {
+        title.textContent = 'Phone';
+        badge.textContent = 'P';
+        body.innerHTML = `
+          <div class="dial-disp" id="dial-disp">${dialVal || 'Enter number...'}</div>
+          <div class="dial-grid">
+            ${['1','2','3','4','5','6','7','8','9','*','0','#'].map(k => `<button class="dial-key" onclick="dial('${k}')">${k}</button>`).join('')}
+            <button class="dial-key dial-call">Call</button>
+            <button class="dial-key" onclick="dialBack()">Del</button>
+          </div>`;
+      } else {
+        title.textContent = 'System & Settings';
+        badge.textContent = 'S';
+        body.innerHTML = `
+          <div class="sys-strip"><div class="sys-strip-top"><span>Target</span><span>Xiaomi Redmi 3S (Mi8937)</span></div></div>
+          <div class="sys-strip"><div class="sys-strip-top"><span>Memory</span><span>192 / 2048 MB • ZRAM 1536 MB</span></div></div>
+          <div class="sys-strip"><div class="sys-strip-top"><span>UI Runtime</span><span>os-ui • 60 FPS</span></div></div>`;
+      }
+      modal.classList.add('open');
+    }
+    function dial(k) {
+      if (dialVal.length < 15) dialVal += k;
+      document.getElementById('dial-disp').textContent = dialVal;
+    }
+    function dialBack() {
+      dialVal = dialVal.slice(0, -1);
+      document.getElementById('dial-disp').textContent = dialVal || 'Enter number...';
+    }
+  </script>
+</body>
+</html>

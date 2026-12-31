@@ -1,0 +1,77 @@
+<div class="tembus">
+  <div class="tirai" data-tap="tutup"></div>
+  <div class="lembar" data-tap="diam" data-anim="1">
+    <div class="ikon" data-if="ada_ikon"><kadar-icon data-name="{ikon}" data-anim="1"></kadar-icon></div>
+    <div class="judul" data-if="tanpa_ikon" data-text="judul" data-anim="1"></div>
+    <div class="judul berikon" data-if="ada_ikon" data-text="judul" data-anim="1"></div>
+    <div class="judul kedua" data-if="ada_judul2" data-text="judul2" data-anim="1"></div>
+    <div class="pesan" data-if="ada_pesan" data-text="pesan" data-anim="1"></div>
+    <div class="pesan sambung" data-if="ada_pesan2" data-text="pesan2" data-anim="1"></div>
+    <div class="bidang" data-if="ada_petak">
+      <div class="blk" data-for="petak" data-x="item.x" data-y="item.y" data-w="item.w" data-h="item.h" data-tap="item:item.i" data-anim="1">
+        <div class="isiblk" data-tint="item.warna" data-anim="1"></div>
+        <div class="teks jauh tua" data-if="item.tua" data-anim="1">
+          <div class="ci"><kadar-icon data-name="{item.ikon}" data-anim="1"></kadar-icon></div>
+          <div class="cn" data-text="item.label" data-anim="1"></div>
+        </div>
+        <div class="teks jauh" data-if="item.jauh" data-anim="1">
+          <div class="ci"><kadar-icon data-name="{item.ikon}" data-anim="1"></kadar-icon></div>
+          <div class="cn" data-text="item.label" data-anim="1"></div>
+        </div>
+        <div class="teks dekat" data-if="item.dekat" data-anim="1">
+          <div class="ci"><kadar-icon data-name="{item.ikon}" data-anim="1"></kadar-icon></div>
+          <div class="cn" data-text="item.label" data-anim="1"></div>
+        </div>
+      </div>
+    </div>
+    <div class="jarak" data-if="ada_baris"></div>
+    <div class="lr" data-for="baris" data-tap="item:item.i" data-anim="1">
+      <div class="li"><kadar-icon data-name="{item.ikon}" data-anim="1"></kadar-icon></div>
+      <div class="ln" data-text="item.label" data-anim="1"></div>
+      <div class="lv" data-text="item.nilai" data-anim="1"></div>
+    </div>
+    <div class="jarak pendek" data-if="ada_tumpuk"></div>
+    <div class="k lebar go" data-for="tumpukutama" data-tap="pilih:item.i" data-text="item.label" data-anim="1"></div>
+    <div class="k lebar" data-for="tumpuk" data-tap="pilih:item.i" data-text="item.label" data-anim="1"></div>
+    <div class="aksi" data-if="ada_aksi">
+      <div class="k f1" data-if="ada_batal" data-tap="batal" data-text="batal" data-anim="1"></div>
+      <div class="k f1 hps" data-if="ada_tahan" data-tap="tahan"><kadar-track data-value="tahan_isi"><kadar-icon data-name="Trash"></kadar-icon><div data-text="tahan"></div></kadar-track></div>
+      <div class="k f1 go" data-if="utama" data-tap="oke" data-text="oke" data-anim="1"></div>
+      <div class="k f1 bahaya" data-if="bahaya" data-tap="oke" data-text="oke" data-anim="1"></div>
+    </div>
+    <div class="ekor"></div>
+  </div>
+</div>
+
+<style>
+  .tembus { position: relative; width: 100%; height: 100%; }
+  .tirai { position: absolute; left: 0; top: 0; width: 100%; height: 100%; background: var(--hitam); opacity: 0.5; }
+  .lembar { position: absolute; left: 0; right: 0; bottom: -20px; padding: 12px; display: flex; flex-direction: column; background: var(--base); border-radius: 20px; }
+  .ikon { margin-top: 6px; margin-left: 8px; color: var(--acc); width: 40px; height: 40px; }
+  .ikon kadar-icon { width: 40px; height: 40px; }
+  .judul { margin-top: 5px; margin-left: 12px; font-size: 20px; height: 25px; }
+  .kedua { margin-top: 0; }
+  .berikon { margin-top: 12px; }
+  .pesan { margin-top: 4px; margin-left: 12px; font-size: 13px; height: 19px; color: var(--sec); }
+  .sambung { margin-top: 0; }
+  .bidang { position: relative; margin-top: 12px; width: 340px; min-width: 340px; height: 170px; }
+  .blk { position: absolute; }
+  .isiblk { position: absolute; left: 0; top: 0; right: 4px; bottom: 4px; border-radius: 7px; }
+  .teks { position: absolute; left: 0; top: 0; right: 4px; bottom: 4px; }
+  .tua { color: var(--on); }
+  .ci { position: absolute; left: 8px; top: 8px; }
+  .cn { position: absolute; left: 8px; bottom: 8px; font-size: 12px; height: 15px; }
+  .jauh .ci { left: 12px; top: 12px; }
+  .jauh .cn { left: 12px; bottom: 12px; }
+  .jarak { height: 12px; }
+  .pendek { height: 6px; }
+  .lr { position: relative; height: 56px; min-height: 56px; margin-top: 4px; background: var(--card); border-radius: 7px; }
+  .li { position: absolute; left: 12px; top: 16px; }
+  .ln { position: absolute; left: 48px; top: 18px; font-size: 16px; }
+  .lv { position: absolute; right: 12px; top: 20px; font-size: 13px; color: var(--sec); }
+  .lebar { min-height: 56px; margin-top: 6px; }
+  .aksi { display: flex; gap: 6px; margin-top: 12px; height: 56px; }
+  .go { background: var(--acc); color: var(--on); }
+  .bahaya { background: var(--bad); color: var(--on); }
+  .ekor { height: 38px; min-height: 38px; }
+</style>

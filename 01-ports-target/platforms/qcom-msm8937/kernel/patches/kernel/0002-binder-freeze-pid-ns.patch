@@ -1,0 +1,75 @@
+diff --git a/drivers/android/binder.c b/drivers/android/binder.c
+index 000000000..111111111 100644
+--- a/drivers/android/binder.c
++++ b/drivers/android/binder.c
+@@ -5210,19 +5210,35 @@ static int binder_ioctl_freeze(struct binder_freeze_info *info,
+ 	return ret;
+ }
+ 
++static pid_t binder_resolve_vpid(u32 vpid)
++{
++	struct pid *pid;
++	pid_t host_pid;
++
++	rcu_read_lock();
++	pid = find_vpid(vpid);
++	host_pid = pid_nr(pid);
++	rcu_read_unlock();
++	return host_pid;
++}
++
+ static int binder_ioctl_get_freezer_info(
+ 				struct binder_frozen_status_info *info)
+ {
+ 	struct binder_proc *target_proc;
+ 	bool found = false;
+ 	__u32 txns_pending;
++	pid_t target_pid = binder_resolve_vpid(info->pid);
+ 
+ 	info->sync_recv = 0;
+ 	info->async_recv = 0;
+ 
++	if (!target_pid)
++		return -EINVAL;
++
+ 	mutex_lock(&binder_procs_lock);
+ 	hlist_for_each_entry(target_proc, &binder_procs, proc_node) {
+-		if (target_proc->pid == info->pid) {
++		if (target_proc->pid == target_pid) {
+ 			found = true;
+ 			binder_inner_proc_lock(target_proc);
+ 			txns_pending = binder_txns_pending_ilocked(target_proc);
+@@ -5362,6 +5378,7 @@ static long binder_ioctl(struct file *filp, unsigned int cmd, unsigned long arg)
+ 		struct binder_freeze_info info;
+ 		struct binder_proc **target_procs = NULL, *target_proc;
+ 		int target_procs_count = 0, i = 0;
++		pid_t target_pid;
+ 
+ 		ret = 0;
+ 
+@@ -5370,9 +5387,15 @@ static long binder_ioctl(struct file *filp, unsigned int cmd, unsigned long arg)
+ 			goto err;
+ 		}
+ 
++		target_pid = binder_resolve_vpid(info.pid);
++		if (!target_pid) {
++			ret = -EINVAL;
++			goto err;
++		}
++
+ 		mutex_lock(&binder_procs_lock);
+ 		hlist_for_each_entry(target_proc, &binder_procs, proc_node) {
+-			if (target_proc->pid == info.pid)
++			if (target_proc->pid == target_pid)
+ 				target_procs_count++;
+ 		}
+ 
+@@ -5393,7 +5416,7 @@ static long binder_ioctl(struct file *filp, unsigned int cmd, unsigned long arg)
+ 		}
+ 
+ 		hlist_for_each_entry(target_proc, &binder_procs, proc_node) {
+-			if (target_proc->pid != info.pid)
++			if (target_proc->pid != target_pid)
+ 				continue;
+ 
+ 			binder_inner_proc_lock(target_proc);

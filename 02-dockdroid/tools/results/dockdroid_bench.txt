@@ -1,0 +1,161 @@
+rootfs sh /root/dd_bench.sh
+BASE_AVAIL_KB=1950364
+AFTER_WESTON_AVAIL_KB=1933864
+[    7.139424] loop0: detected capacity change from 0 to 3569760
+[    7.141240] EXT4-fs (loop0): mounted filesystem a3153466-002a-481f-8143-b4849fd03dd7 ro without journal. Quota mode: none.
+[    7.141943] loop1: detected capacity change from 0 to 1098416
+[    7.144116] EXT4-fs (loop1): mounted filesystem 367f6b80-1acf-45f3-a0e1-9578d0f2eff3 ro without journal. Quota mode: none.
+[    7.219651] init: init first stage started!
+[    7.220088] init: Unable to open /lib/modules, skipping module loading.
+[    7.220522] init: Skipped setting INIT_AVB_VERSION (not in recovery mode)
+[    7.227254] init: init second stage started!
+[    7.244184] init: Using Android DT directory /proc/device-tree/firmware/android/
+[    7.245118] init: Couldn't load property file '/vendor_extra/build.prop': open() failed: No such file or directory: No such file or directory
+[    7.246627] init: Couldn't load property file '/system_dlkm/etc/build.prop': open() failed: No such file or directory: No such file or directory
+[    7.247463] init: Couldn't load property file '/vendor/default.prop': open() failed: No such file or directory: No such file or directory
+[    7.249016] init: Couldn't load property file '/odm_dlkm/etc/build.prop': open() failed: No such file or directory: No such file or directory
+[    7.250083] init: Overriding previous property 'ro.config.notification_sound':'OnTheHunt.ogg' with new value 'Argon.ogg'
+[    7.250754] init: Overriding previous property 'ro.config.alarm_alert':'Alarm_Classic.ogg' with new value 'Hassium.ogg'
+[    7.251550] init: Overriding previous property 'ro.adb.secure':'0' with new value '1'
+[    7.252052] init: Overriding previous property 'ro.debuggable':'1' with new value '0'
+[    7.324608] cgroup: Unknown subsys name 'memory'
+[    7.324986] cgroup: Unknown subsys name 'schedtune'
+GPID=125
+DD_PID=123
+OVERLAY_BEGIN
+/var/lib/waydroid/overlay:
+total 12
+drwxr-xr-x    3 root     root          4096 Dec 17 01:52 [1;34m.[m
+drwxr-xr-x    8 root     root          4096 Dec 17 14:02 [1;34m..[m
+drwxr-xr-x    2 root     root          4096 Dec 17 01:52 [1;34mvendor[m
+
+/var/lib/waydroid/overlay/vendor:
+total 8
+drwxr-xr-x    2 root     root          4096 Dec 17 01:52 [1;34m.[m
+drwxr-xr-x    3 root     root          4096 Dec 17 01:52 [1;34m..[m
+OVERLAY_END
+BINDER_DEV_BEGIN
+lrwxrwxrwx    1 root     root            20 Dec 20 14:34 [1;36m/dev/binder[m -> [1;35m/dev/binderfs/binder[m
+
+/dev/binderfs:
+total 0
+drwxr-xr-x    3 root     root             0 Dec 20 14:34 [1;34m.[m
+drwxr-xr-x    9 root     root          2460 Dec 20 14:34 [1;34m..[m
+crw-rw-rw-    1 root     root      247,   1 Dec 20 14:34 [1;35mbinder[m
+crw-------    1 root     root      247,   0 Dec 20 14:34 [1;35mbinder-control[m
+drwxr-xr-x    2 root     root             0 Dec 20 14:34 [1;34mfeatures[m
+crw-rw-rw-    1 root     root      247,   2 Dec 20 14:34 [1;35mhwbinder[m
+crw-rw-rw-    1 root     root      247,   3 Dec 20 14:34 [1;35mvndbinder[m
+
+/dev/binderfs:
+total 0
+drwxr-xr-x    3 root     root             0 Dec 20 14:34 [1;34m.[m
+drwxr-xr-x    9 root     root          2460 Dec 20 14:34 [1;34m..[m
+crw-rw-rw-    1 root     root      247,   1 Dec 20 14:34 [1;35mbinder[m
+crw-------    1 root     root      247,   0 Dec 20 14:34 [1;35mbinder-control[m
+drwxr-xr-x    2 root     root             0 Dec 20 14:34 [1;34mfeatures[m
+crw-rw-rw-    1 root     root      247,   2 Dec 20 14:34 [1;35mhwbinder[m
+crw-rw-rw-    1 root     root      247,   3 Dec 20 14:34 [1;35mvndbinder[m
+BINDER_DEV_END
+[t=0s] 0 core procs
+[    7.374472] linkerconfig: Unable to access VNDK APEX at path: /apex/com.android.vndk.v33: No such file or directory
+[    7.387987] ueventd: ueventd started!
+[    7.389984] selinux: SELinux: Loaded file_contexts
+[    7.390332] selinux: 
+[    7.390558] ueventd: Parsing file /system/etc/ueventd.rc...
+[    7.392111] ueventd: Added '/vendor/etc/ueventd.rc' to import list
+[    7.392673] ueventd: Added '/odm/etc/ueventd.rc' to import list
+[    7.393156] ueventd: Parsing file /vendor/etc/ueventd.rc...
+[    7.393550] ueventd: Unable to read config file '/vendor/etc/ueventd.rc': open() failed: No such file or directory
+[    7.394200] ueventd: Parsing file /odm/etc/ueventd.rc...
+[    7.394546] ueventd: Unable to read config file '/odm/etc/ueventd.rc': open() failed: No such file or directory
+[    7.406784] apexd: Bootstrap subcommand detected
+[    7.407523] apexd: ActivateFlattenedApex
+[    7.407798] apexd: Scanning /system/apex
+[    7.408270] apexd: Bind mounting /system/apex/com.android.adbd onto /apex/com.android.adbd
+[    7.409340] apexd: Bind mounting /system/apex/com.android.adservices onto /apex/com.android.adservices
+[    7.410610] apexd: Bind mounting /system/apex/com.android.appsearch onto /apex/com.android.appsearch
+[    7.411741] apexd: Bind mounting /system/apex/com.android.art onto /apex/com.android.art
+[    7.412830] apexd: Bind mounting /system/apex/com.android.btservices onto /apex/com.android.btservices
+[    7.413936] apexd: Bind mounting /system/apex/com.android.conscrypt onto /apex/com.android.conscrypt
+[    7.415052] apexd: Bind mounting /system/apex/com.android.extservices onto /apex/com.android.extservices
+[    7.427593] printk: apexd: 24 output lines suppressed due to ratelimiting
+[    7.508021] prng_seeder: Hanging forever because setup failed: Unable to open hwrng /dev/hw_random
+[    7.508021] 
+[    7.508693] Caused by:
+[    7.508860]     No such file or directory (os error 2)
+[    7.529353] boringssl_self_ (157) used greatest stack depth: 13088 bytes left
+[    7.591649] logd.auditd: start
+[    7.595179] logd: Loaded bug_map file: /system_ext/etc/selinux/bug_map
+[    7.596055] logd: Loaded bug_map file: /vendor/etc/selinux/selinux_denial_metadata
+[    7.597014] logd: Loaded bug_map file: /system/etc/selinux/bug_map
+[    7.700540] vold: Failed to opendir: No such file or directory
+[    7.755231] incfs: IncFs_Features: failed to open features dir, assuming v1/none.: No such file or directory
+[    7.869335] vold: keystore2 Keystore earlyBootEnded returned service specific error: -68
+[    7.880083] logd: logd reinit
+[    7.880865] logd: FrameworkListener: read() failed (Connection reset by peer)
+[    7.883612] apexd: This device does not support updatable APEX. Exiting
+[    7.884119] apexd: Marking APEXd as activated
+[    7.970249] apexd: This device does not support updatable APEX. Exiting
+[    7.970692] apexd: Marking APEXd as ready
+[    7.989840] bpfloader: Failed to create directory: /sys/fs/bpf/tethering/, ret: No such file or directory
+[    7.990595] bpfloader: Failed to create directory: /sys/fs/bpf/netd_shared/, ret: No such file or directory
+[    7.991199] bpfloader: Failed to create directory: /sys/fs/bpf/netd_readonly/, ret: No such file or directory
+[    7.991831] bpfloader: Failed to create directory: /sys/fs/bpf/net_shared/, ret: No such file or directory
+[    7.992623] bpfloader: Failed to create directory: /sys/fs/bpf/net_private/, ret: No such file or directory
+[    7.993237] bpfloader: Failed to create directory: /sys/fs/bpf/vendor/, ret: No such file or directory
+[    7.994374] LibBpfLoader: Section bpfloader_min_ver value is 2 [0x2]
+[    7.994794] LibBpfLoader: Section bpfloader_max_ver value is 65536 [0x10000]
+[    7.995254] LibBpfLoader: Section size_of_bpf_map_def value is 116 [0x74]
+[    8.010860] printk: bpfloader: 104 output lines suppressed due to ratelimiting
+[t=5s] 7 core procs
+[   12.540492] init: service 'idmap2d' requested start, but it is already running (flags: 4)
+[   12.541180] init: Control message: Processed ctl.start for 'idmap2d' from pid: 249 (system_server)
+[   12.784432] binder: 407:407 ioctl c00c620f 7ffc562510a8 returned -22
+[   12.927659] init: processing action (sys.sysctl.extra_free_kbytes=*) from (/system/etc/init/hw/init.rc:1195)
+[   12.929100] init: starting service 'exec 18 (/system/bin/extra_free_kbytes.sh 10530)'...
+[   12.931387] libprocessgroup: Failed to make and chown /sys/fs/cgroup/uid_0: Read-only file system
+[   12.932582] init: createProcessGroup(0, 332) failed for service 'exec 18 (/system/bin/extra_free_kbytes.sh 10530)': Read-only file system
+[   12.934099] init: SVC_EXEC service 'exec 18 (/system/bin/extra_free_kbytes.sh 10530)' pid 332 (uid 0 gid 0+0 context default) started; waiting...
+[   13.042792] init: Service 'exec 18 (/system/bin/extra_free_kbytes.sh 10530)' (pid 332) exited with status 0 waiting took 0.111000 seconds
+[   13.043769] init: Sending signal 9 to service 'exec 18 (/system/bin/extra_free_kbytes.sh 10530)' (pid 332) process group...
+[   13.044817] libprocessgroup: Successfully killed process cgroup uid 0 pid 332 in 0ms
+[t=10s] 8 core procs
+[t=15s] 8 core procs
+[   26.836411] init: Sending signal 9 to service 'idmap2d' (pid 111) process group...
+[   26.837014] libprocessgroup: Successfully killed process cgroup uid 1000 pid 111 in 0ms
+[   26.837864] init: Control message: Processed ctl.stop for 'idmap2d' from pid: 249 (system_server)
+[t=20s] 8 core procs
+[t=25s] 8 core procs
+[t=30s] 8 core procs
+[t=35s] 8 core procs
+[t=40s] 8 core procs
+[t=45s] 8 core procs
+[t=50s] 8 core procs
+[t=55s] 8 core procs
+[t=60s] 8 core procs
+[t=65s] 8 core procs
+[t=70s] 8 core procs
+[t=75s] 8 core procs
+[t=80s] 8 core procs
+[t=85s] 8 core procs
+BOOT_COMPLETED=0
+T_BOOT_S=90.8
+DD_LOG_BEGIN
+dockdroid: freezer backend = V2
+dockdroid: guest pid = 125
+dockdroid: net dock0 (192.168.250.1/24) <-> eth0 ready
+dockdroid(child): strip-lite masked 11 dirs
+DD_LOG_END
+NET_CHECK_BEGIN
+4: dock0@if3: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc noqueue state UP group default qlen 1000
+    link/ether be:3f:2c:e6:5f:9c brd ff:ff:ff:ff:ff:ff link-netnsid 0
+    inet 192.168.250.1/24 scope [   97.959486] dockdroid (123) used greatest stack depth: 12840 bytes left
+global dock0
+       valid_lft forever preferred_lft forever
+    inet6 fe80::bc3f:2cff:fee6:5f9c/64 scope link proto kernel_ll 
+       valid_lft forever preferred_lft forever
+1
+NET_CHECK_END
+DD_BENCH_DONE=1
+rust-os> 

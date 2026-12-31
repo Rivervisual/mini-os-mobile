@@ -1,0 +1,85 @@
+<div class="layar">
+  <div class="isi" data-scroll="1" data-h="tinggi">
+    <div class="baris" data-for="baris">
+      <div class="q cap" data-if="item.cap" data-text="item.nama"></div>
+      <div class="tr" data-if="item.lacak" data-h="item.h" data-kelas="item.pudar:pudar" data-tap="ketuk:item.i">
+        <kadar-track data-value="item.isi">
+          <kadar-icon data-if="item.ada_ikon" data-name="{item.ikon}"></kadar-icon>
+          <div class="two">
+            <div class="nm" data-text="item.nama"></div>
+            <div class="sb" data-if="item.ada_sub" data-text="item.sub"></div>
+          </div>
+          <div class="ek" data-if="item.ada_ekor" data-text="item.ekor"></div>
+          <kadar-icon class="ck" data-if="item.centang" data-name="Check"></kadar-icon>
+        </kadar-track>
+      </div>
+      <div class="lr" data-if="item.polos" data-tap="ketuk:item.i">
+        <kadar-icon data-if="item.ada_ikon" data-name="{item.ikon}"></kadar-icon>
+        <div class="two">
+          <div class="nm" data-text="item.nama"></div>
+          <div class="sp" data-if="item.ada_sub" data-text="item.sub"></div>
+        </div>
+        <div class="ep" data-if="item.ada_ekor" data-text="item.ekor"></div>
+      </div>
+      <div class="warna" data-if="item.warna">
+        <div class="sw s0" data-x="x0" data-w="w0" data-tap="aksen:0"><kadar-icon data-name="Check" data-if="pilih0"></kadar-icon></div>
+        <div class="sw s1" data-x="x1" data-w="w1" data-tap="aksen:1"><kadar-icon data-name="Check" data-if="pilih1"></kadar-icon></div>
+        <div class="sw s2" data-x="x2" data-w="w2" data-tap="aksen:2"><kadar-icon data-name="Check" data-if="pilih2"></kadar-icon></div>
+        <div class="sw s3" data-x="x3" data-w="w3" data-tap="aksen:3"><kadar-icon data-name="Check" data-if="pilih3"></kadar-icon></div>
+        <div class="sw s4" data-x="x4" data-w="w4" data-tap="aksen:4"><kadar-icon data-name="Check" data-if="pilih4"></kadar-icon></div>
+      </div>
+    </div>
+    <div class="ujung"></div>
+  </div>
+  <div class="kepala"></div>
+  <div class="bk" data-tap="kembali"><kadar-icon data-name="Left"></kadar-icon></div>
+  <div class="hd masuk"><div class="jd" data-text="judul"></div><div class="small q" data-text="sub"></div></div>
+  <div class="foot" data-h="kaki"></div>
+  <div class="deck" data-if="ada_dek">
+    <div class="k f1" data-for="dek" data-kelas="item.utama:go" data-tap="dek:item.i"><kadar-icon data-name="{item.ikon}"></kadar-icon><div data-text="item.nama"></div></div>
+  </div>
+  <div class="deck" data-if="ada_cari" data-kelas="mengetik:naik">
+    <div class="k f1 cari" data-tap="cari">
+      <kadar-icon data-name="Search"></kadar-icon>
+      <div class="ph" data-if="ada_petunjuk" data-text="petunjuk"></div>
+      <div class="isian" data-if="ada_isian"><div data-text="depan"></div><div class="kursor" data-if="mengetik"></div><div data-text="belakang"></div></div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .isi { position: absolute; left: 12px; right: 12px; top: 96px; display: flex; flex-direction: column; }
+  .baris { flex-shrink: 0; }
+  .cap { padding: 8px 12px; line-height: 1.25; }
+  .tr { position: relative; margin-bottom: 4px; }
+  .tr .lay { background: var(--card); border-radius: 7px; display: flex; align-items: center; padding: 0 12px; gap: 12px; }
+  .tr .lay.acc { background: var(--acc); color: var(--on); }
+  .tr.pudar .lay.acc { background: var(--acc34); color: var(--fg); }
+  .two { flex: 1; min-width: 0; }
+  .nm { font-size: 16px; line-height: 1.25; text-overflow: ellipsis; }
+  .sb { margin-top: 2px; font-size: 13px; line-height: 1.25; opacity: 0.75; text-overflow: ellipsis; }
+  .ek { font-size: 13px; line-height: 1.25; opacity: 0.75; }
+  .ck { opacity: 0.75; }
+  .lr { height: 56px; margin-bottom: 4px; padding: 0 12px; background: var(--card); border-radius: 7px; display: flex; align-items: center; gap: 12px; }
+  .sp { margin-top: 2px; font-size: 12px; line-height: 1.25; color: var(--sec); text-overflow: ellipsis; }
+  .ep { font-size: 13px; line-height: 1.25; color: var(--sec); }
+  .warna { position: relative; height: 56px; }
+  .sw { position: absolute; top: 0; height: 56px; border-radius: 7px; display: flex; align-items: center; justify-content: center; color: var(--fg); }
+  .s0 { background: var(--s0); }
+  .s1 { background: var(--s1); }
+  .s2 { background: var(--s2); }
+  .s3 { background: var(--s3); }
+  .s4 { background: var(--s4); }
+  .ujung { height: 12px; flex-shrink: 0; }
+  .kepala { position: absolute; left: 0; right: 0; top: 0; height: 96px; background: var(--base); }
+  .jd { text-overflow: ellipsis; }
+  .foot { position: absolute; left: 0; right: 0; bottom: 0; background: var(--base); }
+  .go { background: var(--acc); color: var(--on); }
+  .cari { justify-content: start; padding: 0 16px; font-size: 16px; gap: 10px; }
+  .cari kadar-icon { width: 20px; height: 20px; }
+  .naik { bottom: 288px; height: 50px; }
+  .naik .k { height: 50px; }
+  .isian { display: flex; align-items: center; }
+  .kursor { width: 2px; height: 18px; background: var(--acc); }
+  .ph { color: var(--ter); }
+</style>

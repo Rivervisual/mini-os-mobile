@@ -1,0 +1,33 @@
+<div class="tembus">
+  <div class="kbd" data-anim="1">
+    <div class="q kosong" data-if="kosong" data-anim="1" data-text="pesan"></div>
+    <div class="saran" data-for="saran" data-anim="1" data-x="item.x" data-w="item.w" data-tint="item.nada" data-kelas="item.kuat:kuat"><div data-anim="1" data-text="item.teks"></div></div>
+    <div class="ingat" data-if="ingat" data-anim="1"><kadar-icon class="kecil" data-anim="1" data-name="Plus"></kadar-icon><div data-anim="1" data-text="ingat_teks"></div></div>
+    <div class="tutup" data-anim="1"><kadar-icon data-anim="1" data-name="Down"></kadar-icon></div>
+    <div class="ky" data-for="tombol" data-anim="1" data-x="item.x" data-y="item.y" data-w="item.w" data-kelas="item.tekan:ok">
+      <div class="tn" data-anim="1" data-h="item.isi"></div>
+      <div class="jejak" data-anim="1" data-w="item.jejak"></div>
+      <div class="penuh tengah" data-if="item.huruf" data-anim="1"><div data-anim="1" data-text="item.teks"></div></div>
+      <div class="penuh tengah kata" data-if="item.kata" data-anim="1"><div data-anim="1" data-text="item.teks"></div></div>
+      <div class="penuh tengah" data-if="item.gambar" data-anim="1"><kadar-icon data-anim="1" data-name="{item.ikon}"></kadar-icon></div>
+    </div>
+    <div class="balon" data-if="balon" data-anim="1" data-x="balon_x" data-y="balon_y"><div data-anim="1" data-text="balon_teks"></div></div>
+  </div>
+</div>
+
+<style>
+  .kbd { position: absolute; left: 0; right: 0; bottom: 0; height: 282px; background: var(--base); }
+  .kosong { position: absolute; left: 14px; top: 15px; font-size: 14px; }
+  .saran { position: absolute; top: 5px; height: 38px; border-radius: 7px; display: flex; align-items: center; justify-content: center; font-size: 16px; }
+  .kuat { color: var(--on); }
+  .ingat { position: absolute; left: 5px; right: 53px; top: 5px; height: 38px; border-radius: 7px; background: var(--card); padding: 0 14px; font-size: 14px; display: flex; align-items: center; gap: 8px; }
+  .kecil { width: 20px; height: 20px; }
+  .tutup { position: absolute; right: 5px; top: 5px; width: 44px; height: 38px; display: flex; align-items: center; justify-content: center; color: var(--sec); }
+  .ky { position: absolute; height: 44px; border-radius: 7px; background: var(--card); font-size: 20px; }
+  .tn { position: absolute; left: 0; right: 0; bottom: 0; border-radius: 7px; background: var(--acc34); }
+  .jejak { position: absolute; left: 0; bottom: 0; height: 4px; border-radius: 2px; background: var(--acc); }
+  .tengah { display: flex; align-items: center; justify-content: center; }
+  .kata { font-size: 14px; }
+  .ok { background: var(--acc); color: var(--on); }
+  .balon { position: absolute; width: 46px; height: 54px; margin-left: -23px; border-radius: 14px; background: var(--acc); color: var(--on); font-size: 30px; display: flex; align-items: center; justify-content: center; }
+</style>

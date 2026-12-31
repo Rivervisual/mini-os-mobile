@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="dark" data-accent="blue">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kadar panduan</title>
+<style>/*KADAR_CSS*/</style>
+<style>
+body.g{padding:0;display:grid;grid-template-columns:232px minmax(0,1fr);align-items:start}
+.g-nav{position:sticky;top:0;height:100vh;overflow:auto;padding:24px 16px;border-right:1px solid var(--line);font-size:14px}
+.g-nav a{display:block;color:var(--sec);text-decoration:none;padding:6px 10px;border-radius:var(--r-petak)}.g-nav a:hover{background:var(--card);color:var(--fg)}.g-nav a.sub{padding-left:22px;font-size:13px}.g-nav b{display:block;font-weight:400;font-size:20px;padding:0 10px 12px}
+.g-main{padding:32px clamp(16px,4vw,56px) 96px;max-width:1180px;line-height:1.6}
+.g-main h1{margin-bottom:8px}.g-main h2{font-size:28px;font-weight:400;letter-spacing:-.02em;margin:64px 0 12px;padding-top:12px;border-top:1px solid var(--line)}.g-main h3{font-size:20px;font-weight:400;margin:36px 0 10px}
+.g-main p,.g-main li{color:var(--sec);max-width:72ch}.g-main p{margin:0 0 12px}.g-main ul,.g-main ol{padding-left:20px;margin:0 0 12px}.g-main b,.g-main strong{color:var(--fg);font-weight:600}
+.g-main code{font-size:13px;background:var(--card);padding:1px 5px;border-radius:var(--r-sel);color:var(--fg)}.g-main p a,.g-main li a{color:var(--acc)}
+.g-tw{overflow-x:auto;margin:0 0 16px}.g-t{border-collapse:collapse;width:100%;font-size:14px}.g-t th,.g-t td{text-align:left;vertical-align:top;padding:8px 14px 8px 0;border-bottom:1px solid var(--line)}.g-t th{font-weight:400;color:var(--ter)}.g-t td{color:var(--sec)}.g-t td:first-child{color:var(--fg)}
+.g-c{display:grid;grid-template-columns:360px minmax(0,1fr);gap:16px 32px;padding:32px 0;border-top:1px solid var(--line);align-items:start}.g-c>header{grid-column:1/-1}h3+.g-c{border-top:0;padding-top:8px}
+.g-main .g-c h3{margin:0 0 4px}.g-main .g-c header p{margin:0}.g-main .sheet h3{margin:0 12px 4px}.g-main .sheet p{margin:0 12px 12px;font-size:13px;line-height:1.45}
+.g-crop{width:360px;overflow:hidden;border-radius:var(--r-tombol);outline:1px solid var(--line)}.g-crop .ph{outline:0;border-radius:0}.g-crop.fade .ph{-webkit-mask-image:linear-gradient(#000 460px,transparent 536px);mask-image:linear-gradient(#000 460px,transparent 536px)}
+.g-main p .g-tag:first-child{margin-left:0}
+.g-dl{display:grid;grid-template-columns:96px minmax(0,1fr);gap:8px 16px;font-size:14px;margin:0}.g-dl dt{color:var(--ter)}.g-dl dd{color:var(--sec)}
+.g-yn{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}.g-yn>div{background:var(--card);border-radius:var(--r-petak);padding:12px 16px;font-size:14px;color:var(--sec)}.g-yn b{display:block;font-weight:400}
+.g-tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:var(--r-sel);margin-left:8px;vertical-align:middle;background:var(--card);color:var(--sec)}.g-tag.ok{background:var(--acc);color:var(--on)}
+.g-phones{display:flex;flex-wrap:wrap;gap:20px;margin:12px 0 28px}
+.g-sws{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin-bottom:16px}.g-sws div{border-radius:var(--r-petak);padding:12px;min-height:84px;font-size:12px;border:1px solid var(--line)}
+.g-icons{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px}.g-icons div{display:grid;justify-items:center;gap:6px;padding:12px 4px;border-radius:var(--r-petak);background:var(--card);font-size:12px;color:var(--sec);text-align:center;overflow-wrap:anywhere}.g-icons svg{color:var(--fg)}
+.g-type>div{display:flex;gap:20px;align-items:baseline;padding:8px 0;border-bottom:1px solid var(--line)}.g-type span:first-child{width:170px;flex:none;color:var(--ter);font-size:13px}
+.g-zone{width:180px;height:320px;border-radius:18px;background:var(--base);outline:1px solid var(--line);position:relative;font-size:12px;flex:none}.g-zone i{position:absolute;left:6px;right:6px;font-style:normal;display:grid;place-items:center;border-radius:6px;background:var(--card);color:var(--sec)}
+.g-key{display:inline-block;width:14px;height:3px;vertical-align:middle;margin-right:4px}
+.g-legend{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:14px}.g-legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.g-sp{margin:0;padding:32px 0;border-top:1px solid var(--line)}.g-sp h4{font-weight:400;font-size:16px;margin:0}.g-sp>p{font-size:14px;margin:4px 0 16px}
+.g-sp-row{display:flex;flex-wrap:wrap;gap:24px 32px;align-items:flex-start}.g-draw{position:relative;flex:none;max-width:100%;overflow-x:auto;overflow-y:hidden}
+.g-obj{position:absolute;transform-origin:0 0;pointer-events:none}.g-obj .g-crop,.g-obj .ph.stage{width:360px}.g-sp figcaption{padding:0}.g-draw>svg{position:absolute;left:0;top:0;pointer-events:none;overflow:visible}
+.g-draw text{font:600 11px Inter,sans-serif;font-variant-numeric:tabular-nums}.g-sp table{flex:1;min-width:260px;width:auto}.g-sp td:nth-child(2){white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--fg)}.g-sp td:first-child i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:8px}
+.g-curves{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px;margin:16px 0 24px}.g-curves>div{background:var(--card);border-radius:var(--r-petak);padding:16px;font-size:13px;color:var(--sec)}
+.g-curves b{display:block;font-weight:400;color:var(--fg);font-size:14px;margin-top:12px}.g-curves svg{display:block;overflow:visible}.g-curves code{display:inline-block;margin-top:8px;padding:0;background:none;font-size:11px;color:var(--ter)}
+.g-mo{display:grid;grid-template-columns:repeat(auto-fill,minmax(264px,1fr));gap:40px 24px;margin:0 0 32px}.g-grp{grid-column:1/-1;margin:20px 0 0;font-size:17px}.g-m{max-width:320px;min-width:0}.g-m h4{font-weight:400;font-size:16px;margin:12px 0 2px}.g-main .g-m>p{font-size:13px;margin:0 0 12px;min-height:60px;line-height:1.5}
+.g-tiles{display:flex;flex-wrap:wrap;gap:24px;margin:0 0 32px}.g-tiles article{width:352px;max-width:100%}.g-tiles h4{font-weight:400;font-size:15px;margin:0 0 8px}.g-tiles .ph{position:static;width:352px;height:auto;padding:8px;border-radius:var(--r-petak);pointer-events:none}.g-tiles .grid{position:static}
+.g-stage{width:223px;height:397px;overflow:hidden}.g-stage>div{transform:scale(.62);transform-origin:0 0;pointer-events:none}
+.g-play{display:flex;gap:8px;margin:12px 0}.g-play button{font:inherit;font-size:13px;color:var(--fg);background:var(--card);border:0;border-radius:var(--r-petak);height:44px;padding:0 16px;cursor:pointer}.g-play button:first-child{background:var(--acc);color:var(--on)}
+.g-tl{position:relative;display:grid;grid-template-columns:80px minmax(40px,1fr) auto;gap:6px 8px;font-size:12px;color:var(--sec);align-items:center}
+.g-tl i{display:block;position:relative;height:8px;border-radius:4px;background:var(--card)}.g-tl i u{position:absolute;top:0;bottom:0;border-radius:4px;background:var(--acc);min-width:3px}
+.g-tl i s{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--fg);opacity:0;left:0}.g-tl em{font-style:normal;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.g-fig figcaption{font-size:14px;color:var(--sec);width:360px;padding-top:8px}.g-fig b{display:block;font-weight:400;font-size:16px}.g-fig{margin:0}
+@media(max-width:900px){body.g{grid-template-columns:1fr}.g-nav{height:auto;display:flex;gap:4px;padding:8px 12px;white-space:nowrap;background:var(--base);z-index:20;border-right:0;border-bottom:1px solid var(--line)}.g-nav b,.g-nav a.sub{display:none}.g-nav a{flex:none}.g-main h2,.g-main h3{scroll-margin-top:56px}.g-c{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:420px){.g-yn{grid-template-columns:1fr}.g-crop{max-width:100%}}
+</style>
+</head>
+<body class="g">
+<nav class="g-nav" id="nav"></nav>
+<main class="g-main">
+<h1>Kadar, panduan dev</h1>
+<p>Bahasa desain Mini OS: warna aksen selalu berarti <b>kadar</b>, yaitu seberapa penuh, jauh, atau sibuk. Panduan ini dipakai bersama <a href="kadar.html">galeri layar</a>. Komponen di sini dan di galeri berasal dari sumber yang sama.</p>
+<p>Semua ukuran ditulis dalam <b>piksel perangkat</b> pada layar selebar 720. Di HTML nilainya setengah.</p>
+<div class="sw" id="sw"></div>
+
+<h2 id="pengantar">1. Pengantar</h2>
+<!--dok:Aturan-->
+<p><b>Cara memakai panduan ini:</b> baca Fondasi sekali, cari bagian yang perlu di Komponen, lihat Pola untuk memilih di antara komponen, lalu lewati Checklist sebelum layar dianggap selesai.</p>
+
+<h2 id="fondasi">2. Fondasi</h2>
+<h3 id="warna">Warna</h3>
+<p>Warna dasar mengikuti tema, aksen dipilih pengguna dari lima. Ganti dengan tombol di atas.</p>
+<div class="g-sws" id="sws"></div>
+<h3 id="kepekatan">Kepekatan aksen</h3>
+<p>Enam tingkat campuran aksen ke warna dasar. 8 dan 14 untuk dasar kosong, 34 untuk keterangan, 58 dan 82 untuk tingkatan, 100 untuk nilai aktif yang bisa ditarik.</p>
+<div id="mixes" class="g-sws"></div>
+<h3 id="kontras">Kontras</h3>
+<!--dok:Warna dan kontras-->
+<p>Tabel di bawah dihitung langsung dari token pada tema yang sedang dipilih.</p>
+<div class="g-tw" id="ctr"></div>
+<h3 id="huruf">Huruf</h3>
+<p>Inter Regular saja. Enam ukuran teks tetap; angka besar mengikuti ruang yang ada.</p>
+<div class="g-type" id="type"></div>
+<h3 id="tata">Tata letak dan jarak</h3>
+<p>Satu grid untuk semua layar. Tombol <b>Garis bantu</b> (ikon petak) di pojok atas menyalakan garis ini di semua ponsel pada halaman, juga di <a href="kadar.html">galeri layar</a>.</p>
+<!--dok:Tata letak-->
+<h3 id="anatomi">Notasi jarak</h3>
+<p>Setiap gambar memakai komponen atau layar asli, dan angkanya dibaca langsung dari sana, dalam piksel perangkat. Garis putus menunjuk tepi yang diukur. Pita berwarna menandai ruang kosong.</p>
+<p class="g-legend"><span><i style="background:#ff5ca8"></i>Margin layar</span><span><i style="background:#38d0ff"></i>Isi dalam</span><span><i style="background:#ffb000"></i>Celah</span><span><i style="background:var(--fg)"></i>Ukuran benda</span></p>
+<div id="specs"></div>
+<h3 id="templat">Templat layar</h3>
+<p>Empat susunan yang dipakai berulang. Mulai layar baru dari salah satunya.</p>
+<div class="g-phones">
+<figure class="g-fig"><div data-phone="apps" data-g></div><figcaption><b>Daftar</b>Judul, baris berjarak 8, dek berisi cari.</figcaption></figure>
+<figure class="g-fig"><div data-phone="tasks" data-g></div><figcaption><b>Angka berketerangan</b>Angka dan dua baris teks, lalu daftar.</figcaption></figure>
+<figure class="g-fig"><div data-phone="files" data-g></div><figcaption><b>Petak</b>Petak mengisi ruang isi sampai 24 di atas dek.</figcaption></figure>
+<figure class="g-fig"><div data-phone="phone" data-g></div><figcaption><b>Papan angka</b>Papan memenuhi lebar, sisanya ikut margin.</figcaption></figure>
+</div>
+<h3 id="sudut">Sudut dan lapisan</h3>
+<div class="g-tw"><table class="g-t"><tr><th>Urutan dari bawah</th><th>Isi</th></tr><tr><td>1</td><td>Isi app</td></tr><tr><td>2</td><td>Dek dan keyboard</td></tr><tr><td>3</td><td>Status bar, lalu pill</td></tr><tr><td>4</td><td>Kartu melayang dan toast</td></tr><tr><td>5</td><td>Latar gelap, lalu lembar, dialog, atau menu</td></tr></table></div>
+<p>Kedalaman ditunjukkan dengan latar gelap 50% dan warna kartu. Bayangan hanya untuk yang melayang: menu, toast, kartu.</p>
+<h3 id="ikon">Ikon</h3>
+<ul><li>Diambil dari library ikon proyek, kanvas 24, garis 1,6, isian dua nada 22%.</li><li>Ukuran (px perangkat): 48 baku untuk baris dan tombol. Ukuran lain hanya yang ada di tabel Ikon pada Tata letak dan jarak.</li><li>Ikon tanpa tulisan hanya untuk aksi yang sudah lazim, dan wajib punya label untuk pembaca layar.</li><li>Ikon mewarisi warna teks. Tidak diberi warna sendiri.</li></ul>
+<p>Ikon yang dipakai di desain saat ini:</p><div class="g-icons" id="icons"></div>
+<h3 id="gerak">Gerak</h3>
+<p>Gerak dipakai untuk menunjukkan dari mana sesuatu datang dan ke mana ia pergi. Tekan <b>Putar</b> untuk melihatnya, atau <b>Pelan</b> untuk seperempat kecepatan. Durasi di garis waktu dibaca dari tabel yang menjalankan animasinya.</p>
+<p id="mo-off" hidden><b>Animasi mati:</b> sistem komputer ini meminta gerak dikurangi, jadi tombol putar hanya menampilkan hasil akhirnya.</p>
+<div class="g-curves" id="curves"></div>
+<div class="g-mo" id="motion"></div>
+<!--dok:Gerak-->
+
+<h2 id="token">3. Token</h2>
+<p>Nama di kolom pertama adalah nama variabel yang dipakai di kode HTML. Nilainya dibaca langsung dari halaman ini.</p>
+<div class="g-tw" id="tok"></div>
+
+<h2 id="komponen">4. Komponen</h2>
+<p><span class="g-tag ok">Disetujui</span> sudah kamu setujui. <span class="g-tag">Menunggu tinjauan</span> sudah jadi, belum ditinjau. Contoh di kartu komponen hanya gambar; yang bisa dicoba ada di bingkai ponsel.</p>
+<div id="comps"></div>
+
+<h2 id="pola">5. Pola</h2>
+<h3 id="pilih">Memilih cara bicara ke pengguna</h3>
+<div class="g-tw"><table class="g-t"><tr><th>Keadaannya</th><th>Pakai</th></tr><tr><td>Butuh jawaban sebelum lanjut dan akibatnya besar</td><td>Dialog</td></tr><tr><td>Memilih satu aksi untuk satu benda</td><td>Lembar aksi; menu tekan lama kalau asalnya dari daftar</td></tr><tr><td>Sesuatu sudah terjadi, mungkin bisa dibatalkan</td><td>Toast</td></tr><tr><td>Kejadian dari luar layar ini</td><td>Kartu melayang, lalu daftar notifikasi</td></tr><tr><td>Harus ditanggapi sekarang</td><td>Layar penuh (alarm, panggilan)</td></tr><tr><td>Isian salah</td><td>Galat di kolomnya, bukan dialog</td></tr></table></div>
+<div id="patterns"></div>
+<h3 id="dalam-app">Di dalam app</h3>
+<!--dok:Pola di dalam app-->
+<h3 id="start">Start, tile, dan panel</h3>
+<!--dok:Start, tile, dan panel-->
+<h3 id="tile">Semua tile, semua ukuran</h3>
+<p>Digambar oleh fungsi yang sama dengan Start, jadi selalu sama dengan aslinya. Urutan di tiap contoh: 2×2, 1×1, 2×1, lalu 4×2.</p>
+<div class="g-tiles" id="tiles"></div>
+<h3 id="gestur">Gestur</h3>
+<!--dok:Gestur-->
+
+<h2 id="teks">6. Teks</h2>
+<!--dok:Teks-->
+<div class="g-tw"><table class="g-t"><tr><th>Jangan</th><th>Tulis</th></tr><tr><td>OK / Cancel</td><td>Delete / Keep it</td></tr><tr><td>Error 404</td><td>Weather could not update. Try again when you are online</td></tr><tr><td>Are you sure?</td><td>Delete this note?</td></tr><tr><td>SAVE CHANGES.</td><td>Save</td></tr><tr><td>28° (data lama, tanpa keterangan)</td><td>28°, from 3 hours ago</td></tr></table></div>
+<h3 id="tanpa-kadar">Kapan tidak memakai kadar</h3>
+<!--dok:Kapan tidak memakai kadar-->
+
+<h2 id="akses">7. Aksesibilitas</h2>
+<div class="g-tw"><table class="g-t"><tr><th>Hal</th><th>Aturan</th><th>Di prototipe</th></tr>
+<tr><td>Kontras</td><td>Teks 4,5; ikon dan garis 3</td><td>Diterapkan; dua pengecualian tercatat di bagian Kontras</td></tr>
+<tr><td>Sasaran sentuh</td><td>Minimal 88 × 88</td><td>Diterapkan; pengecualian ada di Tata letak</td></tr>
+<tr><td>Bukan warna saja</td><td>Sertakan kata, centang, atau bentuk</td><td>Diterapkan di kontrol</td></tr>
+<tr><td>Kurangi animasi</td><td>Semua gerak mati, isi langsung berubah</td><td>Diterapkan</td></tr>
+<tr><td>Label</td><td>Tombol ikon punya nama; saklar, pilihan satu, dan banyak punya peran dan keadaan</td><td>Sebagian besar</td></tr>
+<tr><td>Teks besar</td><td>Usulan: 100, 115, 130%. Baris meninggi, angka raksasa tetap, tidak ada teks terpotong</td><td>Belum didesain</td></tr>
+<tr><td>Pembaca layar</td><td>Usulan: bacakan nama, peran, lalu nilai. Nilai yang ditarik bisa diubah langkah demi langkah</td><td>Belum diuji</td></tr></table></div>
+
+<h2 id="adaptasi">8. Adaptasi layar</h2>
+<!--dok:Ukuran layar lain-->
+
+<h2 id="umpan">9. Getar dan suara</h2>
+<p>Seluruh bagian ini <b>usulan</b>. Belum bisa dicoba di HTML maupun di ponsel.</p>
+<div class="g-tw"><table class="g-t"><tr><th>Kejadian</th><th>Getar</th><th>Suara</th></tr><tr><td>Menarik kadar melewati satu langkah</td><td>Ketuk ringan</td><td>Tidak ada</td></tr><tr><td>Tombol tahan mencapai penuh</td><td>Ketuk sedang</td><td>Tidak ada</td></tr><tr><td>PIN salah</td><td>Dua ketuk pendek</td><td>Tidak ada</td></tr><tr><td>Notifikasi</td><td>Satu getar pendek</td><td>Nada pendek</td></tr><tr><td>Alarm dan panggilan</td><td>Berulang sampai ditanggapi</td><td>Berulang, naik pelan</td></tr><tr><td>Ketik, gulir, buka app</td><td>Mati secara bawaan</td><td>Tidak ada</td></tr></table></div>
+<p>Focus dan jam tenang mematikan nada dan getar notifikasi, tetapi tidak alarm.</p>
+
+<h2 id="dev">10. Untuk developer</h2>
+<h3 id="berkas">Berkas</h3>
+<div class="g-tw"><table class="g-t"><tr><th>Berkas</th><th>Isi</th></tr><tr><td><code>kadar.src.html</code></td><td>Token, komponen, dan semua layar. Edit di sini</td></tr><tr><td><code>panduan.src.html</code></td><td>Susunan panduan dan keterangan komponen</td></tr><tr><td><code>07-design-system-kadar.md</code></td><td>Aturan tertulis; sebagian besar teks panduan diambil dari sini</td></tr><tr><td><code>build-kadar.py</code></td><td>Merakit <code>kadar.html</code> dan <code>panduan.html</code></td></tr><tr><td><code>cek-kadar.py</code></td><td>Cek interaksi di browser tanpa jendela</td></tr></table></div>
+<p>Setelah mengubah sumber, jalankan <code>python design-preview/build-kadar.py</code> lalu <code>python design-preview/cek-kadar.py</code>. Jangan mengedit <code>kadar.html</code> atau <code>panduan.html</code> langsung.</p>
+<h3 id="atribut">Atribut interaksi</h3>
+<div class="g-tw"><table class="g-t"><tr><th>Atribut</th><th>Arti</th></tr><tr><td><code>data-a="nama:nilai"</code></td><td>Aksi saat diketuk</td></tr><tr><td><code>data-d="nama"</code></td><td>Nilai yang ditarik</td></tr><tr><td><code>data-l="nama:nilai"</code></td><td>Aksi saat ditahan 520 ms</td></tr><tr><td><code>data-hold="nama"</code></td><td>Aksi setelah ditahan sampai penuh</td></tr></table></div>
+<h3 id="fungsi">Fungsi pembuat komponen</h3>
+<div class="g-tw" id="api"></div>
+<h3 id="tambah-layar">Menambah layar</h3>
+<ol><li>Tulis metode baru di kelas <code>Phone</code> yang mengembalikan HTML, dari komponen yang ada.</li><li>Tambahkan aksinya di <code>act()</code> dan, kalau ada yang ditarik, di <code>drag()</code>. Pastikan nama metode dan nama keadaan tidak sama dengan yang sudah ada.</li><li>Daftarkan di <code>CAP</code> dengan satu kalimat keterangan.</li><li>Tambahkan cek di <code>cek-kadar.py</code>, rakit, jalankan, lalu lihat di tema gelap dan terang.</li></ol>
+<h3 id="performa">Batas performa</h3>
+<ul><li>Sasaran 60 frame per detik, tidak ada frame di atas 33 ms saat berpindah layar.</li><li>Gerak berulang hanya seperti yang tercantum di bagian Gerak, supaya hemat baterai.</li><li>Belum diukur di ponsel. Lolos di browser komputer bukan bukti mulus di perangkat.</li></ul>
+
+<h2 id="rawat">11. Perawatan</h2>
+<h3 id="tambah-komponen">Menambah komponen</h3>
+<ol><li>Pastikan tidak ada komponen lama yang bisa dipakai.</li><li>Buat fungsinya di <code>kadar.src.html</code>, lengkap dengan semua keadaannya.</li><li>Tambahkan kartunya di <code>panduan.src.html</code> dan aturannya di dokumen desain.</li><li>Lewati checklist. Status awalnya "Menunggu tinjauan".</li></ol>
+<h3 id="catatan">Catatan perubahan</h3>
+<div class="g-tw"><table class="g-t"><tr><th>Tanggal</th><th>Perubahan</th></tr><tr><td>2026-12-24</td><td>Desain Kadar pertama: 18 layar</td></tr><tr><td>2026-12-24</td><td>Keyboard, Task View, notifikasi; buka app tetap turnstile</td></tr><tr><td>2026-12-24</td><td>Momen sistem, alat sistem, layar menunggu hardware</td></tr><tr><td>2026-12-24</td><td>Komponen dasar, dialog, layar pelengkap, aturan tertulis; gestur disamakan; kontras tema terang diperbaiki</td></tr><tr><td>2026-12-24</td><td>Panduan dev; ukuran huruf dirapikan menjadi enam; sudut menjadi token</td></tr><tr><td>2026-12-24</td><td>Satu grid jarak untuk semua layar, garis bantu, anatomi dan templat; tombol Back di dek dibuang</td></tr><tr><td>2026-12-25</td><td>Tombol kembali hanya di sub-halaman; panel cepat menyatu dengan notifikasi; Contacts; tile bertumpuk dan hidup; Files lengkap; aturan animasi di dalam app dan interaksi mikro</td></tr>
+</table></div>
+
+<h2 id="checklist">Checklist layar baru</h2>
+<!--dok:Checklist layar baru-->
+<h2 id="belum">Belum diputuskan</h2>
+<!--dok:Belum diputuskan-->
+</main>
+<script>{
+/*KADAR_LIB*/
+const all=[],by={},seen=new IntersectionObserver(es=>es.forEach(e=>e.target.ph.off=!e.isIntersecting));
+const mount=(el,name,prep)=>{Phone.prototype.id=all.length+100;const scr={banner:'calendar',keyboard:'notes'}[name]||name,p=new Phone(el,scr);p.id=all.length+100;el.ph=p;p.demo=name;all.push(p);by[name]=p;seen.observe(el);if(prep){prep(p);p.at=null;p.draw()}return p};
+const esc2=t=>t.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const table=(head,rows)=>`<table class="g-t"><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</table>`;
+
+/* ---- komponen ---- */
+const demo=(n,L=KIT)=>{const x=L.find(e=>e[0]===n);return stage(x[2],x[3])};
+const crop=(scr,from,to,cls='')=>`<div class="g-crop ${cls}" style="height:${to-from}px"><div data-phone="${scr}" style="margin-top:-${from}px"></div></div>`;
+// nama, status, kegunaan, bagian, ukuran, keadaan, boleh, jangan, akses, fungsi, contoh
+const C=[
+['Dasar'],
+['Tombol',0,'Menjalankan satu aksi.','alas, ikon (boleh kosong), tulisan','tinggi 112, lebar minimal 112, sudut 28, celah 12','utama, biasa, terpilih, mati, ditekan','Satu tombol utama per layar','Dua tombol utama bersebelahan','Tombol ikon wajib punya label','btn(label,{k,i,at,dis,f1,st})',demo('Tombol')],
+['Tahan untuk hapus',0,'Aksi yang tidak bisa dibatalkan.','tombol, lapisan merah yang mengisi','sama dengan tombol; 800 ms','diam, sedang diisi, selesai','Pakai untuk hapus permanen dan reset','Untuk aksi yang bisa di-Undo','Dari keyboard, Enter langsung menjalankan','holdBtn(label,ikon,aksi)',demo('Tahan untuk hapus')],
+['Saklar',0,'Menyalakan atau mematikan sesuatu, berlaku saat itu juga.','baris, judul, keterangan, kata On/Off','tinggi 112, sudut 14','hidup, mati','Tulis judul sebagai keadaan saat hidup','Judul negatif ("Disable sound")','role switch dan keadaan terpilih','toggle(judul,keterangan,hidup,atribut)',demo('Saklar')],
+['Pilihan satu',0,'Memilih tepat satu dari dua sampai enam.','baris, judul, centang','tinggi 112','terpilih, tidak','Urutkan dari yang paling lazim','Untuk lebih dari enam pilihan; pakai layar daftar','role radio','single(judul,terpilih,atribut)',demo('Pilihan satu')],
+['Pilihan banyak',0,'Memilih nol atau lebih.','baris, judul, kotak di kanan','tinggi 112, kotak 40','dicentang, kosong','Seluruh baris bisa diketuk','Memakai saklar untuk daftar pilihan','role checkbox','multi(judul,dicentang,atribut)',demo('Pilihan banyak')],
+['Slider',0,'Mengubah nilai berurutan.','lintasan, ikon, judul, angka','tinggi 112','nilai 0 sampai 100','Nilai berubah selagi ditarik','Mulai lintasan di zona tepi layar','Angka selalu tertulis','slider(ikon,judul,nilai,atribut)',demo('Slider')],
+['Kolom teks',0,'Mengisi teks pendek.','alas, label, isi, garis panjang tulisan','tinggi 128, garis 8, celah 8','kosong, terisi, galat','Label tetap ada setelah diisi','Hanya mengandalkan petunjuk abu-abu','Galat ditulis, bukan hanya bingkai merah','field(label,isi,persen,atribut,galat)',demo('Kolom teks')],
+['Baris daftar',0,'Hal tanpa kadar: menu setting, info.','ikon, judul, keterangan, nilai di kanan','tinggi 112','biasa, ditekan','Nilai singkat di kanan','Memberi isian aksen yang tidak berarti','Seluruh baris satu sasaran','plain(ikon,judul,keterangan,nilai,atribut)',demo('Baris daftar')],
+['Ukuran tile',0,'App di layar Start.','alat mini, nama','kolom 159, baris 160, celah 12; 1×1, 2×1, 2×2, 4×2','biasa, ditekan, mode edit','Tampilkan data yang sama dengan layarnya','Angka contoh saat data belum ada','Nama app terbaca pembaca layar','SIZE',demo('Ukuran tile')],
+['Dek',1,'Tempat aksi dan tab, di dekat jempol.','tombol, tab','tinggi 112, 60 dari bawah, 24 dari tepi','satu dek, atau dek dengan tab di atasnya','Aksi utama melebar','Tombol Back atau Start','Urutan fokus kiri ke kanan','div.deck',demo('Dek',SP)],
+['Lapisan'],
+['Lembar dan dialog',0,'Pilihan atau konfirmasi di atas layar.','latar gelap, judul, pesan, isi, tombol','sudut atas 40, latar 50%','terbuka, tertutup','Judul dialog berupa pertanyaan','Menumpuk lembar di atas lembar','Ketuk latar sama dengan batal','sheet(judul,pesan,isi,tombol,tutup,ikon)',demo('Lembar dan dialog')],
+['Toast',0,'Memberi tahu hasil, kadang dengan Undo.','alas, kalimat, aksi, isi yang surut','tinggi 96, 24 di atas dek, 5 detik','masuk, surut, pudar','Satu kalimat pendek','Untuk galat yang harus ditanggapi','Dibacakan tanpa memindahkan fokus','toast(kalimat,aksi,batalkan)',demo('Toast')],
+['Kartu melayang',0,'Notifikasi yang baru datang.','ikon, judul, isi, isian sisa waktu','tinggi 128, 56 dari atas, 24 dari tepi, 5 detik','masuk, surut, keluar','Ketuk membuka, geser naik menutup','Untuk hasil aksi pengguna sendiri','Isinya juga masuk daftar notifikasi','ring(ikon,judul,isi,tujuan)',demo('Kartu melayang')],
+['Permintaan izin',0,'App meminta akses ke kamera, mikrofon, atau lokasi.','ikon, pertanyaan, penjelasan, tiga tombol','lembar; tombol tinggi 112','selama dibuka, sekali ini, tolak','Minta saat fiturnya dipakai','Meminta semua izin di awal','Ikon di atas pertanyaan, bukan pengganti tulisan','sheet(judul,pesan,tombol,\'\',tutup,ikon)',crop('perm',200,640)],
+['Menu tekan lama',0,'Aksi tambahan untuk satu baris atau ikon.','baris yang ditahan, daftar aksi','lebar 416, baris 96, ditahan 520 ms','terbuka, tertutup','Baris asal tetap terang','Satu-satunya jalan ke sebuah aksi','Aksi yang sama harus bisa dicapai tanpa menahan','data-l="menu:nama"',crop('ctx',0,540,'fade')],
+['Keyboard',0,'Mengetik. Tinggi isi tombol adalah peluang huruf berikutnya.','saran kata, tombol, garis kursor di spasi','tinggi 564, tombol sekitar 60 × 88','huruf, angka, simbol; shift; disembunyikan','Geser spasi untuk memindahkan kursor','Saran kata di kolom sandi','Tombol ikon punya nama','kbd()',crop('keyboard',346,640)],
+['Keadaan layar',0,'Saat tidak ada isi yang bisa ditampilkan.','ikon atau petak berkedip, judul, satu kalimat, aksi di dek','ikon 192','kosong, memuat, gagal, diblokir','Sebut apa yang bisa dilakukan','Layar kosong tanpa keterangan','Status memuat dibacakan','stateView(ikon,judul,isi,memuat)',demo('Keadaan layar')],
+['Kadar'],
+['Kadar (bidang)',1,'Satu nilai yang menguasai layar.','dasar, bidang aksen, teks dua warna','setinggi nilai','0 sampai 100%, ditarik, bergelombang untuk cairan','Satu per layar','Gelombang untuk yang bukan cairan','Nilai tertulis sebagai angka','level(isi,persen,gelombang)',demo('Kadar',SP)],
+['Lintasan',1,'Banyak nilai dalam daftar.','baris, isian mendatar, ikon, judul, angka','tinggi 96, 112, atau 128; sudut 14, celah 8','pekat (bisa ditarik), redup (keterangan), kosong','Skala sama untuk semua baris','Pekat penuh untuk yang tidak bisa ditarik','Nilai tertulis di kanan','track(isi,persen,tinggi,{n,at,st})',demo('Lintasan',SP)],
+['Petak',1,'Membandingkan ukuran banyak benda.','petak, ikon, nama, ukuran','sudut 14, celah 8','biasa, terpilih','Besarkan petak kecil supaya bisa disentuh','Lebih dari sekitar 12 petak','Sediakan tampilan daftar','tree(benda,x,y,l,t), blocks(folder,l,t)',demo('Petak',SP)],
+['Sel',1,'Jumlah yang punya batas tetap.','kotak satuan','satu kotak satu satuan','terisi, kosong, disorot','Tulis arti satu kotak','Untuk jumlah tanpa batas','Totalnya tertulis sebagai angka','memCells(sisi,celah,sorot)',demo('Sel',SP)],
+['Sisir',1,'Nilai per satuan waktu.','batang, penanda','batang berjarak tetap','biasa, terpilih, diam','Geser untuk berpindah','Menggantikan angka yang harus persis','Nilai terpilih tertulis','comb di layar Photos',demo('Sisir',SP)],
+['Lengkung',1,'Nilai halus sepanjang waktu.','isian yang sudah lewat, yang akan datang, penanda','lebar penuh','dengan atau tanpa penanda','Redupkan yang belum terjadi','Dua garis bertumpuk','Nilai di penanda tertulis','curve(l,t,atas)',demo('Lengkung',SP)],
+['Angka',1,'Satu angka yang paling penting.','angka, satuan kecil','176 sampai 456, rapat -5%','diam, berubah','Lebar angka tetap (tabular)','Dua angka raksasa di satu layar','Satuan ikut dibacakan','.big',demo('Angka',SP)]];
+let group='';
+document.getElementById('comps').innerHTML=C.map(c=>{if(c.length===1){group=c[0];return`<h3 id="k-${group.toLowerCase()}">${group}</h3>`}const[n,ok,use,parts,size,st,yes,no,a11y,fn,pic]=c;
+ return`<article class="g-c"><header><h3>${n}<span class="g-tag ${ok?'ok':''}">${ok?'Disetujui':'Menunggu tinjauan'}</span></h3><p>${use}</p></header><div>${pic}</div><div><dl class="g-dl"><dt>Bagian</dt><dd>${parts}</dd><dt>Ukuran</dt><dd>${size}</dd><dt>Keadaan</dt><dd>${st}</dd><dt>Akses</dt><dd>${a11y}</dd><dt>Di HTML</dt><dd><code>${fn}</code></dd></dl><div class="g-yn"><div><b>✓ Lakukan</b>${yes}</div><div><b>✕ Hindari</b>${no}</div></div></div></article>`}).join('');
+document.getElementById('api').innerHTML=table(['Komponen','Fungsi'],C.filter(c=>c.length>1).map(c=>[c[0],`<code>${c[9]}</code>`]));
+
+/* ---- semua tile di semua ukuran ---- */
+{const host=document.getElementById('tiles'),p=new Phone(document.createElement('div'),'start');p.off=true;
+ host.innerHTML=TILES().map(([k,n,i])=>`<article><h4>${n}</h4><div class="ph"><div class="grid">${[[4,'w2 h2'],[1,'s1'],[2,'w2'],[8,'w4 h2']].map(([z,c])=>{const[html,st]=p.tile(k,n,i,z);return`<div class="tile ${c}" style="${st}">${html}</div>`}).join('')}</div></div></article>`).join('')}
+
+/* ---- pola: ponsel hidup ---- */
+const P=[['nav','Navigasi','Geser dari tepi untuk kembali, pill untuk Start, tahan pill untuk app yang terbuka, tarik dari atas untuk panel cepat. Tidak ada tombol Back atau Start.',['apps','recent']],
+['tarik','Menarik nilai','Kalau nilai bisa diubah, bidangnya sendiri yang ditarik. Penuh berarti bisa ditarik; redup hanya keterangan.',['clock','quick']],
+['formulir','Formulir','Satu kolom. Tombol simpan di dek, mati sampai yang wajib terisi. Galat muncul di kolomnya.',['form','picker']],
+['hapus','Hapus dan batalkan','Bisa dibatalkan: langsung jalankan lalu tawarkan Undo di toast. Tidak bisa dibatalkan: dialog dengan tombol tahan.',['tst','dlg']],
+['izin','Izin','Diminta saat fiturnya dipakai, bukan saat pertama dibuka. Menolak sama mudahnya dengan mengizinkan.',['perm','states']],
+['notif','Notifikasi','Datang sebagai kartu melayang, tinggal di daftar, dan tidak terhapus sendiri.',['banner','notif']],
+['cari','Pencarian','Satu kolom untuk semua yang ada di ponsel, hasil dikelompokkan.',['search','keyboard']],
+['awal','Setup awal','Lima langkah, bilah kemajuan di atas, semua bisa dilewati kecuali jam.',['setup','pinpad']],
+['android','App Android','Status bar dan zona pill berupa pita padat; isi app Android ada di antaranya.',['droid','share']]];
+document.getElementById('patterns').innerHTML=P.map(([id,n,d,s])=>`<h3 id="p-${id}">${n}</h3><p>${d}</p><div class="g-phones">${s.map(x=>`<div data-phone="${x}"></div>`).join('')}</div>`).join('');
+const PREP={keyboard:p=>{p.notes[2]='Wi-Fi at the office\nAsk Budi for the new one, then t';p.note=2;p.cr=p.notes[2].length;p.kb=1},search:p=>{p.kb=0}};
+document.querySelectorAll('[data-phone]').forEach(el=>{mount(el,el.dataset.phone,PREP[el.dataset.phone]);if('g'in el.dataset)el.classList.add('g')});
+
+/* ---- ikon, huruf ---- */
+document.getElementById('icons').innerHTML=Object.keys(IC).sort().map(n=>`<div>${ico(n,28)}${n}</div>`).join('');
+document.getElementById('type').innerHTML=[[10,'Mikro 20','huruf kecil di tombol keypad'],[12,'Keterangan 24','Missed call, 16:40'],[13,'Label 26','Drag up or down to set'],[14,'Sekunder 28','Nothing is waiting'],[16,'Isi 32','Test gestures on the phone'],[20,'Judul 40','Quick panel'],[30,'Judul besar 60','Hello'],[112,'Angka 176 sampai 456','17:24']].map(([z,n,t])=>`<div><span>${n}</span><span class="${z>60?'big':''}" style="font-size:${z}px;line-height:1.2">${t}</span></div>`).join('');
+
+/* ---- token dan kontras, dibaca dari CSS ---- */
+const css=v=>getComputedStyle(root).getPropertyValue(v).trim();
+const withTheme=(th,ac,f)=>{const a=root.dataset.theme,b=root.dataset.accent;root.dataset.theme=th;root.dataset.accent=ac;const r=f();root.dataset.theme=a;root.dataset.accent=b;return r};
+const chip=c=>`<span style="display:inline-block;width:14px;height:14px;border-radius:4px;background:${c};border:1px solid var(--line);vertical-align:-2px;margin-right:6px"></span><code>${c}</code>`;
+const rgb=h=>{h=h.slice(1);if(h.length===3)h=[...h].map(x=>x+x).join('');return[0,2,4].map(i=>parseInt(h.substr(i,2),16))};
+const lum=c=>c.map(v=>(v/=255)<=.04045?v/12.92:((v+.055)/1.055)**2.4).reduce((a,v,i)=>a+v*[.2126,.7152,.0722][i],0);
+const cr=(a,b)=>{const x=lum(a),y=lum(b);return(Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
+function tokens(){
+ const T=[['--base','Latar layar'],['--card','Latar kartu dan tombol'],['--fg','Teks utama'],['--sec','Teks sekunder'],['--ter','Petunjuk dan hiasan'],['--line','Garis pemisah'],['--on','Teks di atas aksen'],['--bad','Hapus dan galat']];
+ const rows=T.map(([v,u])=>[`<code>${v}</code>`,u,chip(withTheme('dark','blue',()=>css(v))),chip(withTheme('light','blue',()=>css(v)))]);
+ Object.keys(AC).forEach(a=>rows.push([`<code>--acc</code> (${a})`,'Aksen',chip(withTheme('dark',a,()=>css('--acc'))),chip(withTheme('light',a,()=>css('--acc')))]));
+ [['--r-sel','Sel dan kotak kecil'],['--r-petak','Petak, lintasan, tile'],['--r-tombol','Tombol, panel'],['--r-lembar','Lembar'],['--r-layar','Bingkai layar']].forEach(([v,u])=>{const x=parseInt(css(v))*2;rows.push([`<code>${v}</code>`,u,x,x])});
+ document.getElementById('tok').innerHTML=table(['Token','Fungsi','Gelap','Terang'],rows);
+ const th=root.dataset.theme,base=rgb(css('--base')),acc=rgb(css('--acc')),mixc=n=>acc.map((v,i)=>v*n/100+base[i]*(1-n/100));
+ document.getElementById('ctr').innerHTML=table([`Kepekatan (${th==='dark'?'gelap':'terang'}, ${root.dataset.accent})`,'Teks yang dipakai','Kontras'],[8,14,34,58,82,100].map(n=>{const on=n>(th==='light'?90:70),r=cr(rgb(css(on?'--on':'--fg')),mixc(n));return[n,on?'<code>--on</code>':'<code>--fg</code>',`${r.toFixed(1)} ${r>=4.5?'lolos':'di bawah 4,5'}`]}));
+ document.getElementById('sws').innerHTML=['--base','--card','--acc','--fg','--sec','--ter'].map(v=>`<div style="background:var(${v});color:var(${['--fg','--sec','--ter','--acc'].includes(v)?'--base':'--fg'})">${v}<br>${css(v)}</div>`).join('');
+ document.getElementById('mixes').innerHTML=[8,14,34,58,82,100].map(n=>`<div style="${tint(n)}">${n}</div>`).join('');
+}
+tokens();
+sw.addEventListener('click',()=>{tokens();all.forEach(p=>p.draw())});
+
+/* ---- gerak: kurva, lalu tiap animasi bisa diputar ulang. Angkanya dari MO. ---- */
+document.getElementById('curves').innerHTML=[['Datang',WP,[.1,.9,.2,1],'Masuk, keluar layar, pindah tempat. Cepat di awal, mendarat pelan.'],['Buang','cubic-bezier(.4,0,1,1)',[.4,0,1,1],'Kartu yang dibuang: mulai pelan, lalu melesat.'],['Naik pergi','ease-in',[.42,0,1,1],'Kartu melayang, keyboard, dan lembar yang ditutup.'],['Lurus','linear',[0,0,1,1],'Hitung mundur dan tombol tahan: waktunya harus terbaca.']].map(([n,css,[a,b,c,d],u])=>`<div><svg width="96" height="96" viewBox="0 0 96 96" aria-label="Kurva ${n}"><path d="M0 0V96H96" stroke="var(--line)" fill="none"/><path d="M0 96C${a*96} ${96-b*96} ${c*96} ${96-d*96} 96 0" stroke="var(--acc)" stroke-width="2.5" fill="none"/></svg><b>${n}</b>${u}<br><code>${css}</code></div>`).join('');
+const go=(p,scr)=>{p.scr=scr;p.sy=0;p.kb=0;p.draw()};
+// [nama, keterangan, layar awal, jalankan, ()=>[[bagian, mulai, lama]]]
+// Peragaan jari: tarik sampai "sejauh", lalu lepas.
+const follow=(p,k,far,ok)=>{const g=p.grip([()=>p.back(),x=>x]);if(!g)return;let t0;const step=t=>{if(p.settle||!p.el.querySelector('.gh'))return;t0??=t;const n=Math.min(1,(t-t0)/(700*k));g.to(n*far);n<1?requestAnimationFrame(step):g.end(ok)};requestAnimationFrame(step)};
+const MOTION=[
+['Berputar: pindah halaman'],
+['Buka app','Tile berputar keluar, app berayun masuk. Tile yang diketuk pergi terakhir.',p=>go(p,'start'),p=>{const t=p.v.querySelector('.tile');p.scr='clock';p.grow(t)},()=>[['Tile lain',0,MO.tileOut.ms+MO.tileOut.spread,`jeda sampai ${MO.tileOut.spread}`],['Tile diketuk',MO.tileOut.hit,MO.tileOut.ms],['App masuk',MO.appIn.delay,MO.appIn.ms]]],
+['Tutup app','App berayun keluar, tile berputar masuk satu per satu.',p=>go(p,'clock'),p=>p.toStart(),()=>[['App keluar',0,MO.appOut.ms],['Tile pertama',MO.page.wait,MO.tileIn.ms],['Tile ke-12',MO.page.wait+11*MO.tileIn.step,MO.tileIn.ms,`selang ${MO.tileIn.step}`]]],
+['Masuk halaman','Halaman lama berputar ke kiri, yang baru menyusul. Juga dari daftar, pencarian, dan notifikasi.',p=>{p.set='root';go(p,'settings')},p=>p.act('set:battery'),()=>[['Lama keluar',0,MO.page.ms],['Baru masuk',MO.page.wait,MO.appIn.ms]]],
+['Mundur','Arah putarnya terbalik, jadi terasa kembali.',p=>{p.set='battery';go(p,'settings')},p=>p.back(),()=>[['Lama keluar',0,MO.appOut.ms],['Baru masuk',MO.page.wait,MO.appIn.ms]]],
+['Kartu: Task View'],
+['App jadi kartu','Tahan pill di dalam app: layarnya mengecil tepat ke tempat kartunya.',p=>{p.rec=RECENT.map(r=>[...r]);p.rec.unshift(p.rec.splice(3,1)[0]);go(p,'clock')},p=>p.tasksView(),()=>[['Mengecil',0,MO.card.ms]]],
+['Kartu jadi app','Ketuk kartu di tengah: kartunya membesar memenuhi layar.',p=>{p.rec=RECENT.map(r=>[...r]);p.tv=0;go(p,'recent')},p=>p.act('tv:0'),()=>[['Membesar',0,MO.card.ms]]],
+['Task View dari Start','Tidak ada app untuk dikecilkan, jadi daftar kartunya muncul dari 112%.',p=>go(p,'start'),p=>p.tasksView(),()=>[['Muncul',0,MO.tasks.ms]]],
+['Tutup satu kartu','Kartu terbang ke atas, sisanya merapat, ruas RAM mengempis.',p=>{p.rec=RECENT.map(r=>[...r]);p.tv=0;go(p,'recent')},p=>p.close([p.rec[0]]),()=>[['Terbang',0,MO.close.ms],['Merapat',0,MO.reflow.ms],['Ruas RAM',0,MO.ram.ms]]],
+['Geser: bersebelahan'],
+['Start dan All apps','Dua halaman bersebelahan, mengikuti geseran jari.',p=>go(p,'start'),p=>p.act('open:apps'),()=>[['Geser',0,MO.pan.ms]]],
+['Ganti tab','Isinya bergeser pendek ke arah tab yang dipilih.',p=>{p.tab='timer';go(p,'clock')},p=>p.act('tab:stop'),()=>[['Masuk',0,MO.tab.ms]]],
+['Langkah setup','Lanjut bergeser ke kiri, mundur ke kanan.',p=>{p.stp=1;go(p,'setup')},p=>p.act('su:1'),()=>[['Geser',0,MO.pan.ms]]],
+['Dari arah jari: lapisan'],
+['Lock ke Start','Start naik dari bawah.',p=>go(p,'lock'),p=>p.slide('start'),()=>[['Naik',0,MO.lock.ms]]],
+['Panel cepat','Turun dari atas, mengikuti arah tarikan.',p=>go(p,'start'),p=>p.quickOpen(),()=>[['Turun',0,MO.quick.ms]]],
+['Panel cepat tutup','Tergulung kembali ke atas.',p=>{p.from='start';go(p,'quick')},p=>p.back(),()=>[['Naik',0,MO.quickOut.ms]]],
+['Cari','Turun dari atas sebagai satu lembar; ditutup naik lagi.',p=>go(p,'start'),p=>p.act('open:search'),()=>[['Turun',0,MO.search.ms]]],
+['Alarm berdering','Naik dari bawah dan menutupi apa pun.',p=>{p.rs='stopped';p.rp=0;go(p,'alarm')},p=>p.act('rg:again'),()=>[['Naik',0,MO.rise.ms]]],
+['Alarm dimatikan','Terlempar ke atas, searah geseran.',p=>{p.rs='ring';p.rp=0;go(p,'alarm')},p=>{p.rs='stopped';p.draw()},()=>[['Pergi',0,MO.lift.ms]]],
+['Layar mati','Meredup ke hitam, lalu layar baru muncul.',p=>{p.po=0;go(p,'power')},p=>{p.dead='po';p.scr='gone';p.draw()},()=>[['Redup',0,MO.dark.ms/2],['Muncul',MO.dark.ms/2,MO.dark.ms/2]]],
+['Mode edit','Tile tetap sama dan di tempatnya; yang dipilih diberi garis dan dua tombol.',p=>go(p,'start'),p=>p.act('te:2'),()=>[['Berubah',0,MO.mode.ms]]],
+['Di atas layar'],
+['Menu ditutup','Mengecil sambil pudar.',p=>{p.mapp='clock';p.op=1;go(p,'ctx')},p=>p.act('ui:close'),()=>[['Keluar',0,MO.menuOut.ms]]],
+['Lembar buka','Naik sedikit sambil muncul.',p=>{p.op=0;go(p,'dlg')},p=>{p.op=1;p.draw();p.rise()},()=>[['Masuk',0,MO.sheet.ms]]],
+['Lembar tutup','Meluncur ke bawah, latar gelap pudar. Lebih singkat daripada buka.',p=>{p.op=1;go(p,'dlg')},p=>{p.op=0;p.draw()},()=>[['Keluar',0,MO.sheetOut.ms]]],
+['Keyboard buka','Naik dari bawah.',p=>{p.note=2;p.cr=p.notes[2].length;go(p,'notes')},p=>p.kbOn(),()=>[['Naik',0,MO.kb.ms]]],
+['Keyboard tutup','Turun, isi layar langsung memakai ruangnya.',p=>{p.note=2;p.cr=p.notes[2].length;p.scr='notes';p.kb=1;p.draw()},p=>{p.kb=0;p.draw()},()=>[['Turun',0,MO.kbOut.ms]]],
+['Kartu melayang','Turun dari atas, isinya surut selama tampil, lalu naik lagi.',p=>go(p,'start'),p=>p.ring('BellRing','Dinner with Ibu','In 30 minutes','start'),()=>[['Masuk',0,MO.banIn.ms],['Tampil',MO.banIn.ms,MO.banShow.ms],['Keluar',MO.banIn.ms+MO.banShow.ms,MO.banOut.ms]]],
+['Toast','Muncul di atas dek, isinya surut, lalu pudar.',p=>go(p,'tasks'),p=>p.toast('Task deleted','Undo',()=>{}),()=>[['Masuk',0,MO.toastIn.ms],['Tampil',0,MO.toastShow.ms],['Pudar',MO.toastShow.ms,MO.toastOut.ms]]],
+['Umpan balik di tempat'],
+['Clear all','Isian tiap baris surut berurutan, lalu daftarnya pudar.',p=>{p.bell=BELL();p.grp=-1;go(p,'notif')},p=>p.clear(),()=>[['Baris 1 surut',0,MO.clearRow.ms],['Baris 4 surut',3*MO.clearRow.step,MO.clearRow.ms,`selang ${MO.clearRow.step}`],['Daftar pudar',MO.clearFade.delay+4*MO.clearRow.step,MO.clearAll.ms]]],
+['Tahan untuk hapus','Warna merah mengisi lurus. Lepas sebelum penuh berarti batal.',p=>{p.op=1;go(p,'dlg')},p=>p.v.querySelector('[data-hold] .lay').animate([{clipPath:'inset(0 100% 0 0)'},{clipPath:'inset(0 0% 0 0)'}],{duration:MO.hold.ms,fill:'forwards'}),()=>[['Mengisi',0,MO.hold.ms]]],
+['PIN salah','Titik goyang mendatar, lalu kosong lagi.',p=>{p.pn='00000';p.tries=5;go(p,'pinpad')},p=>p.act('pn:0'),()=>[['Goyang',0,MO.pin.ms]]],
+['Sentuhan'],
+['Ikut jari','Layar bergerak selama ditarik. Dilepas setelah jauh atau cepat: diteruskan.',p=>{p.set='battery';go(p,'settings')},(p,k)=>follow(p,k,.6,true),()=>[['Ditarik jari',0,700],['Diteruskan',700,MO.settle.ms]]],
+['Ikut jari, dibatalkan','Dilepas sebelum jauh: kembali ke tempat semula, tidak ada yang berubah.',p=>{p.set='battery';go(p,'settings')},(p,k)=>follow(p,k,.25,false),()=>[['Ditarik jari',0,700],['Kembali',700,MO.settle.ms]]],
+['Gulir meluncur','Daftar meneruskan lajunya, melar sedikit di ujung, lalu kembali.',p=>go(p,'apps'),p=>p.fling(1.6),()=>[['Meluncur',0,900]]],
+['Tile ditekan','Miring ke arah sentuhan.',p=>go(p,'start'),(p,k)=>{const t=p.v.querySelector('.tile'),r=t.getBoundingClientRect();p.tilt(t,r.left+r.width*.85,r.top+r.height*.8);p.mt=setTimeout(()=>p.untilt(),600*k)},()=>[['Miring',0,MO.tilt.ms]]],
+['Isi berubah'],
+['Baris merapat','Yang dibuang pergi ke kiri, sisanya menutup tempatnya. Undo memasukkannya lagi.',p=>{p.tasks=TASKS.map(t=>[...t]);go(p,'tst')},p=>p.act('tk:0'),()=>[['Pergi',0,MO.gone.ms],['Merapat',0,MO.shift.ms]]],
+['Tile disusun','Tile meluncur ke tempat barunya.',p=>{p.tiles=TILES();p.sel=0;go(p,'edit')},p=>{p.tiles.push(p.tiles.shift());p.sel=p.tiles.length-1;p.draw()},()=>[['Meluncur',0,MO.shift.ms]]],
+['Di dalam app: masuk folder','Halaman tidak berputar. Judul dan tombol diam, isi tumbuh dari yang diketuk.',p=>{p.path=[];go(p,'files')},p=>{const e=p.v.querySelector('[data-a="dir:Photos"]');p.act('dir:Photos',e)},()=>[['Isi tumbuh',0,MO.into.ms]]],
+ ['Nilai diketuk','Bidang dan angkanya bergerak ke nilai baru.',p=>{p.cup=3;go(p,'health')},p=>p.act('cup:1'),()=>[['Bergerak',0,MO.fill.ms]]],
+['Sistem'],
+['Membuka app Android','Hanya saat app belum berjalan di DockDroid.',p=>{p.rec=RECENT.filter(r=>r[0]!=='brave').map(r=>[...r]);go(p,'start')},p=>p.act('open:brave'),()=>[['Menunggu',0,MO.splash.ms],['App tampil',MO.splash.ms,MO.mode.ms]]],
+['Volume','Muncul di sisi tombol fisik, hilang sendiri.',p=>{p.vol=55;go(p,'start')},p=>p.hud(10),()=>[['Masuk',0,MO.hud.ms],['Tampil',MO.hud.ms,MO.hudShow.ms]]],
+['Menyala','Kotak mengisi dari bawah, lalu layar kunci.',p=>{p.dead='po';go(p,'gone')},p=>p.act('pw'),()=>[['Mengisi',0,1800],['Ke layar kunci',MO.boot.ms,MO.mode.ms]]]];
+document.getElementById('mo-off').hidden=!KEEP;
+const host2=document.getElementById('motion');
+MOTION.forEach(([n,note,prep,play,rows],i)=>{if(!play){host2.insertAdjacentHTML('beforeend',`<h4 class="g-grp">${n}</h4>`);return}const el=document.createElement('article');el.className='g-m';const R=rows(),max=Math.max(600,...R.map(r=>r[1]+r[2]));
+ el.innerHTML=`<div class="g-stage"><div></div></div><h4>${n}</h4><p>${note}</p><div class="g-play"><button type="button" data-k="1" aria-label="Putar ${n}">Putar</button><button type="button" data-k="4" aria-label="Putar pelan ${n}">Pelan 4×</button></div><div class="g-tl">${R.map(([l,a,d,x])=>`<span>${l}</span><i><u style="left:${a/max*100}%;width:${d/max*100}%"></u><s></s></i><em title="${x||''}">${a?a+' + ':''}${d} ms</em>`).join('')}</div>`;
+ host2.append(el);const p=mount(el.querySelector('.g-stage>div'),'start');
+ const reset=()=>{p.el.getAnimations({subtree:true}).forEach(x=>x.cancel());p.el.querySelectorAll('.gh,.snk,.ban').forEach(x=>x.remove());p.ban=p.snk=null;clearTimeout(p.bt);clearTimeout(p.st);clearTimeout(p.mt);if(p.settle)p.settle();cancelAnimationFrame(p.fr);[p.wt,p.vt,p.bo].forEach(clearTimeout);p.wait=p.vh=null;p.untilt();p.el.querySelectorAll('.hud,.gh').forEach(x=>x.remove());p.drawn=p.at=null;p.sy=0;prep(p)};
+ reset();
+ el.querySelectorAll('.g-play button').forEach(b=>b.addEventListener('click',()=>{const k=+b.dataset.k;reset();p.off=false;
+  p.mt=setTimeout(()=>{play(p,k);p.el.getAnimations({subtree:true}).forEach(a=>a.playbackRate=1/k);
+   if(!KEEP)el.querySelectorAll('.g-tl s').forEach(c=>c.animate([{left:'0%',opacity:1},{left:'100%',opacity:1}],{duration:max*k,easing:'linear'}))},120)}))});
+/* ---- notasi jarak: semua angka diukur dari komponen asli ---- */
+const TY={m:['Margin layar','#ff5ca8'],p:['Isi dalam','#38d0ff'],g:['Celah','#ffb000'],s:['Ukuran','var(--fg)']};
+// Rantai: [posisi,jenis,nama,posisi,jenis,nama,...,posisi]. Jenis kosong berarti bagian itu tidak diberi ukuran.
+const chain=(svg,c,side,level,G,S,W,H)=>{const hor=side==='top'||side==='bottom',seg=[];for(let i=0;i+3<c.length;i+=3)seg.push({a:c[i],t:c[i+1],n:c[i+2],b:c[i+3]});
+ const at=side==='top'?G.t-14-level*34:side==='bottom'?G.t+H*S+22+level*34:side==='left'?G.l-12-level*48:G.l+W*S+12+level*48;
+ const X=v=>G.l+v*S,Y=v=>G.t+v*S;let out='',band='',last=-1e9;
+ const ext=v=>hor?`<path d="M${X(v)} ${at}V${side==='top'?G.t+H*S:G.t}" />`:`<path d="M${at} ${Y(v)}H${side==='left'?G.l+W*S:G.l}" />`;
+ seg.forEach(o=>{if(!o.t)return;const col=TY[o.t][1],val=String(Math.round((o.b-o.a)*2));
+  if(o.t!=='s')band+=hor?`<rect x="${X(o.a)}" y="${G.t}" width="${(o.b-o.a)*S}" height="${H*S}" fill="${col}" opacity=".16"/>`:`<rect x="${G.l}" y="${Y(o.a)}" width="${W*S}" height="${(o.b-o.a)*S}" fill="${col}" opacity=".16"/>`;
+  out+=`<g stroke="var(--sec)" stroke-width="1" stroke-dasharray="3 3" opacity=".5">${ext(o.a)}${ext(o.b)}</g>`;
+  out+=hor?`<path d="M${X(o.a)} ${at}H${X(o.b)}M${X(o.a)} ${at-5}v10M${X(o.b)} ${at-5}v10" stroke="${col}" stroke-width="1.5" fill="none"/>`:`<path d="M${at} ${Y(o.a)}V${Y(o.b)}M${at-5} ${Y(o.a)}h10M${at-5} ${Y(o.b)}h10" stroke="${col}" stroke-width="1.5" fill="none"/>`;
+  const w=val.length*7+8,h=15,ink=o.t==='s'?'var(--base)':'#000';let x,y;
+  if(hor){x=(X(o.a)+X(o.b))/2-w/2;y=side==='top'?at-h-4:at+4;if(x<last+2){y+=side==='top'?-h-1:h+1}else last=x+w}
+  else{x=side==='left'?at-w-5:at+5;y=(Y(o.a)+Y(o.b))/2-h/2;if(y<last+1)y=last+1;last=y+h}
+  out+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4" fill="${col}"/><text x="${x+w/2}" y="${y+11}" text-anchor="middle" fill="${ink}">${val}</text>`;o.val=val});
+ return{out,band,seg}};
+const SPEC=[];
+// obj: html panggung, atau {scr,from,to,prep} untuk layar asli. dims(r,tx,W,H) memberi rantai per sisi.
+const spec=(n,note,obj,dims,o={})=>SPEC.push({n,note,obj,dims,S:o.S||1.25,G:{l:o.l||64,r:o.r||64,t:o.t||58,b:o.b||20}});
+const drawSpec=(x,el)=>{const box=el.querySelector('.g-obj'),B=box.getBoundingClientRect(),S=x.S,G=x.G,W=box.offsetWidth,H=box.offsetHeight;
+ const rel=q=>({l:(q.left-B.left)/S,r:(q.right-B.left)/S,t:(q.top-B.top)/S,b:(q.bottom-B.top)/S});
+ const all_=sel=>[...box.querySelectorAll(sel)],r=(sel,i=0)=>rel(all_(sel).at(i).getBoundingClientRect());
+ // kotak tulisan yang tampak: teks pertama di dalam elemen yang berisi huruf
+ const tx=(sel,i=0)=>{const e=all_(sel).at(i),w=document.createTreeWalker(e,4);let t;while((t=w.nextNode())&&!t.data.trim());const g=document.createRange(),k=t.data.search(/\S/);g.setStart(t,k);g.setEnd(t,t.data.trimEnd().length);return rel(g.getBoundingClientRect())};
+ const d=x.dims(r,tx,W,H),svg=el.querySelector('.g-draw>svg');let lines='',bands='';const rows={};
+ for(const side of['top','bottom','left','right'])(d[side]||[]).forEach((c,level)=>{const k=chain(svg,c,side,level,G,S,W,H);lines+=k.out;bands+=k.band;k.seg.forEach(o=>{if(!o.t)return;const key=o.t+o.n;(rows[key]=rows[key]||{t:o.t,n:o.n,v:new Set()}).v.add(o.val)})});
+ svg.setAttribute('width',W*S+G.l+G.r);svg.setAttribute('height',H*S+G.t+G.b);svg.innerHTML=bands+lines;
+ el.querySelector('tbody').innerHTML=Object.values(rows).map(o=>`<tr><td><i style="background:${TY[o.t][1]}"></i>${o.n}</td><td>${[...o.v].join(', ')}</td><td>${TY[o.t][0]}</td></tr>`).join('')};
+
+spec('Zona layar','Enam zona dari atas ke bawah, sama di semua layar.',{scr:'apps'},(r)=>({
+ left:[[0,'s','Status bar',24,'s','Judul',96,'s','Isi',542,'g','Isi ke dek',r('.deck').t,'s','Dek',r('.deck').b,'s','Zona gestur',640]],
+ top:[[0,'m','Margin layar',12,'s','Lebar wadah',348,'m','Margin layar',360]],
+ bottom:[[0,'p','Garis teks',r('.hd').l,'s','Lebar teks lepas',r('.hd').r,'p','Garis teks',360]]}),{S:1,b:48,l:100});
+spec('Judul layar','Judul dan keterangan menempel di garis teks. Bloknya berada di tengah zona judul, 28 di atas dan di bawah. Isi mulai di y 192.',{scr:'apps',from:0,to:160},(r,tx)=>({
+ left:[[0,'s','Status bar',24,'g','Status ke judul',r('.hd').t,'s','Baris judul',r('.hd small').t-4,'g','Judul ke keterangan',r('.hd small').t,'s','Baris keterangan',r('.hd small').b,'g','Keterangan ke isi',96]],
+ top:[[0,'p','Garis teks',r('.hd').l]]}));
+spec('Kepala angka besar','Angka, jarak 24, lalu dua baris teks. Daftar mulai 24 di bawah kotak angka, di y 304.',{scr:'tasks',from:0,to:216},(r)=>({
+ left:[[0,'s','Status bar',24,'g','Status ke angka',r('.hero .big').t,'s','Tinggi angka',r('.hero .big').b,'g','Angka ke isi',r('.tr').t,'s','Tinggi baris',r('.tr').b]],
+ top:[[0,'p','Garis teks',24,'s','Lebar angka',r('.hero .big').r,'g','Angka ke teks',r('.hero>div').l]]}));
+spec('Baris dua tulisan','Saklar, pilihan, dan baris daftar yang punya keterangan. Blok dua tulisan berada di tengah baris.',stage(toggle('Vibrate','For calls and alarms',1,'')+toggle('Flashlight','Rear camera light',0,'')),(r,tx,W,H)=>({
+ top:[[0,'m','Margin layar',12,'p','Isi dalam',tx('.tr .two').l,null,'',r('.tr .t>small').r,'p','Isi dalam',r('.tr').r,'m','Margin layar',W]],
+ left:[[0,'m','Margin layar',12,'s','Tinggi baris',r('.tr').b,'g','Celah antar baris',r('.tr',1).t,'s','Tinggi baris',r('.tr',1).b,'m','Margin layar',H]],
+ right:[[r('.tr .two').t,'s','Baris judul',r('.tr .two small').t-2,'g','Judul ke keterangan',r('.tr .two small').t,'s','Baris keterangan',r('.tr .two small').b]]}),{S:1.5});
+spec('Baris dengan ikon','Ikon 48, celah 24, lalu tulisan.',stage(slider('Sun','Brightness',70,'')+slider('Volume','Volume',30,'')),(r,tx,W,H)=>({
+ top:[[0,'m','Margin layar',12,'p','Isi dalam',r('.tr .t svg').l,'s','Ikon',r('.tr .t svg').r,'g','Ikon ke tulisan',tx('.tr .t').l,null,'',r('.tr .t small').r,'p','Isi dalam',r('.tr').r,'m','Margin layar',W]],
+ left:[[r('.tr').t,'s','Tinggi baris',r('.tr').b,'g','Celah antar baris',r('.tr',1).t,'s','Tinggi baris',r('.tr',1).b]],
+ right:[[r('.tr .t svg').t,'s','Ikon',r('.tr .t svg').b]]}),{S:1.5});
+spec('Label kelompok','Teks kecil di atas sekumpulan baris. Ia sendiri memberi jarak antar kelompok.',{scr:'form',from:96,to:330},(r,tx)=>{const L=r('.sc>.q'),F=r('.sc>.fl'),R=r('.sc>.tr');return{
+ left:[[F.t,'s','Kolom teks',F.b,'g','Celah antar baris',L.t,'p','Isi dalam label',tx('.sc>.q').t,'s','Baris label',tx('.sc>.q').b,'p','Isi dalam label',L.b,'s','Tinggi baris',R.b]],
+ top:[[0,'m','Margin layar',L.l,'p','Isi dalam',tx('.sc>.q').l]]}});
+spec('Dek dua tingkat','Tab di atas aksi utama. Keduanya 112 tinggi, berjarak 12.',{scr:'clock',from:448,to:640,prep:p=>{p.tab='stop'}},(r,tx,W,H)=>{const A=r('.deck',0),B=r('.deck',1),[u,d]=A.t<B.t?[A,B]:[B,A],K=[0,1].map(i=>r('.k[data-a^="tab:"]',i));return{
+ left:[[u.t,'s','Tombol dek',u.b,'g','Celah antar tingkat',d.t,'s','Tombol dek',d.b,'s','Zona gestur dan sela',H]],
+ top:[[0,'m','Margin layar',K[0].l,'s','Tombol ikon',K[0].r,'g','Celah antar tombol',K[1].l,'s','Tombol ikon',K[1].r]]}});
+spec('Petak','Petak memenuhi lebar di antara margin, dengan celah yang sama ke segala arah.',{scr:'files',from:88,to:560},(r,tx)=>{const A=r('.blk',0),B=r('.blk',1),C=r('.blk',2);return{
+ left:[[A.t,'s','Tinggi petak',A.b,'g','Celah petak',B.t,'s','Tinggi petak',B.b]],
+ top:[[0,'m','Margin layar',B.l,'s','Lebar petak',B.r,'g','Celah petak',C.l,'s','Lebar petak',C.r]],
+ right:[[A.t,'p','Isi dalam',r('.blk svg').t,'s','Ikon petak',r('.blk svg').b]]}},{S:1.25});
+spec('Tile Start','Empat kolom. Celah 12 ke samping dan ke bawah.',{scr:'start',from:100,to:392},(r,tx,W)=>{const A=r('.tile',0),B=r('.tile',1),C=r('.tile',2),D=r('.tile',3);return{
+ top:[[0,'m','Margin layar',A.l,'s','Tile 2 kolom',A.r,'g','Celah tile',B.l,'s','Tile 2 kolom',B.r,'m','Margin layar',W]],
+ left:[[A.t,'s','Tile 2 baris',A.b,'g','Celah tile',C.t,'s','Tile 1 baris',C.b]],
+ bottom:[[A.l,'p','Isi dalam',tx('.tile .n').l]]}},{b:44});
+spec('Lembar','Judul di garis teks, tombol di margin, lalu sela untuk gestur.',{scr:'dlg',from:400,to:640},(r,tx,W,H)=>{const E=r('.sheet'),T=r('.sheet h3'),P=r('.sheet p'),A=r('.sheet .k',0),B=r('.sheet .k',1);return{
+ left:[[E.t,'p','Isi atas',T.t,'s','Baris judul',T.b,'g','Judul ke pesan',P.t,'s','Pesan',P.b,'g','Pesan ke tombol',A.t,'s','Tombol',A.b,'s','Zona gestur',H]],
+ top:[[0,'p','Garis teks',T.l]],
+ bottom:[[0,'m','Margin layar',A.l,'s','Tombol',A.r,'g','Celah tombol',B.l,'s','Tombol',B.r,'m','Margin layar',W]]}},{b:44});
+spec('Kolom teks','Label di atas, isi di bawahnya, garis panjang tulisan di tepi bawah.',stage(field('Name','Ayu Lestari',42)+field('Number','555 0142',20)),(r,tx,W,H)=>({
+ top:[[0,'m','Margin layar',12,'p','Isi dalam',tx('.fl small').l]],
+ left:[[r('.fl').t,'s','Tinggi kolom',r('.fl').b,'g','Celah antar kolom',r('.fl',1).t,'s','Tinggi kolom',r('.fl',1).b]],
+ right:[[r('.fl').t,'p','Isi dalam',r('.fl small').t,'s','Label',r('.fl small').b,'g','Label ke isi',r('.fl>span').t,'s','Isi',r('.fl>span').b,'p','Isi dalam',r('.fl').b]]}),{S:1.5});
+spec('Toast di atas dek','Toast tidak menutupi aksi.',{scr:'tasks',from:470,to:640,prep:p=>{p.toast('Task deleted','Undo',()=>{});clearTimeout(p.st);p.snk.getAnimations().forEach(a=>a.finish())}},(r,tx,W,H)=>{const T=r('.snk'),D=r('.deck');return{
+ left:[[T.t,'s','Toast',T.b,'g','Toast ke dek',D.t,'s','Dek',D.b,'s','Zona gestur dan sela',H]],
+ top:[[0,'m','Margin layar',T.l,'p','Isi dalam',tx('.snk .two').l]]}});
+spec('Kartu melayang','Turun tepat di bawah status bar.',{scr:'start',from:0,to:120,prep:p=>{p.ring('BellRing','Dinner with Ibu','In 30 minutes','start');clearTimeout(p.bt);p.ban.getAnimations({subtree:true}).forEach(a=>a.cancel())}},(r,tx,W)=>{const C=r('.ban'),I=r('.ban svg');return{
+ left:[[0,'s','Status bar',24,'g','Status ke kartu',C.t,'s','Kartu',C.b]],
+ top:[[0,'m','Margin layar',C.l,'p','Isi dalam',I.l,'s','Ikon',I.r,'g','Ikon ke tulisan',tx('.ban .two').l]]}});
+spec('Keyboard','Satu-satunya pemakai margin 10.',{scr:'keyboard',from:358,to:640,prep:PREP.keyboard},(r,tx,W,H)=>{const K=a=>r(`.ky[aria-label="${a}"]`),q=K('q'),w=K('w'),p=K('p'),a=K('a'),z=K('z');return{
+ top:[[0,'m','Margin keyboard',q.l,'s','Tombol huruf',q.r,'g','Celah tombol',w.l,'s','Tombol huruf',w.r,null,'',p.r,'m','Margin keyboard',W]],
+ left:[[q.t,'s','Tinggi tombol',q.b,'g','Celah baris',a.t,'s','Tinggi tombol',a.b,'g','Celah baris',z.t,'s','Tinggi tombol',z.b]]}});
+
+const host=document.getElementById('specs');
+const specEls=SPEC.map(x=>{const el=document.createElement('figure');el.className='g-sp';const scr=typeof x.obj==='object';
+ el.innerHTML=`<figcaption><h4>${x.n}</h4></figcaption><p>${x.note}</p><div class="g-sp-row"><div class="g-draw"><div class="g-obj" style="left:${x.G.l}px;top:${x.G.t}px;transform:scale(${x.S})">${scr?`<div class="g-crop" style="height:${(x.obj.to||640)-(x.obj.from||0)}px"><div style="margin-top:-${x.obj.from||0}px"></div></div>`:x.obj}</div><svg></svg></div><table class="g-t"><thead><tr><th>Bagian</th><th>Ukuran</th><th>Jenis</th></tr></thead><tbody></tbody></table></div>`;
+ host.append(el);
+ if(scr)mount(el.querySelector('.g-crop>div'),x.obj.scr,x.obj.prep);
+ const o=el.querySelector('.g-obj'),d=el.querySelector('.g-draw');d.style.width=o.offsetWidth*x.S+x.G.l+x.G.r+'px';d.style.height=o.offsetHeight*x.S+x.G.t+x.G.b+'px';
+ return el});
+document.fonts.ready.then(()=>SPEC.forEach((x,i)=>{try{drawSpec(x,specEls[i])}catch(e){specEls[i].querySelector('tbody').innerHTML=`<tr><td class="g-err">Gagal mengukur: ${e.message}</td></tr>`;console.error(x.n,e)}}));
+const heads=[...document.querySelectorAll('.g-main h2[id],.g-main h3[id]')];
+document.getElementById('nav').innerHTML='<b>Kadar</b>'+heads.map(h=>`<a class="${h.tagName==='H3'?'sub':''}" href="#${h.id}">${h.textContent}</a>`).join('')+'<a href="kadar.html">Galeri layar</a>';
+const q=new URLSearchParams(location.search);if(q.get('theme')){root.dataset.theme=q.get('theme');root.dataset.accent=q.get('accent')||'blue';paint();tokens();all.forEach(p=>p.draw())}
+const loop=t=>{if(!KEEP||all.some(p=>p.run||p.swRun))all.forEach(p=>p.tick(KEEP?0:t));requestAnimationFrame(loop)};requestAnimationFrame(loop);
+}</script>
+</body></html>

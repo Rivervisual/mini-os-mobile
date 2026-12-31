@@ -1,0 +1,40 @@
+<div class="layar">
+  <div class="bk" data-tap="kembali"><kadar-icon data-name="Left"></kadar-icon></div>
+  <div class="hd masuk"><div>System update</div><div class="small q" data-text="sub"></div></div>
+  <div class="angka" data-text="versi"></div>
+  <div class="catatan" data-text="catatan"></div>
+  <div class="daftar">
+    <div class="tr" data-for="baru" data-kelas="item.penuh:penuh" data-tap="unduh">
+      <kadar-track data-value="item.isi">
+        <div class="two"><div class="nm" data-text="item.nama"></div><div class="sb" data-text="item.ket"></div></div>
+      </kadar-track>
+    </div>
+    <div class="q cap">Kept on the phone</div>
+    <div class="tr simpan" data-for="simpan" data-kelas="item.lama:lama" data-tap="versi:item.i">
+      <kadar-track data-value="item.isi">
+        <div class="two"><div class="nm" data-text="item.nama"></div><div class="sb" data-text="item.ket"></div></div>
+      </kadar-track>
+    </div>
+  </div>
+  <div class="deck">
+    <div class="k f1 go" data-tap="unduh"><kadar-icon data-name="{ikon}"></kadar-icon><div data-text="tombol"></div></div>
+    <div class="k" data-tap="mundur"><kadar-icon data-name="Undo"></kadar-icon></div>
+  </div>
+</div>
+
+<style>
+  .angka { position: absolute; left: 24px; top: 96px; margin-left: -5.6px; font-size: 112px; line-height: 1; letter-spacing: -6.16px; font-variant-numeric: tabular-nums; }
+  .catatan { position: absolute; left: 24px; right: 24px; top: 216px; line-height: 1.7; white-space: pre-wrap; }
+  .daftar { position: absolute; left: 12px; right: 12px; top: 296px; }
+  .tr { position: relative; height: 64px; margin-bottom: 4px; }
+  .tr .lay { background: var(--card); border-radius: 7px; display: flex; align-items: center; padding: 0 12px; }
+  .tr .lay.acc { background: var(--acc14); color: var(--fg); }
+  .tr.penuh .lay.acc { background: var(--acc); color: var(--on); }
+  .simpan .lay.acc { background: var(--acc34); color: var(--fg); }
+  .simpan.lama .lay.acc { background: var(--acc14); color: var(--fg); }
+  .two { flex: 1; min-width: 0; }
+  .nm { font-size: 16px; line-height: 1.25; }
+  .sb { margin-top: 2px; font-size: 13px; line-height: 1.25; opacity: 0.75; }
+  .cap { padding: 8px 12px; }
+  .go { background: var(--acc); color: var(--on); }
+</style>

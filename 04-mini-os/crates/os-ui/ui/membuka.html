@@ -1,0 +1,19 @@
+<div class="tembus">
+  <div class="atas"><div class="ikon" data-tap="ikon"><kadar-icon data-if="tanpa_gambar" data-name="Android"></kadar-icon></div><div class="nama" data-text="nama"></div></div>
+  <div class="bawah">
+    <div class="muat"><div class="sel" data-for="sel" data-delay="item.d"></div></div>
+    <div class="q ket" data-text="ket"></div>
+  </div>
+</div>
+
+<style>
+  @keyframes wink { 50% { opacity: 0.15; } }
+  .atas { position: absolute; left: 0; right: 0; top: 50%; margin-top: -124px; display: flex; flex-direction: column; align-items: center; gap: 16px; }
+  .ikon { width: 96px; height: 96px; }
+  .ikon kadar-icon { width: 96px; height: 96px; }
+  .nama { font-size: 20px; }
+  .bawah { position: absolute; left: 0; right: 0; top: 50%; margin-top: 76px; display: flex; flex-direction: column; align-items: center; gap: 16px; }
+  .muat { width: 164px; display: grid; grid-template-columns: repeat(5,1fr); gap: 6px; }
+  .sel { height: 28px; border-radius: 6px; background: var(--acc); animation: wink 1.1s ease-in-out infinite; }
+  .ket { font-size: 13px; }
+</style>

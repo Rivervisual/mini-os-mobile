@@ -1,0 +1,47 @@
+<div class="atasan">
+  <!-- wajah tile digambar apps/ubin.rs di bawah lapisan ini; di sini hanya tempat sentuhnya (mode edit) -->
+  <div class="grid" data-y="grid_y" data-h="grid_h">
+    <div class="tile" data-for="ubin" data-x="item.x" data-y="item.y" data-w="item.w" data-h="item.h" data-tap="tile:item.i"></div>
+  </div>
+
+  <div class="tajuk" data-if="biasa" data-y="hero_y">
+    <div class="besar" data-text="hari"></div>
+    <div class="ringkas" data-text="ringkas"></div>
+  </div>
+  <div class="semua" data-if="biasa" data-y="semua_y"><div>All apps</div><kadar-icon data-name="Right"></kadar-icon></div>
+  <div class="strip" data-if="biasa"></div>
+  <div class="kaki" data-if="biasa"></div>
+
+  <div class="bulat buang" data-if="ubah_pilih" data-x="buang_x" data-y="buang_y" data-tap="buang"><kadar-icon data-name="PinOff"></kadar-icon></div>
+  <div class="bulat ukur" data-if="ubah_pilih" data-x="ukur_x" data-y="ukur_y" data-tap="ukur"><kadar-icon data-name="Resize"></kadar-icon></div>
+  <div class="urai" data-if="bertumpuk" data-x="urai_x" data-y="ukur_y" data-tap="urai"><div data-text="urai"></div></div>
+
+  <div class="kepala" data-if="ubah"></div>
+  <div class="hd" data-if="ubah"><div>Edit Start</div><div class="small q">Drop on another to stack. Sizes 1×1, 2×1, 2×2, 4×2</div></div>
+  <div class="alas" data-if="ubah"></div>
+  <div class="deck" data-if="ubah">
+    <div class="k f1" data-tap="tambah"><kadar-icon data-name="Plus"></kadar-icon><div>Add tile</div></div>
+    <div class="k f1 pergi" data-tap="selesai"><kadar-icon data-name="Check"></kadar-icon><div>Done</div></div>
+  </div>
+</div>
+
+<style>
+  .atasan { position: relative; width: 100%; height: 100%; }
+  .grid { position: absolute; left: 12px; right: 12px; }
+  .tile { position: absolute; }
+  .tajuk { position: absolute; left: 24px; right: 24px; height: 60px; display: flex; flex-direction: column; }
+  .besar { font-size: 34px; letter-spacing: -1.02px; }
+  .ringkas { margin-top: 4px; font-size: 13px; color: var(--sec); text-overflow: ellipsis; }
+  .semua { position: absolute; right: 12px; height: 44px; width: 100px; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 14px; }
+  .semua kadar-icon { width: 20px; height: 20px; }
+  .strip { position: absolute; left: 0; right: 0; top: 0; height: 24px; background: var(--base); }
+  .kaki { position: absolute; left: 0; right: 0; bottom: 0; height: 24px; background: var(--base); }
+  .kepala { position: absolute; left: 0; right: 0; top: 0; height: 96px; background: var(--base); }
+  .alas { position: absolute; left: 0; right: 0; bottom: 0; height: 98px; background: var(--base); }
+  .bulat { position: absolute; width: 44px; height: 44px; border-radius: 14px; display: flex; align-items: center; justify-content: center; }
+  .bulat kadar-icon { width: 20px; height: 20px; }
+  .buang { background: var(--fg); color: var(--base); }
+  .ukur { background: var(--acc); color: var(--on); }
+  .urai { position: absolute; height: 44px; padding: 0 12px; border-radius: 14px; background: var(--fg); color: var(--base); font-size: 12px; display: flex; align-items: center; }
+  .pergi { background: var(--acc); color: var(--on); }
+</style>

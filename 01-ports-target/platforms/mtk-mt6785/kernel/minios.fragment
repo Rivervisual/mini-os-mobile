@@ -1,0 +1,12 @@
+# Fragment config kernel Linux 4.14.x untuk Mini OS + DockDroid pada MediaTek MT6785 (begonia)
+# Hanya menambahkan opsi container yang BELUM aktif di stock kernel 4.14.141-g77f1f89.
+# (CGROUPS, CGROUP_FREEZER, OVERLAY_FS, ANDROID_BINDER_IPC, ZRAM, USB_CONFIGFS_RNDIS sudah =y di stock)
+
+CONFIG_NAMESPACES=y
+CONFIG_UTS_NS=y
+CONFIG_IPC_NS=y
+CONFIG_PID_NS=y
+CONFIG_NET_NS=y
+CONFIG_USER_NS=y
+CONFIG_SYSVIPC=y
+CONFIG_ANDROID_BINDERFS=y

@@ -1,0 +1,18 @@
+<div class="layar">
+  <div class="isi" data-scroll="1">
+    <div class="jalur redam" data-for="baris" data-tap="buka:item.i"><kadar-track data-value="item.isi"><kadar-icon data-name="{item.ikon}"></kadar-icon><div class="jt"><div class="jn" data-text="item.nama"></div><div class="js" data-text="item.lama"></div></div></kadar-track></div>
+  </div>
+  <div class="kepala"></div>
+  <div class="hd"><div>Recent</div><div class="small q">Bar length is talk time</div></div>
+  <div class="sv" data-if="kosong"><kadar-icon class="svi" data-name="PhoneIncoming"></kadar-icon><div class="svj">No calls yet</div><div class="svk">Calls you make and get show up here.</div></div>
+  <div class="deck">
+    <div class="k" data-tap="tab:0"><kadar-icon data-name="Dialpad"></kadar-icon></div>
+    <div class="k" data-tap="tab:2"><kadar-icon data-name="Users"></kadar-icon></div>
+    <div class="k on" data-tap="tab:1"><kadar-icon data-name="Clock"></kadar-icon></div>
+  </div>
+</div>
+
+<style>
+  .isi { position: absolute; left: 12px; right: 12px; top: 96px; bottom: 98px; display: flex; flex-direction: column; }
+  .jalur { height: 64px; flex-shrink: 0; }
+</style>

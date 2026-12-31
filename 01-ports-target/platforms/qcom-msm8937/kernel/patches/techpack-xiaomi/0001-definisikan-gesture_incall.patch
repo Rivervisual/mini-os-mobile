@@ -1,0 +1,10 @@
+diff --git a/touchscreen/ts_init.c b/touchscreen/ts_init.c
+index feb7dfa..8faa7d7
+--- a/touchscreen/ts_init.c
++++ b/touchscreen/ts_init.c
+@@ -71,3 +71,5 @@ static int __init xiaomi_msm8937_touchscreen_init(void)
+ 	return 0;
+ }
+ module_init(xiaomi_msm8937_touchscreen_init);
++
++bool gesture_incall = false;

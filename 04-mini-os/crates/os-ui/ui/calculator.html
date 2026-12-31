@@ -1,0 +1,59 @@
+<div class="layar">
+  <div class="pita">
+    <div class="riwayat" data-if="ada0" data-tap="pakai:0"><div class="redup" data-text="lama0"></div><div class="hasil" data-text="hasil0"></div></div>
+    <div class="riwayat" data-if="ada1" data-tap="pakai:1"><div class="redup" data-text="lama1"></div><div class="hasil" data-text="hasil1"></div></div>
+  </div>
+  <div class="hitungan">
+    <div class="token" data-for="bagian"><div data-text="item.angka"></div><div class="aksen" data-text="item.op"></div></div>
+  </div>
+  <div class="layarhasil">
+    <div class="h1" data-if="besar" data-text="jawab"></div>
+    <div class="h2" data-if="sedang" data-text="jawab"></div>
+    <div class="h3" data-if="kecil" data-text="jawab"></div>
+  </div>
+  <div class="papan">
+    <div class="deret">
+      <div class="t dua hapus" data-tap="tombol:0">Clear</div>
+      <div class="t" data-tap="tombol:1"><kadar-icon data-name="Backspace"></kadar-icon></div>
+      <div class="t akhir opr" data-tap="tombol:2">÷</div>
+    </div>
+    <div class="deret">
+      <div class="t" data-tap="tombol:3">7</div><div class="t" data-tap="tombol:4">8</div><div class="t" data-tap="tombol:5">9</div>
+      <div class="t akhir opr" data-tap="tombol:6">×</div>
+    </div>
+    <div class="deret">
+      <div class="t" data-tap="tombol:7">4</div><div class="t" data-tap="tombol:8">5</div><div class="t" data-tap="tombol:9">6</div>
+      <div class="t akhir opr" data-tap="tombol:10">−</div>
+    </div>
+    <div class="deret">
+      <div class="t" data-tap="tombol:11">1</div><div class="t" data-tap="tombol:12">2</div><div class="t" data-tap="tombol:13">3</div>
+      <div class="t akhir opr" data-tap="tombol:14">+</div>
+    </div>
+    <div class="deret">
+      <div class="t dua" data-tap="tombol:15">0</div><div class="t" data-tap="tombol:16">.</div>
+      <div class="t akhir sama" data-tap="tombol:17">=</div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .pita { position: absolute; left: 24px; right: 24px; top: 26px; height: 88px; display: flex; flex-direction: column; justify-content: flex-end; }
+  .riwayat { height: 44px; display: flex; justify-content: flex-end; align-items: center; font-size: 16px; }
+  .redup { color: var(--ter); }
+  .hasil { color: var(--sec); }
+  .hitungan { position: absolute; left: 24px; right: 24px; top: 114px; height: 32.5px; display: flex; justify-content: flex-end; font-size: 26px; color: var(--sec); }
+  .token { display: flex; }
+  .aksen { color: var(--acc); }
+  .layarhasil { position: absolute; right: 24px; top: 150px; height: 104px; display: flex; align-items: center; justify-content: flex-end; }
+  .h1 { font-size: 104px; margin-left: -5px; line-height: 1; letter-spacing: -5.72px; font-variant-numeric: tabular-nums; }
+  .h2 { font-size: 72px; margin-left: -4px; line-height: 1; letter-spacing: -3.96px; font-variant-numeric: tabular-nums; }
+  .h3 { font-size: 48px; margin-left: -2px; line-height: 1; letter-spacing: -2.64px; font-variant-numeric: tabular-nums; }
+  .papan { position: absolute; left: 0; right: 0; top: 264px; bottom: 0; padding-bottom: 30px; background: var(--card); display: flex; flex-direction: column; }
+  .deret { display: flex; flex: 1; }
+  .t { flex: 1; display: flex; align-items: center; justify-content: center; font-size: 28px; }
+  .dua { flex: 2; }
+  .akhir { flex: 0; width: 92px; min-width: 92px; }
+  .hapus { font-size: 16px; color: var(--sec); }
+  .opr { background: var(--acc26); font-size: 32px; }
+  .sama { background: var(--acc); color: var(--on); font-size: 34px; }
+</style>

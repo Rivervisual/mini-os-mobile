@@ -1,0 +1,57 @@
+<div class="layar">
+  <div class="hd"><div data-text="judul"></div><div class="small q">Drag the block, or its bottom edge</div></div>
+  <div class="hari">
+    <div class="q jam j7">07</div>
+    <div class="garis g7"></div>
+    <div class="q jam j9">09</div>
+    <div class="garis g9"></div>
+    <div class="q jam j11">11</div>
+    <div class="garis g11"></div>
+    <div class="q jam j13">13</div>
+    <div class="garis g13"></div>
+    <div class="q jam j15">15</div>
+    <div class="garis g15"></div>
+    <div class="q jam j17">17</div>
+    <div class="garis g17"></div>
+    <div class="q jam j19">19</div>
+    <div class="garis g19"></div>
+    <div class="q jam j21">21</div>
+    <div class="garis g21"></div>
+    <div class="lain" data-for="lain" data-y="item.y" data-h="item.h" data-tint="item.tint"><div class="ket" data-text="item.ket"></div></div>
+    <div class="blok" data-y="y" data-h="tinggi" data-tap="blok"><div class="ket gelap" data-text="rentang"></div></div>
+    <div class="gagang" data-y="gagang_y" data-tap="gagang"><div class="bilah"></div></div>
+  </div>
+  <div class="deck">
+    <div class="k f1" data-tap="batal">Cancel</div>
+    <div class="k f1 pergi" data-tap="simpan"><kadar-icon data-name="CalendarPlus"></kadar-icon><div data-text="simpan_teks"></div></div>
+  </div>
+</div>
+
+<style>
+  .hari { position: absolute; left: 24px; right: 12px; top: 96px; bottom: 194px; }
+  .jam { position: absolute; left: 0; margin-top: -7px; }
+  .j7 { top: 0.0000%; }
+  .g7 { top: 0.0000%; }
+  .j9 { top: 14.2857%; }
+  .g9 { top: 14.2857%; }
+  .j11 { top: 28.5714%; }
+  .g11 { top: 28.5714%; }
+  .j13 { top: 42.8571%; }
+  .g13 { top: 42.8571%; }
+  .j15 { top: 57.1429%; }
+  .g15 { top: 57.1429%; }
+  .j17 { top: 71.4286%; }
+  .g17 { top: 71.4286%; }
+  .j19 { top: 85.7143%; }
+  .g19 { top: 85.7143%; }
+  .j21 { top: 100.0000%; }
+  .g21 { top: 100.0000%; }
+  .garis { position: absolute; left: 28px; right: 0; height: 1px; background: var(--fg); opacity: 0.1; }
+  .lain { position: absolute; left: 34px; right: 0; border-radius: 7px; }
+  .blok { position: absolute; left: 34px; right: 0; border-radius: 7px; background: var(--acc); }
+  .ket { position: absolute; left: 12px; right: 12px; top: 6px; font-size: 13px; text-overflow: ellipsis; }
+  .gelap { color: var(--on); }
+  .gagang { position: absolute; left: 174px; width: 64px; height: 28px; }
+  .bilah { position: absolute; left: 8px; right: 8px; top: 10px; height: 8px; border-radius: 4px; background: var(--fg); }
+  .pergi { background: var(--acc); color: var(--on); }
+</style>

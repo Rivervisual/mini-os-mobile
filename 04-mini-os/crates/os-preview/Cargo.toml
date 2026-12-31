@@ -1,0 +1,8 @@
+[package]
+name = "os-preview"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+os-ui = { path = "../os-ui", features = ["contoh"] }
+os-hal = { path = "../os-hal" }

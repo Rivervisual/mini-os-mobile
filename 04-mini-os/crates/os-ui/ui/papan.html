@@ -1,0 +1,38 @@
+<div class="layar">
+  <div class="bk" data-tap="kembali"><kadar-icon data-name="Left"></kadar-icon></div>
+  <div class="hd masuk"><div>Clipboard</div><div class="small q">Gone after an hour unless pinned</div></div>
+  <div class="kosong" data-if="kosong">
+    <kadar-icon data-name="Clipboard"></kadar-icon>
+    <div class="judul">Nothing copied</div>
+    <div class="q sub">Text you copy waits here for an hour.</div>
+  </div>
+  <div class="daftar">
+    <div class="br" data-for="isi">
+      <div class="tr" data-kelas="item.baru:penuh" data-tap="salin:item.i">
+        <kadar-track data-value="item.sisa">
+          <div class="two"><div class="nm" data-text="item.teks"></div><div class="sb" data-text="item.ket"></div></div>
+        </kadar-track>
+      </div>
+      <div class="k semat" data-kelas="item.semat:go" data-tap="semat:item.i"><kadar-icon data-name="Pin"></kadar-icon></div>
+    </div>
+  </div>
+  <div class="deck"><div class="k f1" data-tap="bersih"><kadar-icon data-name="Trash"></kadar-icon><div>Clear unpinned</div></div></div>
+</div>
+
+<style>
+  .kosong { position: absolute; left: 24px; right: 24px; top: 180px; display: flex; flex-direction: column; align-items: center; }
+  .kosong kadar-icon { width: 96px; height: 96px; color: var(--ter); }
+  .judul { margin-top: 22px; font-size: 20px; line-height: 1.25; }
+  .sub { margin-top: 6px; font-size: 13px; line-height: 1.5; }
+  .daftar { position: absolute; left: 12px; right: 12px; top: 96px; display: flex; flex-direction: column; gap: 4px; }
+  .br { display: flex; gap: 4px; height: 64px; }
+  .tr { position: relative; flex: 1; min-width: 0; height: 64px; }
+  .tr .lay { background: var(--card); border-radius: 7px; display: flex; align-items: center; padding: 0 12px; }
+  .tr .lay.acc { background: var(--acc34); color: var(--fg); }
+  .tr.penuh .lay.acc { background: var(--acc); color: var(--on); }
+  .two { flex: 1; min-width: 0; }
+  .nm { font-size: 16px; line-height: 1.25; text-overflow: ellipsis; }
+  .sb { margin-top: 2px; font-size: 13px; line-height: 1.25; opacity: 0.75; text-overflow: ellipsis; }
+  .semat { width: 56px; height: 64px; }
+  .go { background: var(--acc); color: var(--on); }
+</style>

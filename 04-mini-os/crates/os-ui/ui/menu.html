@@ -1,0 +1,28 @@
+<div class="tembus">
+  <div class="dim" data-tap="tutup"></div>
+  <div class="sorot" data-y="sorot_y" data-if="ada_sorot">
+    <kadar-track data-value="sorot_isi">
+      <div class="ik"><kadar-icon data-if="sorot_ada_ikon" data-name="{sorot_ikon}"></kadar-icon></div>
+      <div class="nm" data-text="sorot_nama"></div>
+      <div class="sub" data-text="sorot_sub"></div>
+    </kadar-track>
+  </div>
+  <div class="menu" data-x="menu_x" data-y="menu_y" data-tap="diam" data-anim="1">
+    <div class="mi" data-for="butir" data-tap="pilih:item.i" data-anim="1"><kadar-icon data-name="{item.ikon}" data-anim="1"></kadar-icon><div data-text="item.nama" data-anim="1"></div></div>
+  </div>
+</div>
+
+<style>
+  .tembus { position: relative; width: 100%; height: 100%; }
+  .dim { position: absolute; left: 0; top: 0; right: 0; bottom: 0; background: #000000; opacity: 0.5; }
+  .sorot { position: absolute; left: 12px; right: 12px; height: 48px; border-radius: 5px; }
+  .sorot .lay { background: var(--card); border-radius: 5px; display: flex; align-items: center; padding: 0 12px; gap: 12px; }
+  .sorot .lay.acc { background: var(--acc34); color: var(--fg); }
+  .ik { width: 24px; height: 24px; flex-shrink: 0; }
+  .ik kadar-icon { width: 24px; height: 24px; }
+  .nm { font-size: 16px; flex: 1; min-width: 0; text-overflow: ellipsis; }
+  .sub { font-size: 13px; opacity: 0.75; }
+  .menu { position: absolute; width: 208px; border-radius: 14px; background: var(--card); padding: 4px; }
+  .mi { height: 48px; padding: 0 12px; display: flex; align-items: center; gap: 12px; font-size: 14px; }
+  .mi kadar-icon { width: 24px; height: 24px; }
+</style>

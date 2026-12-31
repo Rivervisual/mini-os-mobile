@@ -1,0 +1,14 @@
+target/
+*.img
+*.simg
+*.cpio.gz
+*.tar.gz
+*.log
+vendor-blobs/
+waydroid-images/
+android-runtime/
+*.zip
+apks/
+
+stubs/*/build/
+*.jks

@@ -1,0 +1,95 @@
+<div class="layar">
+  <kadar-level data-value="penuh" data-if="siap">
+    <div class="bar"><div class="seg" data-for="ruas" data-tint="item.t"></div></div>
+    <div class="hd judul"><div class="jb">Ready</div><div class="ket q">Everything can be changed in Settings</div></div>
+    <div class="seratus"><div>100</div><div class="persen">%</div></div>
+    <div class="ringkas"><div data-text="r1"></div><div data-text="r2"></div><div data-text="r3"></div></div>
+  </kadar-level>
+  <div class="bar" data-if="langkah"><div class="seg" data-for="ruas" data-tint="item.t"></div></div>
+  <div class="hd judul" data-if="langkah"><div class="jb" data-text="judul"></div><div class="ket q" data-text="sub"></div></div>
+
+  <div class="isi" data-if="jam">
+    <div class="jalur" data-for="format" data-tap="format:item.i">
+      <kadar-track data-value="item.isi"><div class="jt"><div class="jn" data-text="item.nama"></div></div><kadar-icon class="ck" data-if="item.pilih" data-name="Check"></kadar-icon></kadar-track>
+    </div>
+    <div class="q cap">Time zone, drag to change</div>
+    <div class="jalur" data-tap="zona">
+      <kadar-track data-value="zona_isi"><kadar-icon data-name="Globe"></kadar-icon><div class="jn" data-text="zona"></div></kadar-track>
+    </div>
+  </div>
+
+  <div class="isi" data-if="warna">
+    <div class="contoh">
+      <div class="c1"><kadar-level data-value="c64"><div></div></kadar-level></div>
+      <div class="c2 k1" data-tint="t100"></div>
+      <div class="c2 k2" data-tint="t58"></div>
+      <div class="c2 k1 br" data-tint="t34"></div>
+      <div class="c2 k2 br" data-tint="t80"></div>
+      <div class="c3"><kadar-track data-value="c40"><div></div></kadar-track></div>
+    </div>
+    <div class="aksen">
+      <div class="sw s0" data-x="x0" data-w="w0" data-tap="aksen:0"><kadar-icon data-name="Check" data-if="pilih0"></kadar-icon></div>
+      <div class="sw s1" data-x="x1" data-w="w1" data-tap="aksen:1"><kadar-icon data-name="Check" data-if="pilih1"></kadar-icon></div>
+      <div class="sw s2" data-x="x2" data-w="w2" data-tap="aksen:2"><kadar-icon data-name="Check" data-if="pilih2"></kadar-icon></div>
+      <div class="sw s3" data-x="x3" data-w="w3" data-tap="aksen:3"><kadar-icon data-name="Check" data-if="pilih3"></kadar-icon></div>
+      <div class="sw s4" data-x="x4" data-w="w4" data-tap="aksen:4"><kadar-icon data-name="Check" data-if="pilih4"></kadar-icon></div>
+    </div>
+    <div class="tema" data-tap="tema"><kadar-icon data-name="{ikon_tema}"></kadar-icon><div class="jt jn" data-text="tema"></div><div class="je">Tap to switch</div></div>
+  </div>
+
+  <div class="isi" data-if="wifi">
+    <div class="jalur" data-for="jaringan" data-kelas="item.lemah:redam" data-tap="jaringan:item.i">
+      <kadar-track data-value="item.isi"><kadar-icon data-name="{item.ikon}"></kadar-icon><div class="jt"><div class="jn" data-text="item.nama"></div></div><div class="je" data-text="item.nilai"></div></kadar-track>
+    </div>
+    <div class="q cap" data-if="cari_wifi">Looking for networks…</div>
+  </div>
+
+  <div class="titik" data-if="kunci"><div class="ttk" data-for="titik" data-tint="item.t"></div></div>
+  <div class="papan" data-if="kunci">
+    <div class="t" data-for="tuts" data-tap="tuts:item.i"><div data-if="item.angka" data-text="item.nama"></div><kadar-icon data-if="item.hapus" data-name="Backspace"></kadar-icon></div>
+  </div>
+
+  <div class="deck" data-if="langkah">
+    <div class="k" data-if="bisa_mundur" data-tap="mundur"><kadar-icon data-name="Back"></kadar-icon></div>
+    <div class="k f1 go" data-tap="maju"><div data-text="tombol"></div><kadar-icon data-name="Right"></kadar-icon></div>
+  </div>
+  <div class="deck" data-if="siap"><div class="k f1 mulai" data-tap="maju"><div>Start</div><kadar-icon data-name="Right"></kadar-icon></div></div>
+</div>
+
+<style>
+  .bar { position: absolute; left: 12px; right: 12px; top: 36px; display: flex; gap: 4px; }
+  .seg { flex: 1; height: 8px; border-radius: 3px; }
+  .judul { top: 64px; }
+  .jb { font-size: 30px; line-height: 1.25; letter-spacing: -0.6px; }
+  .ket { margin-top: 4px; font-size: 13px; }
+  .isi { position: absolute; left: 12px; right: 12px; top: 152px; display: flex; flex-direction: column; }
+  .cap { padding: 8px 12px; line-height: 1.25; }
+  .ck { opacity: 0.75; }
+  .contoh { position: relative; height: 192px; }
+  .c1 { position: absolute; left: 0; top: 0; width: 165px; height: 126px; }
+  .c1 .lay { background: var(--card); border-radius: 7px; }
+  .c1 .lay.acc { background: var(--acc); }
+  .c2 { position: absolute; width: 79.5px; height: 60px; border-radius: 7px; }
+  .k1 { left: 171px; top: 0; }
+  .k2 { left: 256.5px; top: 0; }
+  .br { top: 66px; }
+  .c3 { position: absolute; left: 0; right: 0; top: 132px; height: 60px; }
+  .c3 .lay { background: var(--card); border-radius: 7px; }
+  .c3 .lay.acc { background: var(--acc); }
+  .aksen { position: relative; height: 56px; margin-top: 16px; }
+  .sw { position: absolute; top: 0; height: 56px; border-radius: 7px; display: flex; align-items: center; justify-content: center; color: var(--putih); }
+  .s0 { background: var(--s0); }
+  .s1 { background: var(--s1); }
+  .s2 { background: var(--s2); }
+  .s3 { background: var(--s3); }
+  .s4 { background: var(--s4); }
+  .tema { margin-top: 12px; height: 56px; padding: 0 12px; border-radius: 7px; background: var(--card); display: flex; align-items: center; gap: 12px; }
+  .titik { position: absolute; left: 0; right: 0; top: 170px; display: flex; justify-content: center; gap: 14px; }
+  .ttk { width: 16px; height: 16px; border-radius: 5px; }
+  .papan { position: absolute; left: 0; right: 0; top: 222px; bottom: 130px; background: var(--card); display: flex; flex-wrap: wrap; }
+  .t { width: 33.333%; height: 25%; display: flex; align-items: center; justify-content: center; font-size: 28px; }
+  .seratus { position: absolute; left: 24px; top: 220px; margin-left: -7.4px; display: flex; font-size: 148px; line-height: 1; letter-spacing: -8.14px; font-variant-numeric: tabular-nums; }
+  .persen { margin-top: 85px; font-size: 48px; letter-spacing: -8.14px; }
+  .ringkas { position: absolute; left: 24px; top: 400px; font-size: 16px; line-height: 1.8; display: flex; flex-direction: column; }
+  .mulai { background: var(--base); color: var(--fg); }
+</style>

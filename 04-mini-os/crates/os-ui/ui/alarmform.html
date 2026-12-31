@@ -1,0 +1,54 @@
+<div class="layar">
+  <div class="isi" data-scroll="1" data-h="tinggi">
+    <div class="q cap">Time, drag across</div>
+    <div class="jalur" data-tap="jam"><kadar-track data-value="isi_jam"><div class="jt jn">Hour</div><div class="je" data-text="jam"></div></kadar-track></div>
+    <div class="jalur" data-tap="menit"><kadar-track data-value="isi_menit"><div class="jt jn">Minute</div><div class="je" data-text="menit"></div></kadar-track></div>
+    <div class="fl" data-tap="nama">
+      <div class="lb">Name</div>
+      <div class="nl"><div class="ph" data-if="tanpa_nama">Name this alarm</div><div data-text="depan"></div><div class="kursor" data-if="mengetik"></div><div data-text="belakang"></div></div>
+      <div class="garis" data-w="isi_nama"></div>
+    </div>
+    <div class="q cap">Switch</div>
+    <div class="jalur" data-tap="kerja"><kadar-track data-value="kerja"><div class="jt"><div class="jn">Ring on weekdays</div><div class="js">Mon to Fri</div></div><div class="je" data-text="kerja_teks"></div></kadar-track></div>
+    <div class="jalur" data-tap="getar"><kadar-track data-value="getar"><div class="jt jn">Vibrate</div><div class="je" data-text="getar_teks"></div></kadar-track></div>
+    <div class="q cap">One of these</div>
+    <div class="jalur" data-for="nada" data-tap="nada:item.i"><kadar-track data-value="item.isi"><div class="jt jn" data-text="item.nama"></div><kadar-icon class="ck" data-if="item.pilih" data-name="Check"></kadar-icon></kadar-track></div>
+    <div class="q cap">Any of these</div>
+    <div class="lr" data-for="hari" data-tap="hari:item.i"><div class="jt jn" data-text="item.nama"></div><div class="sq pilih" data-if="item.pilih"></div><div class="sq" data-if="item.kosong"><div class="lubang"></div></div></div>
+    <div class="q cap">Amount</div>
+    <div class="jalur" data-tap="suara"><kadar-track data-value="suara"><kadar-icon data-name="Volume"></kadar-icon><div class="jt jn">Volume</div><div class="je" data-text="suara_teks"></div></kadar-track></div>
+  </div>
+  <div class="kepala"></div>
+  <div class="bk" data-tap="tutup"><kadar-icon data-name="Left"></kadar-icon></div>
+  <div class="hd masuk"><div data-text="judul"></div><div class="small q" data-text="waktu"></div></div>
+  <div class="foot" data-h="kaki"></div>
+  <div class="deck" data-if="diam">
+    <div class="k f1 hapus" data-if="lama" data-tap="hapus">
+      <kadar-track data-value="tahan"><kadar-icon data-name="Trash"></kadar-icon><div>Delete</div></kadar-track>
+    </div>
+    <div class="k" data-if="baru" data-tap="tutup"><kadar-icon data-name="Close"></kadar-icon></div>
+    <div class="k f1 go" data-tap="simpan"><kadar-icon data-name="Check"></kadar-icon><div>Save</div></div>
+  </div>
+</div>
+
+<style>
+  .isi { position: absolute; left: 12px; right: 12px; top: 96px; display: flex; flex-direction: column; }
+  .isi .jalur { min-height: 56px; }
+  .cap { padding: 8px 12px; line-height: 1.25; }
+  .ck { opacity: 0.75; }
+  .fl { position: relative; height: 64px; min-height: 64px; margin-bottom: 4px; border-radius: 7px; background: var(--card); padding: 10px 12px; }
+  .lb { font-size: 12px; line-height: 1.25; color: var(--sec); }
+  .nl { margin-top: 5px; height: 20px; font-size: 16px; line-height: 1.25; display: flex; align-items: center; }
+  .ph { color: var(--ter); }
+  .kursor { width: 2px; height: 18px; background: var(--acc); }
+  .garis { position: absolute; left: 0; bottom: 0; height: 4px; background: var(--acc); }
+  .lr { height: 56px; min-height: 56px; margin-bottom: 4px; padding: 0 12px; background: var(--card); border-radius: 7px; display: flex; align-items: center; gap: 12px; }
+  .sq { position: relative; width: 20px; height: 20px; border-radius: 5px; background: var(--ter); }
+  .pilih { background: var(--acc); }
+  .lubang { position: absolute; left: 2px; top: 2px; width: 16px; height: 16px; border-radius: 3px; background: var(--base); }
+  .kepala { position: absolute; left: 0; right: 0; top: 0; height: 96px; background: var(--base); }
+  .foot { position: absolute; left: 0; right: 0; bottom: 0; background: var(--base); }
+  .hapus { position: relative; color: var(--bad); }
+  .hapus .lay { background: var(--card); color: var(--bad); border-radius: var(--r-tombol); display: flex; align-items: center; justify-content: center; gap: 8px; }
+  .hapus .lay.acc { background: var(--bad); color: var(--base); }
+</style>

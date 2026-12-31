@@ -1,0 +1,36 @@
+<div class="layar">
+  <div class="ombak" data-if="berombak" data-kurva="ombak"></div>
+  <div class="tetes" data-for="tetes" data-y="item.y">
+    <div class="sp" data-w="item.x"></div>
+    <div class="drop"></div>
+  </div>
+  <div class="hd">
+    <div>Water</div>
+    <div class="small q">Tilt freely, drag surface, or add a cup</div>
+  </div>
+  <div class="tanda" data-for="tanda" data-y="item.y" data-kelas="item.akhir:panjang"></div>
+  <div class="big" data-text="gelas" data-anim="ya">0</div>
+  <div class="ket">
+    <div data-text="sisa">8 more cups to go</div>
+    <div class="q liter" data-text="liter">0.00 of 2 litres</div>
+  </div>
+  <div class="k goal" data-tap="goal" data-text="goal"></div>
+  <div class="deck">
+    <div class="k f1 utama" data-tap="tambah"><kadar-icon data-name="Water"></kadar-icon><div>Add a cup</div></div>
+    <div class="k" data-tap="kurang"><kadar-icon data-name="Minus"></kadar-icon></div>
+  </div>
+</div>
+
+<style>
+  .ombak { position: absolute; left: 0; right: 0; top: 0; bottom: 0; background: var(--acc); }
+  .tetes { position: absolute; left: 0; right: 0; height: 10px; margin-top: -5px; display: flex; align-items: center; }
+  .sp { height: 1px; }
+  .drop { width: 10px; height: 10px; margin-left: -5px; border-radius: 5px; background: var(--acc); }
+  .tanda { position: absolute; right: 0; width: 16px; height: 1.5px; background: currentColor; opacity: 0.4; }
+  .panjang { width: 40px; }
+  .goal { position: absolute; right: 12px; top: 34px; height: 44px; padding: 0 16px; font-size: 14px; color: var(--fg); }
+  .big { position: absolute; left: 24px; margin-left: -11px; top: 250px; font-size: 220px; line-height: 1; letter-spacing: -12.1px; font-variant-numeric: tabular-nums; }
+  .ket { position: absolute; left: 24px; top: 474px; font-size: 16px; }
+  .liter { margin-top: 4px; font-size: 13px; }
+  .utama { background: var(--base); }
+</style>

@@ -1,0 +1,34 @@
+<div class="layar">
+  <div class="hd"><div data-text="judul"></div><div class="small q" data-text="sub"></div></div>
+  <div class="dua" data-if="jam">
+    <div class="kol" data-tap="geser:0"><kadar-level data-value="isi0"><div class="angka" data-text="angka0" data-anim="ya"></div><div class="nama">Hour</div></kadar-level></div>
+    <div class="kol" data-tap="geser:1"><kadar-level data-value="isi1"><div class="angka" data-text="angka1" data-anim="ya"></div><div class="nama">Minute</div></kadar-level></div>
+  </div>
+  <div class="grid" data-if="tanggal">
+    <div class="q hr" data-for="nama" data-text="item.t"></div>
+    <div data-for="kosong"></div>
+    <div class="hari" data-for="hari" data-kelas="item.pilih:kini" data-tap="hari:item.n" data-text="item.t"></div>
+  </div>
+  <div class="deck atas">
+    <div class="k f1" data-kelas="jam:on" data-tap="tab:0">Time</div>
+    <div class="k f1" data-kelas="tanggal:on" data-tap="tab:1">Date</div>
+  </div>
+  <div class="deck">
+    <div class="k f1" data-tap="batal">Cancel</div>
+    <div class="k f1 go" data-tap="pasang" data-text="tombol"></div>
+  </div>
+</div>
+
+<style>
+  .dua { position: absolute; left: 12px; right: 12px; top: 110px; bottom: 200px; display: flex; gap: 6px; }
+  .kol { position: relative; flex: 1; border-radius: var(--r-tombol); overflow: hidden; }
+  .kol .lay { background: var(--card); border-radius: var(--r-tombol); }
+  .kol .lay.acc { background: var(--acc); color: var(--on); }
+  .angka { position: absolute; left: 12px; top: 12px; font-size: 84px; line-height: 1.25; letter-spacing: -4.2px; font-variant-numeric: tabular-nums; }
+  .nama { position: absolute; left: 12px; bottom: 12px; font-size: 13px; line-height: 1.25; }
+  .grid { position: absolute; left: 12px; right: 12px; top: 110px; display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+  .hr { text-align: center; line-height: 1.25; }
+  .hari { height: 48px; border-radius: 7px; background: var(--card); display: flex; align-items: center; justify-content: center; font-size: 14px; }
+  .kini { background: var(--acc); color: var(--on); }
+  .atas { bottom: 92px; }
+</style>

@@ -1,0 +1,43 @@
+<div class="layar">
+  <div class="hd"><div>Stopwatch</div></div>
+  <div class="angka">
+    <div class="utama" data-text="waktu"></div>
+    <div class="kecil" data-text="persen"></div>
+  </div>
+  <div class="sisir">
+    <div class="batang" data-for="batang" data-h="item.tinggi" data-alpha="item.pekat"></div>
+  </div>
+  <div class="daftar">
+    <div class="baris" data-for="putaran">
+      <div class="alas"></div>
+      <div class="isian" data-w="item.lebar" data-alpha="item.pekat"></div>
+      <div class="tulisan pilih" data-if="item.cepat" data-text="item.teks"></div>
+      <div class="tulisan" data-if="item.biasa" data-text="item.teks"></div>
+    </div>
+  </div>
+  <div class="deck">
+    <div class="k f1 pergi" data-tap="jalan"><kadar-icon data-name="{ikon}"></kadar-icon></div>
+    <div class="k" data-tap="putaran"><kadar-icon data-name="{ikon_dua}"></kadar-icon></div>
+  </div>
+  <div class="deck tab">
+    <div class="k" data-tap="tab:0"><kadar-icon data-name="Timer"></kadar-icon></div>
+    <div class="k on" data-tap="tab:1"><kadar-icon data-name="Stopwatch"></kadar-icon></div>
+    <div class="k" data-tap="tab:2"><kadar-icon data-name="Alarm"></kadar-icon></div>
+  </div>
+</div>
+
+<style>
+  .angka { position: absolute; left: 24px; margin-left: -5px; top: 84px; display: flex; }
+  .utama { font-size: 96px; line-height: 1; letter-spacing: -5.28px; font-variant-numeric: tabular-nums; }
+  .kecil { margin-top: 48px; font-size: 40px; line-height: 1; letter-spacing: -0.8px; color: var(--acc); font-variant-numeric: tabular-nums; }
+  .sisir { position: absolute; left: 0; right: 2px; top: 200px; height: 130px; display: flex; align-items: flex-end; gap: 2px; }
+  .batang { flex: 1; background: var(--acc); }
+  .daftar { position: absolute; left: 12px; right: 12px; top: 346px; display: flex; flex-direction: column; gap: 4px; }
+  .baris { position: relative; height: 40px; }
+  .alas { position: absolute; left: 0; right: 0; top: 0; bottom: 0; border-radius: 7px; background: var(--acc); opacity: 0.08; }
+  .isian { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 7px; background: var(--acc); }
+  .tulisan { position: absolute; left: 12px; top: 11px; font-size: 14px; }
+  .pilih { color: var(--on); }
+  .pergi { background: var(--acc); color: var(--on); }
+  .tab { bottom: 92px; right: auto; width: 180px; }
+</style>

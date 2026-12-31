@@ -1,0 +1,16 @@
+<div class="tembus">
+  <div class="kotak" data-anim="1" data-tap="ketuk">
+    <kadar-track data-value="sisa" data-anim="1">
+      <div class="jt jn" data-text="teks" data-anim="1"></div>
+      <div class="label" data-text="label" data-anim="1"></div>
+    </kadar-track>
+  </div>
+</div>
+
+<style>
+  .tembus { position: relative; width: 100%; height: 100%; }
+  .kotak { position: absolute; left: 12px; right: 12px; bottom: 98px; height: 48px; }
+  .kotak .lay { background: var(--card); border-radius: 14px; display: flex; align-items: center; padding: 0 12px; gap: 12px; }
+  .kotak .lay.acc { background: var(--acc); color: var(--on); }
+  .label { font-size: 14px; opacity: 0.75; }
+</style>

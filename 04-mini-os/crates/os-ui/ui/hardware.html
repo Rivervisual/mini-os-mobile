@@ -1,0 +1,125 @@
+<div class="layar">
+  <div class="kepala">
+    <div class="hd"><div>Hardware</div><div class="small q" data-text="subjudul"></div></div>
+    <div class="sum">
+      <div class="sc">
+        <div class="sn ok-txt" data-text="jml_ready"></div>
+        <div class="sl" data-text="lbl_ready"></div>
+      </div>
+      <div class="sc">
+        <div class="sn abs-txt" data-text="jml_absent"></div>
+        <div class="sl" data-text="lbl_absent"></div>
+      </div>
+      <div class="sc">
+        <div class="sn deg-txt" data-text="jml_degraded"></div>
+        <div class="sl" data-text="lbl_degraded"></div>
+      </div>
+    </div>
+    <div class="livebar">
+      <div class="q" data-text="live_baterai"></div>
+      <div class="q" data-text="live_suhu"></div>
+    </div>
+    <div class="tabs">
+      <div class="tab" data-for="tabs" data-kelas="item.aktif:on" data-tap="tab:item.i">
+        <div data-text="item.nama"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="isi" data-scroll="1" data-h="tinggi">
+    <div class="grid3">
+      <div class="tile" data-for="pintu" data-tap="pilih:item.i">
+        <div class="tbg ok" data-if="item.ready"></div>
+        <div class="tbg abs" data-if="item.absent"></div>
+        <div class="tbg deg" data-if="item.degraded"></div>
+        <div class="tbg selring" data-if="item.pilih"></div>
+        <div class="ttop">
+          <div class="tik ok-txt" data-if="item.ready"><kadar-icon data-name="{item.ikon}"></kadar-icon></div>
+          <div class="tik abs-txt" data-if="item.absent"><kadar-icon data-name="{item.ikon}"></kadar-icon></div>
+          <div class="tik deg-txt" data-if="item.degraded"><kadar-icon data-name="{item.ikon}"></kadar-icon></div>
+          <div class="tbadge ok-b" data-if="item.ready" data-text="item.badge"></div>
+          <div class="tbadge abs-b" data-if="item.absent" data-text="item.badge"></div>
+          <div class="tbadge deg-b" data-if="item.degraded" data-text="item.badge"></div>
+        </div>
+        <div class="tname" data-text="item.judul"></div>
+        <div class="tval" data-text="item.nilai"></div>
+      </div>
+    </div>
+    <div class="padb"></div>
+  </div>
+
+  <div class="foot" data-h="kaki"></div>
+
+  <div class="detail" data-if="ada_detail">
+    <div class="dhead">
+      <div class="dtitle" data-text="det_judul"></div>
+      <div class="dstat" data-text="det_status"></div>
+    </div>
+    <div class="dbody" data-text="det_info"></div>
+    <div class="acts">
+      <div class="abtn" data-tap="ujisatu"><div>Test</div></div>
+      <div class="abtn" data-for="tombol" data-kelas="item.aktif:on" data-tap="aksi:item.kode">
+        <div data-text="item.label"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="deck">
+    <div class="k f1 btn acc" data-tap="ujisemua">
+      <kadar-icon data-name="Check"></kadar-icon>
+      <div>Test All</div>
+    </div>
+    <div class="k f1 btn" data-tap="tutup">
+      <kadar-icon data-name="Back"></kadar-icon>
+      <div data-text="label_tutup"></div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .kepala { position: absolute; left: 0; right: 0; top: 0; height: 214px; background: var(--base); }
+  .sum { position: absolute; left: 12px; right: 12px; top: 90px; display: flex; gap: 6px; }
+  .sc { flex: 1; height: 50px; border-radius: var(--r-petak); background: var(--card); display: flex; flex-direction: column; justify-content: center; padding: 0 10px; }
+  .sn { font-size: 20px; line-height: 1.1; font-variant-numeric: tabular-nums; }
+  .sl { font-size: 11px; color: var(--sec); margin-top: 2px; }
+  .ok-txt { color: var(--acc); }
+  .abs-txt { color: var(--ter); }
+  .deg-txt { color: var(--bad); }
+  .livebar { position: absolute; left: 14px; right: 14px; top: 146px; height: 20px; display: flex; justify-content: space-between; align-items: center; }
+  .tabs { position: absolute; left: 12px; right: 12px; top: 172px; height: 32px; display: flex; gap: 4px; }
+  .tab { flex: 1; height: 32px; border-radius: var(--r-petak); background: var(--card); color: var(--sec); font-size: 11px; display: flex; align-items: center; justify-content: center; }
+  .tab.on { background: var(--fg); color: var(--base); }
+
+  .isi { position: absolute; left: 12px; right: 12px; top: 216px; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); grid-auto-rows: 86px; gap: 6px; }
+  .tile { position: relative; height: 86px; border-radius: var(--r-tombol); padding: 10px; display: flex; flex-direction: column; justify-content: space-between; overflow: hidden; }
+  .tbg { position: absolute; left: 0; right: 0; top: 0; bottom: 0; border-radius: var(--r-tombol); }
+  .tbg.ok { background: var(--acc14); }
+  .tbg.abs { background: var(--card); }
+  .tbg.deg { background: var(--card); border: 1px solid var(--bad); }
+  .tbg.selring { background: var(--acc26); border: 1px solid var(--fg); }
+  .ttop { position: relative; display: flex; justify-content: space-between; align-items: center; }
+  .tik { width: 22px; height: 22px; }
+  .tik kadar-icon { width: 20px; height: 20px; }
+  .tbadge { font-size: 10px; line-height: 1; padding: 3px 5px; border-radius: 5px; }
+  .ok-b { background: var(--acc34); color: var(--fg); }
+  .abs-b { background: var(--base); color: var(--ter); }
+  .deg-b { background: var(--bad); color: var(--on); }
+  .tname { position: relative; font-size: 13px; line-height: 1.15; color: var(--fg); text-overflow: ellipsis; }
+  .tval { position: relative; font-size: 10px; line-height: 1.2; color: var(--sec); text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+  .padb { height: 14px; }
+
+  .foot { position: absolute; left: 0; right: 0; bottom: 0; background: var(--base); }
+  .detail { position: absolute; left: 12px; right: 12px; bottom: 94px; padding: 12px; border-radius: var(--r-tombol); background: var(--card); display: flex; flex-direction: column; gap: 8px; }
+  .dhead { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .dtitle { font-size: 15px; }
+  .dstat { font-size: 11px; color: var(--acc); }
+  .dbody { font-size: 12px; color: var(--sec); line-height: 1.35; white-space: pre-wrap; }
+  .acts { display: flex; gap: 6px; }
+  .abtn { flex: 1; height: 36px; border-radius: 10px; background: var(--acc14); color: var(--fg); font-size: 12px; display: flex; align-items: center; justify-content: center; }
+  .abtn.on { background: var(--acc); color: var(--on); }
+
+  .btn { justify-content: center; gap: 8px; font-size: 14px; }
+  .btn.acc { background: var(--acc); color: var(--on); }
+  .btn kadar-icon { width: 20px; height: 20px; }
+</style>

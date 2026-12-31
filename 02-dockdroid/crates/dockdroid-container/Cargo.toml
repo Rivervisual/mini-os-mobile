@@ -1,0 +1,11 @@
+[package]
+name = "dockdroid-container"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+dockdroid-core.workspace = true
+libc.workspace = true
+nix = { workspace = true, features = ["sched", "mount", "fs", "process", "signal", "user"] }

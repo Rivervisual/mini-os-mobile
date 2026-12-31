@@ -1,0 +1,35 @@
+<div class="layar">
+  <div class="penuh" data-if="biasa">
+    <div class="hd"><div data-text="judul"></div><div class="small q" data-text="jumlah"></div></div>
+    <div class="bidang">
+      <div class="blok" data-for="blok" data-x="item.x" data-y="item.y" data-w="item.w" data-h="item.h" data-tap="foto:item.i"></div>
+    </div>
+    <div class="hampa" data-if="hampa"><kadar-icon data-name="Photos"></kadar-icon></div>
+  </div>
+  <div class="pic" data-if="lihat" data-tap="pic"></div>
+  <div class="sisir" data-kelas="lihat:geser" data-tap="sisir">
+    <div class="batang" data-for="sisir" data-x="item.x" data-h="item.h" data-tint="item.warna"></div>
+    <div class="angka redup" data-for="angka" data-x="item.x" data-text="item.t"></div>
+    <div class="angka" data-for="pilih" data-x="item.x" data-text="item.t"></div>
+  </div>
+  <div class="deck" data-if="lihat">
+    <div class="k f1" data-kelas="suka:go" data-tap="suka"><kadar-icon data-name="Heart"></kadar-icon></div>
+    <div class="k f1" data-tap="bagi"><kadar-icon data-name="Share"></kadar-icon></div>
+    <div class="k f1" data-tap="edit"><kadar-icon data-name="Sliders"></kadar-icon></div>
+    <div class="k f1" data-tap="hapus"><kadar-icon data-name="Trash"></kadar-icon></div>
+    <div class="k f1" data-tap="tutup"><kadar-icon data-name="Close"></kadar-icon></div>
+  </div>
+</div>
+
+<style>
+  .bidang { position: absolute; left: 12px; right: 8px; top: 96px; bottom: 136px; }
+  .blok { position: absolute; border-radius: 7px; background: var(--card); }
+  .hampa { position: absolute; left: 22px; top: 116px; color: var(--ter); }
+  .hampa kadar-icon { width: 72px; height: 72px; }
+  .pic { position: absolute; left: 0; right: 0; top: 0; bottom: 190px; background: var(--card); }
+  .sisir { position: absolute; left: 12px; right: 12px; bottom: 30px; height: 96px; }
+  .geser { bottom: 92px; }
+  .batang { position: absolute; bottom: 18px; width: 3.2738%; border-radius: 3px; }
+  .angka { position: absolute; bottom: 0; width: 20px; margin-left: -4px; height: 14px; font-size: 12px; text-align: center; }
+  .redup { color: var(--sec); }
+</style>

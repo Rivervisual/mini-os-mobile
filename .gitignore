@@ -1,0 +1,77 @@
+# =============================================================================
+# Mini OS Mobile — Root Monorepo .gitignore
+# =============================================================================
+
+# --- Private device data, identifiers, dumps, and secrets (NEVER COMMIT) ---
+efs/
+persist/
+modemst*
+fsg*
+*.qcn
+*.xqcn
+*.nvram
+*.imei
+*.serial
+*.local.toml
+*.local.json
+device.local.*
+*.pem
+*.key
+*.keystore
+*.jks
+.env
+.env.*
+
+# --- Build outputs & caches ---
+target/
+**/__pycache__/
+*.pyc
+**/rootfs-staging/
+02-dockdroid/stubs/*/build/
+04-mini-os/tools/out/
+04-mini-os/compositor/out/
+04-mini-os/compositor/fsr/out/
+04-mini-os/compositor/fsr/bench/out/
+
+# --- Large binary images, archives, APKs, kernel outputs, and logs ---
+*.img
+*.simg
+*.zip
+*.apk
+*.apkm
+*.tar
+*.tar.gz
+*.cpio
+*.cpio.gz
+*.bin
+*.dtb
+*.log
+
+# --- Device vendor blobs & Android runtime bundles ---
+android-runtime/
+vendor-blobs/
+waydroid-images/
+apks/
+01-ports-target/devices/*/images/*
+!01-ports-target/devices/*/images/README.md
+01-ports-target/devices/*/archive/*
+!01-ports-target/devices/*/archive/README.md
+01-ports-target/devices/*/vendor-blobs/*
+!01-ports-target/devices/*/vendor-blobs/README.md
+
+# --- Workspace-local archives, temp files, and external binaries ---
+.Anything else/
+.tmp.config.*
+OS Project/
+04-mini-os/tools/platform-tools/
+
+# --- Heavy media & copyrighted third-party reference PDF ---
+00-Docs-media/design-preview/video-cara-kerja/
+00-Docs-media/docs/UI Design and Interaction Guide for Windows Phone 7 v2.0.pdf
+
+# --- OS / Editor junk ---
+Thumbs.db
+Desktop.ini
+.DS_Store
+*.swp
+/ 2

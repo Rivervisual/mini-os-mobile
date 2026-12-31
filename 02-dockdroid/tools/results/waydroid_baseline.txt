@@ -1,0 +1,253 @@
+rootfs sh /root/wd_baseline.sh
+WP_PROP_BEGIN
+sys.use_memfd=true
+ro.adb.secure=1
+ro.debuggable=0
+debug.stagefright.ccodec=0
+ro.hardware.gralloc=default
+ro.hardware.egl=swiftshader
+ro.hardware.camera=v4l2
+ro.opengles.version=196610
+waydroid.updater.disabled=true
+waydroid.tools_version=1.6.3
+ro.vndk.lite=true
+debug.sf.nobootanimation=1
+waydroid.host.user=root
+waydroid.host.uid=0
+waydroid.host.gid=0
+waydroid.host_data_path=/root/.local/share/waydroid/data
+waydroid.background_start=true
+waydroid.xdg_runtime_dir=/run/xdg
+waydroid.pulse_runtime_path=/run/xdg/pulse
+waydroid.wayland_display=wayland-0
+waydroid.stub_sensors_hal=1
+[   30.494781] cat (134) used greatest stack depth: 13160 bytes left
+WP_PROP_END
+BASE_AVAIL_KB=1958780
+AFTER_WESTON_AVAIL_KB=1937416
+[   34.764867] python3 (158) used greatest stack depth: 13120 bytes left
+[   34.778280] ip (175) used greatest stack depth: 13096 bytes left
+[   34.781834] ip (179) used greatest stack depth: 12936 bytes left
+[   34.800621] mv (189) used greatest stack depth: 12760 bytes left
+[   34.803379] loop0: detected capacity change from 0 to 3569760
+[   34.806372] EXT4-fs (loop0): mounted filesystem a3153466-002a-481f-8143-b4849fd03dd7 ro without journal. Quota mode: none.
+[   34.811911] loop1: detected capacity change from 0 to 1098416
+[   34.815388] EXT4-fs (loop1): mounted filesystem 367f6b80-1acf-45f3-a0e1-9578d0f2eff3 ro without journal. Quota mode: none.
+[   34.862456] waydroid0: port 1(veth9rCmmm) entered blocking state
+[   34.862989] waydroid0: port 1(veth9rCmmm) entered disabled state
+[   34.863458] veth9rCmmm: entered allmulticast mode
+[   34.864028] veth9rCmmm: entered promiscuous mode
+[   34.864636] waydroid0: port 1(veth9rCmmm) entered blocking state
+[   34.865201] waydroid0: port 1(veth9rCmmm) entered forwarding state
+[   34.865970] waydroid0: port 1(veth9rCmmm) entered disabled state
+[   34.866491] eth0: renamed from vetho2Hajw
+[   34.867318] waydroid0: port 1(veth9rCmmm) entered blocking state
+[   34.867826] waydroid0: port 1(veth9rCmmm) entered forwarding state
+[   34.884707] binder: 213:154 cannot find target node
+[   34.885191] binder: 154:213 transaction call to 0:0 failed 1/29189/-22, size 0-0 line 3151
+[   34.886432] binder: 216:157 cannot find target node
+[   34.886915] binder: 157:216 transaction call to 0:0 failed 2/29189/-22, size 0-0 line 3151
+[   34.980769] init: init first stage started!
+[   34.981222] init: Unable to open /lib/modules, skipping module loading.
+[   34.981783] init: Skipped setting INIT_AVB_VERSION (not in recovery mode)
+[   34.987149] binder: 154:154 cannot find target node
+[   34.987563] binder: 154:154 transaction call to 0:0 failed 3/29189/-22, size 0-0 line 3151
+[   34.992001] init: init second stage started!
+[   34.992524] binder: 216:157 cannot find target node
+[   34.992964] binder: 157:216 transaction call to 0:0 failed 4/29189/-22, size 0-0 line 3151
+[   35.024338] init: Using Android DT directory /proc/device-tree/firmware/android/
+[   35.025136] init: Couldn't load property file '/vendor_extra/build.prop': open() failed: No such file or directory: No such file or directory
+[   35.027371] init: Couldn't load property file '/system_dlkm/etc/build.prop': open() failed: No such file or directory: No such file or directory
+[   35.028403] init: Couldn't load property file '/vendor/default.prop': open() failed: No such file or directory: No such file or directory
+[   35.031009] init: Couldn't load property file '/odm_dlkm/etc/build.prop': open() failed: No such file or directory: No such file or directory
+[   35.032998] init: Overriding previous property 'ro.config.notification_sound':'OnTheHunt.ogg' with new value 'Argon.ogg'
+[   35.033863] init: Overriding previous property 'ro.config.alarm_alert':'Alarm_Classic.ogg' with new value 'Hassium.ogg'
+[   35.034727] init: Overriding previous property 'ro.adb.secure':'0' with new value '1'
+[   35.035461] init: Overriding previous property 'ro.debuggable':'1' with new value '0'
+[   35.068597] cgroup: Unknown subsys name 'memory'
+[   35.069175] cgroup: Unknown subsys name 'schedtune'
+[   35.085573] linkerconfig: Unable to access VNDK APEX at path: /apex/com.android.vndk.v33: No such file or directory
+[   35.102936] ueventd: ueventd started!
+[   35.105645] selinux: SELinux: Loaded file_contexts
+[   35.106171] selinux: 
+[   35.106483] ueventd: Parsing file /system/etc/ueventd.rc...
+[   35.107306] ueventd: Added '/vendor/etc/ueventd.rc' to import list
+[   35.107813] ueventd: Added '/odm/etc/ueventd.rc' to import list
+[   35.108750] ueventd: Parsing file /vendor/etc/ueventd.rc...
+[   35.109519] ueventd: Unable to read config file '/vendor/etc/ueventd.rc': open() failed: No such file or directory
+[   35.110793] ueventd: Parsing file /odm/etc/ueventd.rc...
+[   35.111420] ueventd: Unable to read config file '/odm/etc/ueventd.rc': open() failed: No such file or directory
+[   35.135615] apexd: Bootstrap subcommand detected
+[   35.136403] apexd: ActivateFlattenedApex
+[   35.136747] apexd: Scanning /system/apex
+[   35.137717] apexd: Bind mounting /system/apex/com.android.adbd onto /apex/com.android.adbd
+[   35.139516] apexd: Bind mounting /system/apex/com.android.adservices onto /apex/com.android.adservices
+[   35.141378] apexd: Bind mounting /system/apex/com.android.appsearch onto /apex/com.android.appsearch
+[   35.142916] apexd: Bind mounting /system/apex/com.android.art onto /apex/com.android.art
+[   35.144379] apexd: Bind mounting /system/apex/com.android.btservices onto /apex/com.android.btservices
+[   35.145901] apexd: Bind mounting /system/apex/com.android.conscrypt onto /apex/com.android.conscrypt
+[   35.147498] apexd: Bind mounting /system/apex/com.android.extservices onto /apex/com.android.extservices
+[   35.166512] printk: apexd: 24 output lines suppressed due to ratelimiting
+[   35.167150] apexd (226) used greatest stack depth: 12680 bytes left
+[   35.188519] binder: 154:154 cannot find target node
+[   35.189313] binder: 154:154 transaction call to 0:0 failed 5/29189/-22, size 0-0 line 3151
+[   35.303249] prng_seeder: Hanging forever because setup failed: Unable to open hwrng /dev/hw_random
+[   35.303249] 
+[   35.304202] Caused by:
+[   35.304595]     No such file or directory (os error 2)
+[   35.443844] logd.auditd: start
+[   35.454540] logd: Loaded bug_map file: /system_ext/etc/selinux/bug_map
+[   35.455186] logd: Loaded bug_map file: /vendor/etc/selinux/selinux_denial_metadata
+[   35.457395] logd: Loaded bug_map file: /system/etc/selinux/bug_map
+[   35.541330] vold: Failed to opendir: No such file or directory
+[   35.608078] incfs: IncFs_Features: failed to open features dir, assuming v1/none.: No such file or directory
+[   35.726515] vold: keystore2 Keystore earlyBootEnded returned service specific error: -68
+[   35.741594] logd: logd reinit
+[   35.742596] logd: FrameworkListener: read() failed (Connection reset by peer)
+[   35.743234] apexd: This device does not support updatable APEX. Exiting
+[   35.743903] apexd: Marking APEXd as activated
+[   35.854495] derive_classpat (285) used greatest stack depth: 12472 bytes left
+[   35.907647] apexd: This device does not support updatable APEX. Exiting
+[   35.908577] apexd: Marking APEXd as ready
+[   35.946417] bpfloader: Failed to create directory: /sys/fs/bpf/tethering/, ret: No such file or directory
+[   35.947729] bpfloader: Failed to create directory: /sys/fs/bpf/netd_shared/, ret: No such file or directory
+[   35.948789] bpfloader: Failed to create directory: /sys/fs/bpf/netd_readonly/, ret: No such file or directory
+[   35.949836] bpfloader: Failed to create directory: /sys/fs/bpf/net_shared/, ret: No such file or directory
+[   35.950983] bpfloader: Failed to create directory: /sys/fs/bpf/net_private/, ret: No such file or directory
+[   35.952007] bpfloader: Failed to create directory: /sys/fs/bpf/vendor/, ret: No such file or directory
+[   35.954721] LibBpfLoader: Section bpfloader_min_ver value is 2 [0x2]
+[   35.955454] LibBpfLoader: Section bpfloader_max_ver value is 65536 [0x10000]
+[   35.956570] LibBpfLoader: Section size_of_bpf_map_def value is 116 [0x74]
+[   35.990358] printk: bpfloader: 104 output lines suppressed due to ratelimiting
+T_RUNNING_S=3.7
+[   41.969803] init: service 'idmap2d' requested start, but it is already running (flags: 4)
+[   41.970851] init: Control message: Processed ctl.start for 'idmap2d' from pid: 258 (system_server)
+[   42.220096] binder: 542:542 ioctl c00c620f 7ffc1bc47e68 returned -22
+[   42.380069] init: processing action (sys.sysctl.extra_free_kbytes=*) from (/system/etc/init/hw/init.rc:1195)
+[   42.381376] init: starting service 'exec 18 (/system/bin/extra_free_kbytes.sh 10530)'...
+[   42.385583] libprocessgroup: Failed to make and chown /sys/fs/cgroup/uid_0: Read-only file system
+[   42.387227] init: createProcessGroup(0, 346) failed for service 'exec 18 (/system/bin/extra_free_kbytes.sh 10530)': Read-only file system
+[   42.389200] init: SVC_EXEC service 'exec 18 (/system/bin/extra_free_kbytes.sh 10530)' pid 346 (uid 0 gid 0+0 context default) started; waiting...
+[   42.541364] init: Service 'exec 18 (/system/bin/extra_free_kbytes.sh 10530)' (pid 346) exited with status 1 waiting took 0.155000 seconds
+[   42.543326] init: Sending signal 9 to service 'exec 18 (/system/bin/extra_free_kbytes.sh 10530)' (pid 346) process group...
+[   42.544649] libprocessgroup: Successfully killed process cgroup uid 0 pid 346 in 0ms
+BOOT_COMPLETED=1
+T_BOOT_S=14.2
+[   57.398570] init: Sending signal 9 to service 'idmap2d' (pid 120) process group...
+[   57.399153] libprocessgroup: Successfully killed process cgroup uid 1000 pid 120 in 0ms
+[   57.399898] init: Control message: Processed ctl.stop for 'idmap2d' from pid: 258 (system_server)
+ANDROID_AVAIL_KB=1145980
+ANDROID_USED_KB=791436
+TOTAL_USED_KB=812800
+PSS_python3_KB=52035
+PSS_lxc_start_KB=1588
+PSS_weston_KB=16870
+PSS_dbus_KB=536
+CPU_IDLE_ACTIVE_PCT=0.08
+MOUNTS_BEGIN
+/dev/loop0 /var/lib/waydroid/rootfs ext4 ro,relatime 0 0
+overlay /var/lib/waydroid/rootfs overlay ro,relatime,lowerdir=/var/lib/waydroid/overlay:/var/lib/waydroid/rootfs,upperdir=/var/lib/waydroid/overlay_rw/system,workdir=/var/lib/waydroid/overlay_work/system 0 0
+/dev/loop1 /var/lib/waydroid/rootfs/vendor ext4 ro,relatime 0 0
+overlay /var/lib/waydroid/rootfs/vendor overlay ro,relatime,lowerdir=/var/lib/waydroid/overlay/vendor:/var/lib/waydroid/rootfs/vendor,upperdir=/var/lib/waydroid/overlay_rw/vendor,workdir=/var/lib/waydroid/overlay_work/vendor 0 0
+/dev/vda /var/lib/waydroid/rootfs/vendor/waydroid.prop ext4 rw,relatime 0 0
+MOUNTS_END
+CPID=208
+CMOUNTS_BEGIN
+overlay / overlay ro,nodev,relatime,lowerdir=/var/lib/waydroid/overlay:/var/lib/waydroid/rootfs,upperdir=/var/lib/waydroid/overlay_rw/system,workdir=/var/lib/waydroid/overlay_work/system 0 0
+/dev/loop1 /vendor ext4 ro,relatime 0 0
+overlay /vendor overlay ro,relatime,lowerdir=/var/lib/waydroid/overlay/vendor:/var/lib/waydroid/rootfs/vendor,upperdir=/var/lib/waydroid/overlay_rw/vendor,workdir=/var/lib/waydroid/overlay_work/vendor 0 0
+/dev/vda /vendor/waydroid.prop ext4 rw,relatime 0 0
+proc /proc proc rw,nosuid,nodev,noexec,relatime 0 0
+proc /proc/sys/net proc rw,nosuid,nodev,noexec,relatime 0 0
+proc /proc/sys proc ro,relatime 0 0
+proc /proc/sysrq-trigger proc ro,relatime 0 0
+sysfs /sys sysfs ro,relatime 0 0
+tmpfs /dev tmpfs rw,nosuid,relatime 0 0
+devtmpfs /dev/zero devtmpfs rw,relatime,size=1008288k,nr_inodes=252072,mode=755 0 0
+devtmpfs /dev/null devtmpfs rw,relatime,size=1008288k,nr_inodes=252072,mode=755 0 0
+devtmpfs /dev/full devtmpfs rw,relatime,size=1008288k,nr_inodes=252072,mode=755 0 0
+devtmpfs /dev/fuse devtmpfs rw,relatime,size=1008288k,nr_inodes=252072,mode=755 0 0
+devtmpfs /dev/tty devtmpfs rw,relatime,size=1008288k,nr_inodes=252072,mode=755 0 0
+binder /dev/binder binder rw,relatime,max=1048576 0 0
+binder /dev/vndbinder binder rw,relatime,max=1048576 0 0
+binder /dev/hwbinder binder rw,relatime,max=1048576 0 0
+devtmpfs /dev/tun devtmpfs rw,relatime,size=1008288k,nr_inodes=252072,mode=755 0 0
+/dev/vda /vendor/etc/host-permissions ext4 rw,relatime 0 0
+sysfs /sys/kernel/debug sysfs rw,relatime 0 0
+tmpfs /mnt_extra tmpfs rw,nodev,relatime 0 0
+tmpfs /tmp tmpfs rw,nodev,relatime 0 0
+tmpfs /var tmpfs rw,nodev,relatime 0 0
+tmpfs /run tmpfs rw,nodev,relatime 0 0
+tmpfs /run/xdg/wayland-0 tmpfs rw,relatime 0 0
+tmpfs /run/xdg/pulse/native tmpfs rw,relatime 0 0
+/dev/vda /data ext4 rw,relatime 0 0
+none /sys/fs/cgroup cgroup2 ro,nosuid,nodev,noexec,relatime 0 0
+devpts /dev/pts devpts rw,nosuid,noexec,relatime,gid=5,mode=620,ptmxmode=666,max=10 0 0
+devpts /dev/ptmx devpts rw,nosuid,noexec,relatime,gid=5,mode=620,ptmxmode=666,max=10 0 0
+tmpfs /mnt tmpfs rw,nosuid,nodev,noexec,relatime,mode=755,gid=1000 0 0
+tmpfs /apex tmpfs rw,nosuid,nodev,noexec,relatime,mode=755 0 0
+tmpfs /linkerconfig tmpfs rw,nosuid,nodev,noexec,relatime,mode=755 0 0
+tmpfs /mnt/installer tmpfs rw,nosuid,nodev,noexec,relatime,mode=755,gid=1000 0 0
+tmpfs /mnt/androidwritable tmpfs rw,nosuid,nodev,noexec,relatime,mode=755,gid=1000 0 0
+tmpfs /linkerconfig tmpfs rw,nosuid,nodev,noexec,relatime,mode=755 0 0
+overlay /apex/com.android.adbd overlay ro,relatime,lowerdir=/var/lib/waydroid/overlay:/var/lib/waydroid/rootfs,upperdir=/var/lib/waydroid/overlay_rw/system,workdir=/var/lib/waydroid/overlay_work/system 0 0
+overlay /apex/com.android.adservices overlay ro,relatime,lowerdir=/var/lib/waydroid/overlay:/var/lib/waydroid/rootfs,upperdir=/var/lib/waydroid/overlay_rw/system,workdir=/var/lib/waydroid/overlay_work/system 0 0
+overlay /apex/com.android.appsearch overlay ro,relatime,lowerdir=/var/lib/waydroid/overlay:/var/lib/waydroid/rootfs,upperdir=/var/lib/waydroid/overlay_rw/system,workdir=/var/lib/waydroid/overlay_work/system 0 0
+overlay /apex/com.android.art overlay ro,relatime,lowerdir=/var/lib/waydroid/overlay:/var/lib/waydroid/rootfs,upperdir=/var/lib/waydroid/overlay_rw/system,workdir=/var/lib/waydroid/overlay_work/system 0 0
+overlay /apex/com.android.btservices overlay ro,relatime,lowerdir=/var/lib/waydroid/overlay:/var/lib/waydroid/rootfs,upperdir=/var/lib/waydroid/overlay_rw/system,workdir=/var/lib/waydroid/overlay_work/system 0 0
+overlay /apex/com.android.conscrypt overlay ro,relatime,lowerdir=/var/lib/waydroid/overlay:/var/lib/waydroid/rootfs,upperdir=/var/lib/waydroid/overlay_rw/system,workdir=/var/lib/waydroid/overlay_work/system 0 0
+overlay /apex/com.android.extservices overlay ro,relatime,lowerdir=/var/lib/waydroid/overlay:/var/lib/waydroid/rootfs,upperdir=/var/lib/waydroid/overlay_rw/system,workdir=/var/lib/waydroid/overlay_work/system 0 0
+overlay /apex/com.android.i18n overlay ro,relatime,lowerdir=/var/lib/waydroid/overlay:/var/lib/waydroid/rootfs,upperdir=/var/lib/waydroid/overlay_rw/system,workdir=/var/lib/waydroid/overlay_work/system 0 0
+overlay /apex/com.android.ipsec overlay ro,relatime,lowerdir=/var/lib/waydroid/overlay:/var/lib/waydroid/rootfs,upperdir=/var/lib/waydroid/overlay_rw/system,workdir=/var/lib/waydroid/overlay_work/system 0 0
+overlay /apex/com.android.media overlay ro,relatime,lowerdir=/var/lib/waydroid/overlay:/var/lib/waydroid/rootfs,upperdir=/var/lib/waydroid/overlay_rw/system,workdir=/var/lib/waydroid/overlay_work/system 0 0
+overlay /apex/com.android.media.swcodec overlay ro,relatime,lowerdir=/var/lib/waydroid/overlay:/var/lib/waydroid/rootfs,upperdir=/var/lib/waydroid/overlay_rw/system,workdir=/var/lib/waydroid/overlay_work/system 0 0
+overlay /apex/com.android.mediaprovider overlay ro,relatime,lowerdir=/var/lib/waydroid/overlay:/var/lib/waydroid/rootfs,upperdir=/var/lib/waydroid/overlay_rw/system,workdir=/var/lib/waydroid/overlay_work/system 0 0
+overlay /apex/com.android.neuralnetworks overlay ro,relatime,lowerdir=/var/lib/waydroid/overlay:/var/lib/waydroid/rootfs,upperdir=/var/lib/waydroid/overlay_rw/system,workdir=/var/lib/waydroid/overlay_work/system 0 0
+overlay /apex/com.android.ondevicepersonalization overlay ro,relatime,lowerdir=/var/lib/waydroid/overlay:/var/lib/waydroid/rootfs,upperdir=/var/lib/waydroid/overlay_rw/system,workdir=/var/lib/waydroid/overlay_work/system 0 0
+overlay /apex/com.android.os.statsd overlay ro,relatime,lowerdir=/var/lib/waydroid/overlay:/var/lib/waydroid/rootfs,upperdir=/var/lib/waydroid/overlay_rw/system,workdir=/var/lib/waydroid/overlay_work/system 0 0
+overlay /apex/com.android.permission overlay ro,relatime,lowerdir=/var/lib/waydroid/overlay:/var/lib/waydroid/rootfs,upperdir=/var/lib/waydroid/overlay_rw/system,workdir=/var/lib/waydroid/overlay_work/system 0 0
+overlay /apex/com.android.resolv overlay ro,relatime,lowerdir=/var/lib/waydroid/overlay:/var/lib/waydroid/rootfs,upperdir=/var/lib/waydroid/overlay_rw/system,workdir=/var/lib/waydroid/overlay_work/system 0 0
+overlay /apex/com.android.runtime overlay ro,relatime,lowerdir=/var/lib/waydroid/overlay:/var/lib/waydroid/rootfs,upperdir=/var/lib/waydroid/overlay_rw/system,workdir=/var/lib/waydroid/overlay_work/system 0 0
+overlay /apex/com.android.scheduling overlay ro,relatime,lowerdir=/var/lib/waydroid/overlay:/var/lib/waydroid/rootfs,upperdir=/var/lib/waydroid/overlay_rw/system,workdir=/var/lib/waydroid/overlay_work/system 0 0
+overlay /apex/com.android.sdkext overlay ro,relatime,lowerdir=/var/lib/waydroid/overlay:/var/lib/waydroid/rootfs,upperdir=/var/lib/waydroid/overlay_rw/system,workdir=/var/lib/waydroid/overlay_work/system 0 0
+overlay /apex/com.android.tethering overlay ro,relatime,lowerdir=/var/lib/waydroid/overlay:/var/lib/waydroid/rootfs,upperdir=/var/lib/waydroid/overlay_rw/system,workdir=/var/lib/waydroid/overlay_work/system 0 0
+overlay /apex/com.android.tzdata overlay ro,relatime,lowerdir=/var/lib/waydroid/overlay:/var/lib/waydroid/rootfs,upperdir=/var/lib/waydroid/overlay_rw/system,workdir=/var/lib/waydroid/overlay_work/system 0 0
+overlay /apex/com.android.uwb overlay ro,relatime,lowerdir=/var/lib/waydroid/overlay:/var/lib/waydroid/rootfs,upperdir=/var/lib/waydroid/overlay_rw/system,workdir=/var/lib/waydroid/overlay_work/system 0 0
+overlay /apex/com.android.vndk.v33 overlay ro,relatime,lowerdir=/var/lib/waydroid/overlay:/var/lib/waydroid/rootfs,upperdir=/var/lib/waydroid/overlay_rw/system,workdir=/var/lib/waydroid/overlay_work/system 0 0
+overlay /apex/com.android.wifi overlay ro,relatime,lowerdir=/var/lib/waydroid/overlay:/var/lib/waydroid/rootfs,upperdir=/var/lib/waydroid/overlay_rw/system,workdir=/var/lib/waydroid/overlay_work/system 0 0
+tracefs /sys/kernel/tracing tracefs rw,relatime,gid=3012 0 0
+none /sys/fs/fuse/connections fusectl rw,relatime 0 0
+tmpfs /storage tmpfs rw,nosuid,nodev,noexec,relatime,mode=755,gid=1000 0 0
+/dev/vda /data/user/0 ext4 rw,relatime 0 0
+tmpfs /data_mirror tmpfs rw,nosuid,nodev,noexec,relatime,mode=700,gid=1000 0 0
+/dev/vda /data_mirror/data_ce/null ext4 rw,relatime 0 0
+/dev/vda /data_mirror/data_ce/null/0 ext4 rw,relatime 0 0
+/dev/vda /data_mirror/data_de/null ext4 rw,relatime 0 0
+/dev/vda /data_mirror/misc_ce/null ext4 rw,relatime 0 0
+/dev/vda /data_mirror/misc_de/null ext4 rw,relatime 0 0
+/dev/vda /data_mirror/cur_profiles ext4 rw,relatime 0 0
+/dev/vda /data_mirror/ref_profiles ext4 rw,relatime 0 0
+/dev/fuse /mnt/user/0/emulated fuse rw,lazytime,nosuid,nodev,noexec,noatime,user_id=0,group_id=0,allow_other 0 0
+/dev/fuse /storage/emulated fuse rw,lazytime,nosuid,nodev,noexec,noatime,user_id=0,group_id=0,allow_other 0 0
+/dev/fuse /mnt/androidwritable/0/emulated fuse rw,lazytime,nosuid,nodev,noexec,noatime,user_id=0,group_id=0,allow_other 0 0
+/dev/fuse /mnt/installer/0/emulated fuse rw,lazytime,nosuid,nodev,noexec,noatime,user_id=0,group_id=0,allow_other 0 0
+/dev/vda /mnt/pass_through/0/emulated ext4 rw,relatime 0 0
+/dev/vda /mnt/user/0/emulated/0/Android/data ext4 rw,relatime 0 0
+CMOUNTS_END
+CNS_BEGIN
+total 0
+lrwxrwxrwx    1 root     root             0 Dec 20 13:20 [1;36mcgroup[m -> [0;0mcgroup:[4026532287][m
+lrwxrwxrwx    1 root     root             0 Dec 20 13:20 [1;36mipc[m -> [0;0mipc:[4026532285][m
+lrwxrwxrwx    1 root     root             0 Dec 20 13:20 [1;36mmnt[m -> [0;0mmnt:[4026532283][m
+lrwxrwxrwx    1 root     root             0 Dec 20 13:20 [1;36mnet[m -> [0;0mnet:[4026532288][m
+lrwxrwxrwx    1 root     root             0 Dec 20 13:20 [1;36mpid[m -> [0;0mpid:[4026532286][m
+lrwxrwxrwx    1 root     root             0 Dec 20 13:21 [1;36mpid_for_children[m -> [0;0mpid:[4026532286][m
+lrwxrwxrwx    1 root     root             0 Dec 20 13:20 [1;36mtime[m -> [0;0mtime:[4026531834][m
+lrwxrwxrwx    1 root     root             0 Dec 20 13:21 [1;36mtime_for_children[m -> [0;0mtime:[4026531834][m
+lrwxrwxrwx    1 root     root             0 Dec 20 13:20 [1;36muser[m -> [0;0muser:[4026531837][m
+lrwxrwxrwx    1 root     root             0 Dec 20 13:20 [1;36muts[m -> [0;0muts:[4026532284][m
+CNS_END
+CPU_FROZEN_PCT=0.00
+FROZEN_AVAIL_KB=1147148
+BASELINE_DONE=1
+rust-os> 

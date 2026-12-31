@@ -1,0 +1,60 @@
+<div class="layar">
+  <kadar-level data-value="isi">
+    <div class="hd">
+      <div>Timer</div>
+      <div class="small q jarak">Drag up or down to set</div>
+    </div>
+    <div class="tanda t1"></div>
+    <div class="tanda t2"></div>
+    <div class="tanda t3 panjang"></div>
+    <div class="tanda t4"></div>
+    <div class="tanda t5"></div>
+    <div class="tanda t6 panjang"></div>
+    <div class="tanda t7"></div>
+    <div class="tanda t8"></div>
+    <div class="tanda t9 panjang"></div>
+    <div class="tanda t10"></div>
+    <div class="tanda t11"></div>
+    <div class="big" data-text="waktu" data-anim="ya">05:00</div>
+    <div class="q ket" data-text="keterangan">Paused, set for 5 min</div>
+  </kadar-level>
+  <div class="pilihan">
+    <div class="k pra" data-tap="pra:1">1 m</div>
+    <div class="k pra" data-tap="pra:5">5 m</div>
+    <div class="k pra" data-tap="pra:10">10 m</div>
+    <div class="k pra" data-tap="pra:25">25 m</div>
+  </div>
+  <div class="deck">
+    <div class="k f1 utama" data-tap="jalan"><kadar-icon data-name="{ikon}"></kadar-icon></div>
+    <div class="k" data-tap="tambah"><kadar-icon data-name="Plus"></kadar-icon></div>
+    <div class="k" data-tap="ulang"><kadar-icon data-name="Undo"></kadar-icon></div>
+  </div>
+  <div class="deck tab">
+    <div class="k on" data-tap="tab:0"><kadar-icon data-name="Timer"></kadar-icon></div>
+    <div class="k" data-tap="tab:1"><kadar-icon data-name="Stopwatch"></kadar-icon></div>
+    <div class="k" data-tap="tab:2"><kadar-icon data-name="Alarm"></kadar-icon></div>
+  </div>
+</div>
+
+<style>
+  .jarak { margin-left: 0; }
+  .tanda { position: absolute; right: 0; width: 12px; height: 1.5px; background: currentColor; opacity: 0.4; }
+  .panjang { width: 26px; }
+  .t1 { top: 8.3333%; }
+  .t2 { top: 16.6667%; }
+  .t3 { top: 25%; }
+  .t4 { top: 33.3333%; }
+  .t5 { top: 41.6667%; }
+  .t6 { top: 50%; }
+  .t7 { top: 58.3333%; }
+  .t8 { top: 66.6667%; }
+  .t9 { top: 75%; }
+  .t10 { top: 83.3333%; }
+  .t11 { top: 91.6667%; }
+  .big { position: absolute; left: 24px; margin-left: -6px; top: 222px; font-size: 120px; line-height: 1; letter-spacing: -6.6px; font-variant-numeric: tabular-nums; }
+  .ket { position: absolute; left: 24px; top: 358px; font-size: 14px; }
+  .pilihan { position: absolute; left: 12px; right: 12px; top: 150px; display: flex; gap: 6px; justify-content: flex-end; }
+  .pra { height: 44px; min-width: 52px; font-size: 14px; }
+  .utama { background: var(--base); }
+  .tab { bottom: 92px; right: auto; width: 180px; }
+</style>

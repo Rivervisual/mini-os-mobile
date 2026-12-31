@@ -1,0 +1,17 @@
+<div class="tembus">
+  <div class="hud" data-x="x" data-tap="tarik">
+    <kadar-level data-value="isi">
+      <div class="angka" data-text="angka"></div>
+      <div class="ikon"><kadar-icon data-name="{ikon}"></kadar-icon></div>
+    </kadar-level>
+  </div>
+</div>
+
+<style>
+  .tembus { position: relative; width: 100%; height: 100%; }
+  .hud { position: absolute; top: 96px; width: 56px; height: 224px; }
+  .hud .lay { background: var(--card); border-radius: 14px; font-size: 14px; }
+  .hud .lay.acc { background: var(--acc); color: var(--on); }
+  .angka { position: absolute; left: 0; right: 0; top: 12px; text-align: center; }
+  .ikon { position: absolute; left: 0; right: 0; bottom: 12px; display: flex; justify-content: center; }
+</style>

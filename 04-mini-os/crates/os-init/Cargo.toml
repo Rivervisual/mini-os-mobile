@@ -1,0 +1,9 @@
+[package]
+name = "os-init"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+mini-gfx = { path = "../mini-gfx" }
+os-hal = { path = "../os-hal" }
+os-ui = { path = "../os-ui" }

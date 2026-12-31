@@ -1,0 +1,16 @@
+# Source kernel Redmi Note 8 Pro (keluarga MediaTek MT6785 / Helio G90T)
+# Basis: Linux 4.14.x (vendor kernel, sesuai stock MIUI V12.0.4.0.QGGIDXM Android 10)
+# Commit SHA belum dipin (clone dulu untuk verifikasi defconfig & commit stabil).
+#
+# Format:
+# folder-di-dalam-source | alamat repo | nomor commit | folder patch
+. https://github.com/xiaomi-begonia-dev/android_kernel_xiaomi_mt6785.git 80d45b2c963e6a9e558988b130d938ea612b40ec kernel
+# Alternatif: https://github.com/Nova-Kernels/kernel_xiaomi_mt6785.git
+#
+# Config yang wajib ditambahkan di atas defconfig begonia untuk Mini OS + DockDroid:
+# - CONFIG_NAMESPACES=y, UTS_NS, IPC_NS, PID_NS, NET_NS, USER_NS
+# - CONFIG_SYSVIPC=y
+# - CONFIG_ANDROID_BINDERFS=y
+# Config yang sudah aktif di stock kernel 4.14.141:
+# - CONFIG_CGROUPS=y, CONFIG_CGROUP_FREEZER=y, CONFIG_OVERLAY_FS=y
+# - CONFIG_ANDROID_BINDER_IPC=y, CONFIG_ZRAM=y, CONFIG_USB_CONFIGFS_RNDIS=y

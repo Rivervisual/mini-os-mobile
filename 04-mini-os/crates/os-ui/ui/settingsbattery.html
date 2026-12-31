@@ -1,0 +1,39 @@
+<div class="layar">
+  <div class="bk" data-tap="kembali"><kadar-icon data-name="Left"></kadar-icon></div>
+  <div class="hd masuk"><div>Battery</div><div class="small q" data-text="sub"></div></div>
+  <div class="angka"><div data-text="persen"></div><div class="satuan">%</div></div>
+  <div class="grafik">
+    <div class="nanti" data-if="ada_nanti" data-x="kini_x" data-w="nanti_w" data-kurva="nanti"></div>
+    <div class="lalu" data-w="kini_x" data-kurva="lalu"></div>
+    <div class="titik" data-if="ada_titik" data-x="titik_x" data-y="titik_y"></div>
+  </div>
+  <div class="daftar">
+    <div class="tr" data-for="pakai" data-tap="batas">
+      <kadar-track data-value="item.isi">
+        <kadar-icon data-name="{item.ikon}"></kadar-icon>
+        <div class="nm" data-text="item.nama"></div>
+        <div class="ek" data-text="item.sub"></div>
+      </kadar-track>
+    </div>
+  </div>
+  <div class="deck">
+    <div class="k f1" data-kelas="hemat:go" data-tap="hemat"><kadar-icon data-name="BatterySaver"></kadar-icon><div data-text="tombol"></div></div>
+  </div>
+</div>
+
+<style>
+  .angka { position: absolute; left: 24px; top: 96px; margin-left: -6.6px; display: flex; font-size: 132px; line-height: 1; letter-spacing: -7.26px; font-variant-numeric: tabular-nums; }
+  .satuan { margin-top: 70px; font-size: 52px; }
+  .grafik { position: absolute; left: 0; right: 0; top: 240px; height: 140px; }
+  .lalu { position: absolute; left: 0; top: 0; height: 140px; background: var(--acc); }
+  .nanti { position: absolute; top: 0; height: 140px; background: var(--acc26); }
+  .titik { position: absolute; width: 14px; height: 14px; margin-left: -7px; margin-top: -7px; border-radius: 7px; background: var(--fg); }
+  .daftar { position: absolute; left: 12px; right: 12px; top: 386px; display: flex; flex-direction: column; gap: 4px; }
+  .tr { position: relative; height: 48px; }
+  .tr .lay { background: var(--card); border-radius: 7px; display: flex; align-items: center; padding: 0 12px; gap: 12px; }
+  .tr .lay.acc { background: var(--acc34); color: var(--fg); }
+  .tr kadar-icon { width: 20px; height: 20px; }
+  .nm { flex: 1; font-size: 16px; line-height: 1.25; text-overflow: ellipsis; }
+  .ek { font-size: 13px; line-height: 1.25; opacity: 0.75; }
+  .go { background: var(--acc); color: var(--on); }
+</style>

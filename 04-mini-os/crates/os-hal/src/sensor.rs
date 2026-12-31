@@ -1,7 +1,10 @@
-//! Pembacaan sensor IIO (Accelerometer, Gyroscope, Light, Proximity) universal.
+//! 1 pintu pembacaan & streaming sensor (IIO Linux, Qualcomm ADSP QRTR, dan MediaTek `m_*_misc`).
+//! Implementasi spesifik chipset berada di `src/soc/qcom/` dan `src/soc/mtk/`.
 
 use std::fs;
 use std::path::Path;
+
+pub use crate::soc::mtk::sensor::parse_mtk_sensor_event;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Orientation {
@@ -28,11 +31,28 @@ pub struct SensorSnapshot {
     pub proximity: Option<f32>,
 }
 
-/// Baca seluruh sensor IIO yang tersedia di `/sys/bus/iio/devices/*`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum SensorBackend {
+    QcomAdsp,
+    MtkMisc,
+}
+
+impl SensorBackend {
+    pub fn label(self) -> &'static str {
+        match self {
+            SensorBackend::QcomAdsp => "ADSP SNS_SMGR",
+            SensorBackend::MtkMisc => "MTK sensor",
+        }
+    }
+}
+
+/// Baca seluruh sensor yang tersedia (IIO standar → MediaTek `m_*_misc` → Qualcomm ADSP QRTR).
 pub fn read_sensors() -> SensorSnapshot {
     let mut snap = SensorSnapshot::default();
     let Ok(entries) = fs::read_dir("/sys/bus/iio/devices") else {
-        return crate::sensor_qrtr::read_qrtr_snapshot().unwrap_or(snap);
+        return crate::soc::mtk::sensor::read_mtk_misc_snapshot()
+            .or_else(crate::soc::qcom::sensor_qrtr::read_qrtr_snapshot)
+            .unwrap_or(snap);
     };
 
     for ent in entries.flatten() {
@@ -65,11 +85,42 @@ pub fn read_sensors() -> SensorSnapshot {
         }
     }
     if snap == SensorSnapshot::default() {
-        if let Some(qrtr_snap) = crate::sensor_qrtr::read_qrtr_snapshot() {
+        if let Some(mtk_snap) = crate::soc::mtk::sensor::read_mtk_misc_snapshot() {
+            return mtk_snap;
+        }
+        if let Some(qrtr_snap) = crate::soc::qcom::sensor_qrtr::read_qrtr_snapshot() {
             return qrtr_snap;
         }
     }
     snap
+}
+
+/// 1 pintu stream kontinu accelerometer & gyroscope (otomatis pilih backend chipset).
+/// Mengembalikan `None` jika tidak ada backend sensor yang tersedia.
+pub fn stream_accel_gyro(
+    rate_hz: u32,
+    mut on_sample: impl FnMut(SensorBackend, Option<Vec3>, Option<Vec3>) -> bool,
+) -> Option<SensorBackend> {
+    let mut active = true;
+    let ok_qcom = crate::soc::qcom::sensor_qrtr::stream_accel_gyro(rate_hz, |a, g| {
+        active = on_sample(SensorBackend::QcomAdsp, a, g);
+        active
+    });
+    if ok_qcom {
+        return Some(SensorBackend::QcomAdsp);
+    }
+    if !active {
+        return None;
+    }
+    let ok_mtk = crate::soc::mtk::sensor::stream_mtk_accel_gyro(rate_hz, |a, g| {
+        active = on_sample(SensorBackend::MtkMisc, a, g);
+        active
+    });
+    if ok_mtk {
+        Some(SensorBackend::MtkMisc)
+    } else {
+        None
+    }
 }
 
 /// Tentukan orientasi layar dari pembacaan accelerometer (dalam m/s²).

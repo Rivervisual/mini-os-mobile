@@ -5,7 +5,7 @@ Pintu masuk ringkas untuk agent AI yang bekerja di workspace `e:\1. Project\031 
 ## Peta 3 Folder Utama
 | Folder | Fungsi | Catatan |
 |---|---|---|
-| `04-mini-os/` | Mini OS native Rust (`os-init`, `os-ui`, `os-hal`, `compositor`) | Murni Mini OS (sama untuk semua HP) |
+| `04-mini-os/` | Mini OS native Rust (`os-init`, `os-ui`, `os-hal`, `compositor`) | Backend per vendor SoC dipisah di `crates/os-hal/src/soc/` (`qcom/`, `mtk/`, `exynos/`, `unisoc/`, `kirin/`, `tensor/`) |
 | `02-dockdroid/` | Engine container Android pure-Rust + ROM generik (`android-runtime/`) | 0% Python, 0% LXC; `android-runtime/` di-ignore git |
 | `01-ports-target/` | Definisi chipset (`platforms/`), skrip umum (`tools/`), profil HP (`devices/mi8937/`, `devices/xiaomi-begonia/`, template `devices/_template/`) | Lihat `01-ports-target/README.md` |
 
@@ -33,6 +33,7 @@ Folder pendukung:
 9. **Wajib gunakan `fastboot` Platform-Tools terbaru** (`.Anything else/platform-tools/fastboot.exe`), bukan `fastboot.exe` bawaan MiFlash Unlock (tidak mendukung `--disable-verity --disable-verification`).
 10. **Waspada quirk MediaTek (`mt6785` / `begonia`):** `fastboot boot` dapat membalas `OKAY` palsu lalu tetap boot dari partisi `boot` internal. Sebelum menyimpulkan "bootloop", cek apakah USB RNDIS (`192.168.7.2:23`) & `uptime` hidup (bisa jadi hanya diam di splash logo bootloader karena `os-init` belum jalan). Saat layar hitam di recovery/OS, cek `/sys/class/leds/lcd-backlight/brightness` & `recovery.log` dulu.
 11. **Verifikasi sebelum mengklaim & ringkas dalam eksekusi:** setelah user memberi lampu hijau (`ok`/`gas`), kerjakan tuntas sampai terverifikasi (ukuran byte, SHA1 sebelum `dd`, isi file aktual) lalu lapor hasil singkat — jangan mencicil update atau mengklaim file tertulis sebelum diperiksa.
+12. **Aturan 1 pintu SoC di `os-hal/src/soc/`:** kode spesifik chipset taruh di `soc/qcom/`, `soc/mtk/`, dll. — `os-ui` dilarang memanggil `sensor_qrtr` atau `soc::mtk::*` langsung; wajib lewat `os_hal::sensor::read_sensors()` / `os_hal::sensor::stream_accel_gyro()`.
 
 ## Perintah Build & Verifikasi Cepat (Windows)
 Selalu gunakan `+stable-x86_64-pc-windows-gnu` dan jalankan build `02-dockdroid` dari dalam foldernya agar `rust-lld` terbaca:
@@ -41,6 +42,8 @@ Selalu gunakan `+stable-x86_64-pc-windows-gnu` dan jalankan build `02-dockdroid`
 cargo +stable-x86_64-pc-windows-gnu test --manifest-path "02-dockdroid\Cargo.toml" -p dockdroid-core
 Push-Location "02-dockdroid"; cargo +stable-x86_64-pc-windows-gnu build --release --target aarch64-unknown-linux-musl -p dockdroid-cli; Pop-Location
 Push-Location "04-mini-os"; cargo +stable-x86_64-pc-windows-gnu check --target aarch64-unknown-linux-musl -p os-init; Pop-Location
+# Build cepat saat develop (bukan --release): ~2.5 menit bersih / ~22 detik inkremental
+Push-Location "04-mini-os"; cargo +stable-x86_64-pc-windows-gnu build --profile ukur --target aarch64-unknown-linux-musl -p os-init; Pop-Location
 ```
 
 Detail lengkap, checklist porting, dan daftar gap yang belum selesai ada di `.agent/skills/dockdroid-device-porting/SKILL.md` dan `01-ports-target/README.md`.

@@ -27,12 +27,20 @@ Acuan lengkap: [Porting Docs Readme.md](../../Porting%20Docs%20Readme.md)
   - Input: `NVTCapacitiveTouchScreen`, `mtk-kpd`, `fpc_irq@fingerprint`, `ACCDET`
   - Power supply: `ac`, `battery`, `bms`, `charger`, `main`, `parallel`, `usb`, `wireless`
 
-## Tahap 4 & 5 — Kernel (`mtk-mt6785` / Linux 4.14.x)
-- [x] Isi `platforms/mtk-mt6785/kernel/SUMBER.txt`
+## Tahap 4 & 5 — Kernel (`mtk-mt6785` / `begonia-q-oss` Linux 4.14.141)
+- [x] Isi `platforms/mtk-mt6785/kernel/SUMBER.txt` (`MiCode/Xiaomi_Kernel_OpenSource`, branch `begonia-q-oss`, commit `4e3bb1fabfa83cea8940c06b3daa0f6998104676`)
 - [x] Buat `minios.fragment` & `build.sh`
-- [x] Clone & build kernel di WSL2 (`os-project`)
+- [x] Clone & build kernel **`begonia-q-oss` (`4.14.141-g77f1f89+`)** di WSL2 (`os-project`) dengan Clang 12 + LLD (`Image.gz` `10.5 MB`)
 - [x] Pin commit SHA stabil ke `SUMBER.txt`
-- [x] Verifikasi `.config` hasil build memuat semua `CONFIG_*` container
+- [x] **Boot & verifikasi live di `begonia` (`boot-minios-begonia-q-auto.img` #7, `11,821,056 B`, SHA1 `641bdae0a680358976bbd716a1db8333cd12a06e`):**
+  - `NAMESPACES` aktif: `cgroup`, `ipc`, `mnt`, `net`, `pid`, `pid_for_children`, `user`, `uts`
+  - `SYSVIPC` aktif: `msg`, `sem`, `shm`
+  - `overlay` FS aktif (`nodev overlay`)
+  - **`CONFIG_VETH=y`**, `CONFIG_BRIDGE=y`, `CONFIG_IP_NF_NAT=y`, `CONFIG_TUN=y` — jaringan container `dock0` (`192.168.250.1/24`) ↔ `eth0` (`192.168.250.2/24`) `LOWER_UP`!
+  - **6 isolated binder devices:** `binder,hwbinder,vndbinder` (DockDroid) + `hbinder,hhwbinder,hvndbinder` (host GPU `/gpuroot-real/dev/*binder`)
+  - **`check_version()` returning `1`** di `kernel/module.c` sehingga stock `wmt_drv.ko`, `wmt_chrdev_wifi.ko`, `wlan_drv_gen4m.ko` ter-load tanpa `module_layout` mismatch
+  - **GPU Mali-G76 MC4:** `2251–2348 us` (**`2.25–2.35 ms/frame`**), gambar `2199–2220 us`, CPU susun `490–545 us` (`0.49–0.55 ms`)
+  - *(Catatan: `CONFIG_ANDROID_BINDERFS` tidak ada di 4.14.141; gunakan 6 node binder terisolasi via `CONFIG_ANDROID_BINDER_DEVICES`)*
 
 ## Tahap 6 & 7 — Display, HAL & GPU Overlay
 - [x] Uji tulis langsung `/dev/fb0` (`1088×2340`, `32 bpp`, `stride=4352`) — **layar putih penuh, logo Redmi hilang (terbukti hidup tanpa `pan_display`)**
@@ -49,18 +57,29 @@ Acuan lengkap: [Porting Docs Readme.md](../../Porting%20Docs%20Readme.md)
   - `WAKTU cpu: susun 502 us (0.50 ms), 3 KB/frame`
   - [x] **3D GPU Stress Benchmark & Uji GFLOPS (`bench3d.c`, API 29 + `/run/gpu-bench3d.trigger`):** Avg **`172.7 GFLOPS`**, Peak **`174.4 GFLOPS`** FP32 (`1004 frame`, `Peak Temp 47.4°C`, P1/P3 terkunci `60 FPS`)
   - [x] **Fallback baterai `voltage_now` (`os-hal/src/power.rs`):** `capacity=-1` → estimasi `3.40–4.35 V` (`~97%` @ `4.326 V`, 32/32 unit test lulus)
-  - [ ] Gyro/sensor MediaTek `mt6785`, Wi-Fi `CONSYS`, modem `CCCI`, kamera (~12 hardware `skip`)
+  - [x] **Sensor Accelerometer & Gyroscope (`os-hal/src/soc/mtk/sensor.rs`):** `m_acc_misc`/`m_gyro_misc` **LIVE di Gyro Live** — batch 4-param `0,0,period_ns,0`, `ensure_mtk_sensor_enabled()` sekali per boot (fix `SCP_nanoHub.c` `raw_enable_time`), tanpa menyalakan `mag`/`als`/`ps`/`baro` (`0` `input buffull` / `0` `dropped currWp` / `0` `store_batch param error`), sumbu dot portrait `(-tx, ty)` (33/33 unit test lulus)
+  - [x] **Probe 34 Pintu Hardware MTK (`os-hal`):** `gpu` (`/dev/mali0`), `keys` (`mtk-kpd`), `bluetooth` (`/dev/stpbt`), `modem` (`/dev/ttyC*`), `gnss` (`/dev/stpgps`), `ir_fm` (`/dev/fm`) → **`30–31 PASS / 3–4 SKIP`** (tersisa: `watchdog`, `codec`, `ext_display`, `pointer_kbd`)
+  - [x] **`os-init` aktif (`--profile ukur`):** `30,681,608 B`, SHA1 `696079948beed73a32d4d171411f26376b85c1a7` (`0` baris `LAMBAT`)
+  - [x] **Wi-Fi (`CONSYS` `mt6785`) LIVE & INTERNET 100%!** `wlan0`/`wlan1` auto-start via `prop_stub.c` + `wmt_launcher` asli Xiaomi; terhubung `WPA2-PSK` (`wpa_supplicant` + `tmpfs /data` + `wpa_cli` + `udhcpc`, `-51 dBm`, `86.7 MBit/s`, IP `10.210.64.122/24`, `ping 8.8.8.8` **`0%` loss / `45.7 ms`**, DNS `google.com` OK)
+  - [x] **NAT Wi-Fi → DockDroid + DHCP/DNS LIVE!** `ip_forward=1` + `iptables MASQUERADE` + `scripts/dhcpd_mini.c` (`dock0` `192.168.250.1/24` → `eth0` `192.168.250.2/24`, DNS `8.8.8.8/1.1.1.1`) → **`ping google.com` dari dalam Android DockDroid `0%` loss (`36.5–43.7 ms`)!**
+  - [x] **BT/GPS/FM char devices LIVE:** `bt_drv.ko` (`/dev/stpbt`), `gps_drv.ko` (`/dev/stpgps`), `fmradio_drv.ko` (`/dev/fm`, config `0x6631` OK)
+  - [x] **Vibrator, Flashlight (`torch-light0`, max `2047`), LED Notifikasi (`white`, max `13`)** terverifikasi via sysfs `/sys/class/leds/` + `vibrate()` ditambahkan di `os-hal/src/led.rs`
+  - [x] **Audio ALSA `mt6785-mt6359` + `tfa98xx` smart amp LIVE!** `scripts/spk_test.c` mode `spk`: `TFA98XX Firmware=1` + `Ext_Speaker_Amp Switch=1` → **`tfa_dev_start success (1)`**, memutar `spk.wav` (`263,660 B`) & `spk_cal_sweep.wav` (`529,104 B`) di `48 kHz S32_LE` (**terkonfirmasi bunyi keras & jelas**).
+  - [x] **Sensor misc:** dipindahkan ke `os-hal/src/soc/mtk/sensor.rs`; hanya `acc` & `gyro` yang diaktifkan (`mag`/`als`/`ps`/`baro` dimatikan agar tidak memicu `input buffull` pada `SCP_nanoHub`)
+  - [ ] Integrasi BT/GNSS HAL, modem `CCCI`, kamera, fingerprint
   - [ ] HWC2 zero-copy (`hwcomposer.mt6785.so`) untuk menghilangkan salin CPU `sx_lut`
 
 ## Tahap 8, 9 & 10 — Runtime, Auto-Start Permanen & Flash
-- [ ] Pakai ulang `02-dockdroid/android-runtime/arm64/` generik
+- [x] Pakai ulang `02-dockdroid/android-runtime/arm64/` generik (di `/mnt/userdata/dockdroid/`, bind otomatis ke `/var/lib/dockdroid/`)
+- [x] Fix `pivot_root` → `MS_MOVE + chroot` fallback di `02-dockdroid/crates/dockdroid-container/src/lib.rs`
 - [x] **OrangeFox R11 A10 permanen di `recovery` (`/dev/sdc1`)** — terverifikasi boot & `Keep Read Only` (quirk: `brightness=0` saat timeout, set `300s`)
 - [x] **Disable `vbmeta` AVB** dengan Platform-Tools `fastboot` v37.0.3 (`--disable-verity --disable-verification`)
-- [x] **Auto-start permanen Mini OS + GPU Mali-G76 tanpa PC:**
-  - `boot-minios-begonia-auto.img` (`11,485,184 B`, SHA1 `405f99e2bd16bbf38a81bf5497cea32993e36133`, `hdr_ver=2`) di `/dev/sdc34` (`boot`)
-  - `/mnt/cache/minios/{os-init, compositor, envd, device.toml, start-minios.sh}` di `/dev/sdc41` (`cache`, ext4 tidak terenkripsi, `375.4 MB` bebas)
-  - Skrip reusable di `scripts/{start-minios.sh, pack_auto.py, reboot_arg.c}`
+- [x] **Auto-start permanen Mini OS + GPU Mali-G76 + DockDroid tanpa PC:**
+  - `boot-minios-begonia-q-auto.img` (`11,821,056 B`, SHA1 `641bdae0a680358976bbd716a1db8333cd12a06e`, `hdr_ver=2`) di `/dev/sdc34` (`boot`)
+  - `/mnt/cache/minios/{os-init, compositor, envd, device.toml, wmt_helper, start-minios.sh}` di `/dev/sdc41` (`cache`, ext4 tidak terenkripsi)
+  - Skrip reusable di `scripts/{start-minios.sh, pack_auto.py, reboot_arg.c, wmt_helper.c}`
 - [x] Terverifikasi boot mandiri (`up 0 min`, 0 perintah PC), layar hidup, sentuhan 10 jari, USB RNDIS `192.168.7.2:23` aktif
+- [x] **DockDroid auto-start `ready=true` dalam `6.2s`!** (`hw_gpu_ready` fix di `lifecycle.rs` + `fix_dev_perms()` setelah `mdev -s` di `start-minios.sh`; `zygote64`, `system_server`, `surfaceflinger`, `com.android.launcher3`, `503 MB` RAM used / `4858 MB` free, jaringan `dock0` `192.168.250.1/24` ↔ `eth0` `192.168.250.2/24` aktif)
+- [x] **Wi-Fi `CONSYS` auto-start (`wlan0` & `wlan1`)** lewat `prop_stub.c` + `/vendor/bin/wmt_launcher -p /vendor/firmware/` asli Xiaomi (`WMT turn on WIFI success!`)
 - [ ] `/run/os-gpu.log` dicek rutin (`0` baris `LAMBAT`)
-- [ ] DockDroid status `READY` & bisa buka/tutup app
 - [ ] Rootfs Mini OS mandiri murni (tahap akhir jika ingin 0% MIUI di `system`/`userdata`)

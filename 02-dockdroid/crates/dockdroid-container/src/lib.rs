@@ -14,13 +14,12 @@ use std::path::Path;
 /// Direktori aplikasi bawaan yang tidak diperlukan di mode single-app/headless.
 /// Dimasking dengan tmpfs kosong read-only bila `--strip-lite` aktif (tanpa mengubah system.img).
 const STRIP_LITE_DIRS: &[&str] = &[
-    // TODO: aktifkan kembali Launcher3/Trebuchet setelah ada HOME stub APK ringan;
-    // tanpa HOME stub, Settings/FallbackHome akan spin CPU ~25% dan makan ~74 MB RAM.
-    // "system/product/priv-app/TrebuchetQuickStep",
-    // "system/product/priv-app/Launcher3QuickStep",
-    // "system/product/priv-app/Launcher3",
-    // "system/system_ext/priv-app/TrebuchetQuickStep",
-    // "system/system_ext/priv-app/Launcher3QuickStep",
+    // HomeStub.apk sudah aktif sebagai pengganti ringan Launcher3/Trebuchet.
+    "system/product/priv-app/TrebuchetQuickStep",
+    "system/product/priv-app/Launcher3QuickStep",
+    "system/product/priv-app/Launcher3",
+    "system/system_ext/priv-app/TrebuchetQuickStep",
+    "system/system_ext/priv-app/Launcher3QuickStep",
     "system/priv-app/TeleService",
     "system/priv-app/Telecom",
     "system/priv-app/TelephonyProvider",
@@ -559,10 +558,20 @@ fn setup_image_root(cfg: &Config, root: &Path) -> Step<()> {
     }
 
     // 9. pivot_root(".", ".") — tidak butuh folder oldroot di atas system.img read-only.
+    // Bila host berjalan di atas initramfs/rootfs (EINVAL), fallback standar runc: MS_MOVE + chroot.
     chdir(root).at("chdir root")?;
-    pivot_root(".", ".").at("pivot_root")?;
-    umount2(".", MntFlags::MNT_DETACH).at("umount oldroot")?;
-    chdir("/").at("chdir /")?;
+    match pivot_root(".", ".") {
+        Ok(()) => {
+            umount2(".", MntFlags::MNT_DETACH).at("umount oldroot")?;
+            chdir("/").at("chdir /")?;
+        }
+        Err(_) => {
+            mount(Some("."), Path::new("/"), None::<&str>, MsFlags::MS_MOVE, None::<&str>)
+                .at("move root")?;
+            nix::unistd::chroot(".").at("chroot root")?;
+            chdir("/").at("chdir /")?;
+        }
+    }
     Ok(())
 }
 

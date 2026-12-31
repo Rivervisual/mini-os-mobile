@@ -14,9 +14,12 @@ pub mod power;
 pub mod probe;
 pub mod radio;
 pub mod sensor;
-pub mod sensor_qrtr;
 pub mod service;
+pub mod soc;
 pub mod storage;
+
+// Alias kompatibilitas ke backend sensor Qualcomm di `soc/qcom/`.
+pub use soc::qcom::sensor_qrtr;
 
 /// Target eksekusi sistem operasi.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

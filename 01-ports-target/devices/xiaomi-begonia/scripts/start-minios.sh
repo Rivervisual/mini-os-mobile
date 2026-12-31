@@ -9,13 +9,22 @@ LOG=/tmp/compositor.log
 
 echo "[autostart] memulai Mini OS dari $CACHE..."
 
+# Helper: jaga permission node penting (mdev -s mereset ke 0660 root:root!)
+fix_dev_perms() {
+  chmod 666 /dev/null /dev/zero /dev/urandom /dev/mali0 /dev/ion /dev/fb0 \
+    /dev/binder /dev/hwbinder /dev/vndbinder \
+    /dev/hbinder /dev/hhwbinder /dev/hvndbinder \
+    /dev/wmtWifi /dev/wmtdetect /dev/stpwmt \
+    /dev/stpbt /dev/stpgps /dev/fm 2>/dev/null || true
+}
+
 # 1. Populate /dev nodes & fix permissions
 /bin/busybox mdev -s 2>/dev/null || true
 if [ ! -c /dev/null ]; then
   rm -f /dev/null
   mknod -m 666 /dev/null c 1 3
 fi
-chmod 666 /dev/null /dev/zero /dev/urandom /dev/mali0 /dev/ion /dev/fb0 /dev/binder /dev/hwbinder /dev/vndbinder 2>/dev/null || true
+fix_dev_perms
 
 # 2. Wait briefly for UFS partitions (sdc39=vendor, sdc40=system)
 for i in 1 2 3 4 5 6 7 8 9 10; do
@@ -23,19 +32,42 @@ for i in 1 2 3 4 5 6 7 8 9 10; do
   /bin/busybox mdev -s 2>/dev/null || true
   sleep 0.5
 done
+fix_dev_perms
 
 # 3. Copy runtime files into RAM rootfs
-mkdir -p /etc /run /root/gpu /var/lib/dockdroid/images $G
+mkdir -p /etc /run /root/gpu /mnt/userdata /var/lib/dockdroid/images $G
 cp -f "$CACHE/device.toml" /etc/device.toml
 cp -f "$CACHE/os-init" /os-init
 chmod 755 /os-init
-ln -sf /dev/sdc39 /var/lib/dockdroid/images/vendor.img
+if [ -b /dev/sdc46 ]; then
+  grep -q " /mnt/userdata " /proc/mounts || mount -t ext4 -o rw /dev/sdc46 /mnt/userdata 2>/dev/null || true
+fi
+if [ -d /mnt/userdata/dockdroid/images ]; then
+  grep -q " /var/lib/dockdroid " /proc/mounts || mount --bind /mnt/userdata/dockdroid /var/lib/dockdroid
+else
+  ln -sf /dev/sdc39 /var/lib/dockdroid/images/vendor.img
+fi
 
 # 4. Mount Android 10 system + vendor (read-only) + APEX runtime
 grep -q " $G " /proc/mounts || mount -t ext4 -o ro,noload /dev/sdc40 $G
 grep -q " $G/vendor " /proc/mounts || mount -t ext4 -o ro,noload /dev/sdc39 $G/vendor
 grep -q " $G/mnt " /proc/mounts || mount -t tmpfs tmpfs $G/mnt
+# Mount kalibrasi nvdata (sdc8) & nvcfg (sdc7) read-only untuk driver CONSYS/Wi-Fi
+mkdir -p "$G/mnt/vendor/nvdata" "$G/mnt/vendor/nvcfg"
+if [ -b /dev/sdc8 ]; then
+  grep -q " $G/mnt/vendor/nvdata " /proc/mounts || mount -t ext4 -o ro,noload /dev/sdc8 "$G/mnt/vendor/nvdata" 2>/dev/null || true
+fi
+if [ -b /dev/sdc7 ]; then
+  grep -q " $G/mnt/vendor/nvcfg " /proc/mounts || mount -t ext4 -o ro,noload /dev/sdc7 "$G/mnt/vendor/nvcfg" 2>/dev/null || true
+fi
 grep -q " $G/dev " /proc/mounts || mount --bind /dev $G/dev
+# Isolate host GPU binder nodes if kernel exposes hbinder/hhwbinder/hvndbinder (so DockDroid owns /dev/*binder)
+if [ -c /dev/hbinder ] && [ -c /dev/hhwbinder ] && [ -c /dev/hvndbinder ]; then
+  chmod 666 /dev/hbinder /dev/hhwbinder /dev/hvndbinder 2>/dev/null || true
+  mount --bind /dev/hbinder "$G/dev/binder" 2>/dev/null || true
+  mount --bind /dev/hhwbinder "$G/dev/hwbinder" 2>/dev/null || true
+  mount --bind /dev/hvndbinder "$G/dev/vndbinder" 2>/dev/null || true
+fi
 grep -q " $G/proc " /proc/mounts || mount --bind /proc $G/proc
 grep -q " $G/sys " /proc/mounts || mount --bind /sys $G/sys
 
@@ -62,6 +94,7 @@ export LD_LIBRARY_PATH=/vendor/lib64:/vendor/lib64/egl:/vendor/lib64/hw:/system/
 chroot "$G" /mnt/envd \
   ro.hardware.gralloc=mt6785 ro.hardware.egl=mali \
   hwservicemanager.ready=true servicemanager.ready=true \
+  persist.vendor.connsys.chipid=0x6785 \
   /vendor/build.prop /vendor/default.prop /system/build.prop >> "$LOG" 2>&1 || true
 
 chroot "$G" /system/bin/hwservicemanager >> "$LOG" 2>&1 &
@@ -91,3 +124,107 @@ chmod 755 /root/gpu/start.sh
 echo 1400 > /sys/class/leds/lcd-backlight/brightness 2>/dev/null || true
 DISPLAY_BACKEND=hwc GFX_DISPLAY_NODE=/dev/fb0 GFX_EGL=auto /os-init > /os-init.log 2>&1 &
 echo "[autostart] os-init launched (pid=$!)"
+
+# 9. Bring up MT6785 CONSYS Wi-Fi in background (non-blocking)
+(
+  mkdir -p /lib /vendor
+  ln -sfn "$G/vendor/firmware" /lib/firmware
+  ln -sfn "$G/vendor/firmware" /vendor/firmware
+  # Start userspace firmware helper (serves /sys/class/firmware/* from vendor/firmware)
+  (
+    i=0
+    while [ $i -lt 100 ]; do
+      for d in /sys/class/firmware/*; do
+        [ -d "$d" ] || continue
+        f="$(basename "$d")"
+        if [ -f "$G/vendor/firmware/$f" ]; then
+          echo 1 > "$d/loading" 2>/dev/null || true
+          cat "$G/vendor/firmware/$f" > "$d/data" 2>/dev/null || true
+          echo 0 > "$d/loading" 2>/dev/null || true
+        else
+          echo -1 > "$d/loading" 2>/dev/null || true
+        fi
+        echo "[wifi-fw] $f" >> /tmp/wifi.log
+      done
+      sleep 0.2
+      i=$((i + 1))
+    done
+  ) &
+  # Correct Android 10 MT6785 load order: wmt_drv -> wmt_loader -> wmt_helper -> wmt_chrdev_wifi -> wlan_drv_gen4m
+  # (Loading wlan_drv_gen4m before wmt_loader triggers EMI MPU violation at 0xbc140000!)
+  # PENTING: selalu panggil fix_dev_perms setelah mdev -s agar /dev/null & /dev/*binder tidak kembali ke 0660!
+  if [ ! -e /dev/wmtdetect ] && [ -f "$G/vendor/lib/modules/wmt_drv.ko" ]; then
+    insmod "$G/vendor/lib/modules/wmt_drv.ko" >> /tmp/wifi.log 2>&1 || true
+  fi
+  /bin/busybox mdev -s 2>/dev/null || true
+  fix_dev_perms
+  if [ -x "$CACHE/prop_stub" ]; then
+    cp -f "$CACHE/prop_stub" "$G/mnt/prop_stub"
+    chmod 755 "$G/mnt/prop_stub"
+    chroot "$G" /mnt/prop_stub /dev/socket/property_service >> /tmp/wifi.log 2>&1 &
+    sleep 0.3
+  fi
+  if [ -e /dev/wmtdetect ]; then
+    chroot "$G" /vendor/bin/wmt_loader >> /tmp/wifi.log 2>&1
+    echo "[wifi] wmt_loader rc=$?" >> /tmp/wifi.log
+  fi
+  /bin/busybox mdev -s 2>/dev/null || true
+  fix_dev_perms
+  # Setelah wmt_loader selesai, set vendor.connsys.driver.ready=yes di /dev/__properties__
+  # agar /vendor/bin/wmt_launcher asli lolos loop property_get().
+  # (Unlink lama aman: hwservicemanager/compositor sudah memegang mmap fd lama.)
+  rm -rf "$G/dev/__properties__"
+  chroot "$G" /mnt/envd \
+    ro.hardware.gralloc=mt6785 ro.hardware.egl=mali \
+    hwservicemanager.ready=true servicemanager.ready=true \
+    persist.vendor.connsys.chipid=0x6785 \
+    vendor.connsys.driver.ready=yes \
+    /vendor/build.prop /vendor/default.prop /system/build.prop >> /tmp/wifi.log 2>&1 || true
+  ls -la /dev/stpwmt >> /tmp/wifi.log 2>&1 || true
+  # Opsi A: jalankan /vendor/bin/wmt_launcher asli Xiaomi (argumen sama persis init_connectivity.rc)
+  if [ -x "$G/vendor/bin/wmt_launcher" ] && [ -e /dev/stpwmt ]; then
+    chroot "$G" /vendor/bin/wmt_launcher -p /vendor/firmware/ >> /tmp/wifi.log 2>&1 &
+    WLP=$!
+    echo "[wifi] wmt_launcher pid=$WLP" >> /tmp/wifi.log
+  elif [ -x "$CACHE/wmt_helper" ] && [ -e /dev/stpwmt ]; then
+    cp -f "$CACHE/wmt_helper" "$G/mnt/wmt_helper"
+    chmod 755 "$G/mnt/wmt_helper"
+    chroot "$G" /mnt/wmt_helper /vendor/firmware >> /tmp/wifi.log 2>&1 &
+  fi
+  sleep 2
+  if [ ! -e /dev/wmtWifi ] && [ -f "$G/vendor/lib/modules/wmt_chrdev_wifi.ko" ]; then
+    insmod "$G/vendor/lib/modules/wmt_chrdev_wifi.ko" >> /tmp/wifi.log 2>&1 || true
+    insmod "$G/vendor/lib/modules/wlan_drv_gen4m.ko" >> /tmp/wifi.log 2>&1 || true
+  fi
+  /bin/busybox mdev -s 2>/dev/null || true
+  fix_dev_perms
+  sleep 2
+  if [ -n "$WLP" ] && [ -d "/proc/$WLP/fd" ]; then
+    echo "[wifi] wmt_launcher fds:" >> /tmp/wifi.log
+    ls -la "/proc/$WLP/fd" >> /tmp/wifi.log 2>&1 || true
+  fi
+  if [ -e /dev/wmtWifi ]; then
+    echo 1 > /dev/wmtWifi 2>> /tmp/wifi.log || true
+  fi
+  # Load remaining CONSYS modules (BT, GPS, FM) after WMT is up
+  for m in bt_drv.ko gps_drv.ko fmradio_drv.ko; do
+    if [ -f "$G/vendor/lib/modules/$m" ]; then
+      insmod "$G/vendor/lib/modules/$m" >> /tmp/wifi.log 2>&1 || true
+    fi
+  done
+  /bin/busybox mdev -s 2>/dev/null || true
+  fix_dev_perms
+  echo "[wifi] init sequence done" >> /tmp/wifi.log
+  # Wait for DockDroid guest.pid and ensure static IPv4 stays on eth0 (netd may flush it)
+  for i in 1 2 3 4 5 6 7 8 9 10 11 12; do
+    if [ -f /run/dockdroid/guest.pid ]; then
+      GPID=$(cat /run/dockdroid/guest.pid 2>/dev/null)
+      if [ -n "$GPID" ] && [ -x /var/lib/dockdroid/dockdroid ]; then
+        /var/lib/dockdroid/dockdroid exec "$GPID" /system/bin/ip addr show eth0 2>/dev/null | grep -q "192.168.250.2" && break
+        /var/lib/dockdroid/dockdroid exec "$GPID" /system/bin/ip addr add 192.168.250.2/24 dev eth0 >/dev/null 2>&1 || true
+        /var/lib/dockdroid/dockdroid exec "$GPID" /system/bin/ip route add default via 192.168.250.1 dev eth0 >/dev/null 2>&1 || true
+      fi
+    fi
+    sleep 1
+  done
+) &

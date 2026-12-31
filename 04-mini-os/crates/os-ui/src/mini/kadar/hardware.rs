@@ -185,10 +185,9 @@ fn nilai_ubin(
             }
         }
         "sensor" => {
-            if matches!(st, DoorStatus::Ready(_)) {
-                "IIO live".into()
-            } else {
-                "Need ADSP".into()
+            match st {
+                DoorStatus::Ready(b) => (*b).into(),
+                _ => "Absent".into(),
             }
         }
         "display" => format!("{}p {}", Board::global().device.ui_width, Board::global().device.display_backend),
@@ -378,7 +377,7 @@ fn info_detail(id: &str, os: &MiniOs, status: &DoorStatus) -> (String, Vec<Hardw
             if let Some(m) = s.mag { parts.push(format!("mag=({:.1},{:.1},{:.1})", m.x, m.y, m.z)); }
             if let Some(h) = s.pressure_hpa { parts.push(format!("hPa={:.1}", h)); }
             if parts.is_empty() {
-                "Gyro/Accel tidak ada di IIO Linux (IIO hanya ADC daya pm8937). Butuh backend ADSP/QMI Qualcomm.".into()
+                "Sensor gerak (accel/gyro) tidak terbaca pada perangkat ini.".into()
             } else {
                 parts.join(" | ")
             }

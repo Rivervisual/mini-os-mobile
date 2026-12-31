@@ -1,7 +1,7 @@
-//! Layar `Settings → Hardware → Gyro Live`: telemetri & visual realtime 50.7 Hz
-//! langsung dari `os_hal::sensor_qrtr::stream_accel_gyro(50, ...)`.
+//! Layar `Settings → Hardware → Gyro Live`: telemetri & visual realtime
+//! lewat 1 pintu `os_hal::sensor::stream_accel_gyro(50, ...)`.
 
-use std::sync::atomic::{AtomicBool, AtomicU32, AtomicU64, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU32, AtomicU64, AtomicU8, Ordering};
 #[cfg(target_os = "linux")]
 use std::sync::Once;
 #[cfg(target_os = "linux")]
@@ -24,6 +24,7 @@ static GY: AtomicU32 = AtomicU32::new(0);
 static GZ: AtomicU32 = AtomicU32::new(0);
 static DT_US: AtomicU32 = AtomicU32::new(0);
 static SAMPLES: AtomicU64 = AtomicU64::new(0);
+static BACKEND: AtomicU8 = AtomicU8::new(0); // 0=waiting, 1=ADSP QRTR, 2=MTK misc
 #[cfg(target_os = "linux")]
 static STARTED: Once = Once::new();
 
@@ -45,19 +46,27 @@ fn pastikan_poller() {
                     std::thread::sleep(std::time::Duration::from_millis(200));
                     continue;
                 }
-                let mut last_a: Option<Instant> = None;
-                let ok = os_hal::sensor_qrtr::stream_accel_gyro(50, |accel, gyro| {
-                    if let Some(a) = accel {
+                let mut last_tick: Option<Instant> = None;
+                let res = os_hal::sensor::stream_accel_gyro(50, |backend, accel, gyro| {
+                    let b_id = match backend {
+                        os_hal::sensor::SensorBackend::QcomAdsp => 1,
+                        os_hal::sensor::SensorBackend::MtkMisc => 2,
+                    };
+                    BACKEND.store(b_id, Ordering::Relaxed);
+                    let has_any = accel.is_some() || gyro.is_some();
+                    if has_any {
                         let now = Instant::now();
-                        if let Some(prev) = last_a {
+                        if let Some(prev) = last_tick {
                             let us = now.duration_since(prev).as_micros().min(500_000) as u32;
                             DT_US.store(us, Ordering::Relaxed);
                         }
-                        last_a = Some(now);
+                        last_tick = Some(now);
+                        SAMPLES.fetch_add(1, Ordering::Relaxed);
+                    }
+                    if let Some(a) = accel {
                         AX.store(a.x.to_bits(), Ordering::Relaxed);
                         AY.store(a.y.to_bits(), Ordering::Relaxed);
                         AZ.store(a.z.to_bits(), Ordering::Relaxed);
-                        SAMPLES.fetch_add(1, Ordering::Relaxed);
                     }
                     if let Some(g) = gyro {
                         GX.store(g.x.to_bits(), Ordering::Relaxed);
@@ -66,7 +75,8 @@ fn pastikan_poller() {
                     }
                     AKTIF.load(Ordering::Relaxed)
                 });
-                if !ok {
+                if res.is_none() {
+                    BACKEND.store(0, Ordering::Relaxed);
                     std::thread::sleep(std::time::Duration::from_millis(300));
                 }
             })
@@ -123,9 +133,19 @@ impl Jembatan for L {
         let tx = ax - st.tare_x;
         let ty = ay - st.tare_y;
 
-        // Pada Redmi 3S (land): miring kiri/kanan pada -Y, maju/mundur pada X.
-        let dot_x = (0.5 + (-ty / 9.81).clamp(-1.0, 1.0) * 0.42).clamp(0.08, 0.92);
-        let dot_y = (0.5 + (tx / 9.81).clamp(-1.0, 1.0) * 0.42).clamp(0.08, 0.92);
+        let (dot_x, dot_y) = if BACKEND.load(Ordering::Relaxed) == 2 {
+            // Pada begonia / MTK portrait standar: X = kiri/kanan, Y = atas/bawah.
+            (
+                (0.5 + (-tx / 9.81).clamp(-1.0, 1.0) * 0.42).clamp(0.08, 0.92),
+                (0.5 + (ty / 9.81).clamp(-1.0, 1.0) * 0.42).clamp(0.08, 0.92),
+            )
+        } else {
+            // Pada Redmi 3S (land): miring kiri/kanan pada -Y, maju/mundur pada X.
+            (
+                (0.5 + (-ty / 9.81).clamp(-1.0, 1.0) * 0.42).clamp(0.08, 0.92),
+                (0.5 + (tx / 9.81).clamp(-1.0, 1.0) * 0.42).clamp(0.08, 0.92),
+            )
+        };
 
         let (gx_off, gx_len) = bar_gyro(gx);
         let (gy_off, gy_len) = bar_gyro(gy);
@@ -134,9 +154,15 @@ impl Jembatan for L {
         let (subjudul, rate_txt) = if samples > 0 && dt_us > 0 {
             let ms = dt_us as f32 / 1000.0;
             let hz = 1_000_000.0 / dt_us as f32;
-            (format!("ADSP SNS_SMGR live • {:.1} ms", ms), format!("{:.1} Hz", hz))
+            let src = if BACKEND.load(Ordering::Relaxed) == 2 { "MTK sensor" } else { "ADSP SNS_SMGR" };
+            (format!("{src} live • {:.1} ms", ms), format!("{:.1} Hz", hz))
         } else {
-            ("Waiting for ADSP SNS_SMGR...".into(), "0.0 Hz".into())
+            let src = if BACKEND.load(Ordering::Relaxed) == 2 {
+                "Waiting for MTK sensor..."
+            } else {
+                "Waiting for sensor stream..."
+            };
+            (src.into(), "0.0 Hz".into())
         };
 
         let data = GyroData {

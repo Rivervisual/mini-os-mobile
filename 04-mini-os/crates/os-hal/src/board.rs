@@ -109,6 +109,8 @@ impl Board {
             DoorStatus::Ready("drm-render")
         } else if Path::new("/dev/kgsl-3d0").exists() {
             DoorStatus::Ready("kgsl")
+        } else if Path::new("/dev/mali0").exists() {
+            DoorStatus::Ready("mali-kernel")
         } else {
             DoorStatus::Absent
         };
@@ -239,7 +241,11 @@ impl Board {
             || sens.mag.is_some()
             || sens.pressure_hpa.is_some()
         {
-            DoorStatus::Ready("linux-iio")
+            if Path::new("/dev/m_gyro_misc").exists() || Path::new("/dev/m_acc_misc").exists() {
+                DoorStatus::Ready("mtk-sensor")
+            } else {
+                DoorStatus::Ready("linux-iio")
+            }
         } else {
             DoorStatus::Absent
         };

@@ -341,9 +341,18 @@ pub fn up() -> Result<(), String> {
             let egl = std::env::var("DD_EGL").unwrap_or_default();
             let cpus = std::env::var("DD_APP_CORES").unwrap_or_default();
             let nodes_csv = std::env::var("DD_GPU_NODES_CSV").unwrap_or_default();
+            let gpu_ovl = if Path::new("/var/lib/dockdroid/overlays/gpu-overlay").is_dir() {
+                "/var/lib/dockdroid/overlays/gpu-overlay"
+            } else {
+                "/var/lib/dockdroid/gpu-overlay"
+            };
+            let hw_gpu_ready = !egl.is_empty()
+                && Path::new(&format!("{gpu_ovl}/lib64/egl/libEGL_{egl}.so")).exists();
             let ram_cap = std::env::var("DD_RAM_CAP").unwrap_or_else(|_| "0".to_string());
 
-            log_line(&format!("starting container via {dd_bin} (ram={ram_cap}M)..."));
+            log_line(&format!(
+                "starting container via {dd_bin} (ram={ram_cap}M, hw_gpu={hw_gpu_ready})..."
+            ));
             let mut cmd = Command::new(&dd_bin);
             cmd.args([
                 "start",
@@ -370,13 +379,13 @@ pub fn up() -> Result<(), String> {
                 "--strip-lite",
                 "--net",
             ]);
-            if !egl.is_empty() {
+            if hw_gpu_ready {
                 cmd.args(["--gpu-egl", &egl]);
             }
             if !cpus.is_empty() {
                 cmd.args(["--cpus", &cpus]);
             }
-            if !nodes_csv.is_empty() {
+            if hw_gpu_ready && !nodes_csv.is_empty() {
                 cmd.args(["--gpu-nodes", &nodes_csv]);
             }
             let log_file = OpenOptions::new()

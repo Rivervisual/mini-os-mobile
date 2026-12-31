@@ -66,6 +66,19 @@ pub fn detect_notify_leds() -> Vec<String> {
     out
 }
 
+/// Getarkan vibrator perangkat selama `duration_ms` milidetik (via `/sys/class/leds/vibrator`).
+pub fn vibrate(duration_ms: u32) -> Result<(), String> {
+    let base = Path::new("/sys/class/leds/vibrator");
+    let dur = base.join("duration");
+    let act = base.join("activate");
+    if !dur.exists() || !act.exists() {
+        return Err("node vibrator tidak ditemukan".to_string());
+    }
+    let clamped = duration_ms.clamp(10, 5000);
+    fs::write(&dur, clamped.to_string()).map_err(|e| format!("gagal set duration: {e}"))?;
+    fs::write(&act, "1").map_err(|e| format!("gagal aktifkan vibrator: {e}"))
+}
+
 fn read_u32(path: impl AsRef<Path>) -> Option<u32> {
     fs::read_to_string(path).ok()?.trim().parse::<u32>().ok()
 }

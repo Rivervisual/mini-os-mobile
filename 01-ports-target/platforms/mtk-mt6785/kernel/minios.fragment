@@ -9,4 +9,7 @@ CONFIG_PID_NS=y
 CONFIG_NET_NS=y
 CONFIG_USER_NS=y
 CONFIG_SYSVIPC=y
+CONFIG_VETH=y
 CONFIG_ANDROID_BINDERFS=y
+# Pada kernel 4.14.141 (tanpa binderfs), gunakan:
+# CONFIG_ANDROID_BINDER_DEVICES="binder,hwbinder,vndbinder,hbinder,hhwbinder,hvndbinder"

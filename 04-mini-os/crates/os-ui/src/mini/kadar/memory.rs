@@ -18,7 +18,7 @@ const MILIK: [(MiniIcon, &str, f32); 5] = [
     (MiniIcon::Layers, "System", 58.0),
     (MiniIcon::LayoutGrid, "Mini OS", 80.0),
     (MiniIcon::Sync, "Cache", 32.0),
-    (MiniIcon::Memory, "Free", 9.0),
+    (MiniIcon::Memory, "Unused", 9.0),
 ];
 const JARAK: f32 = 21.2;
 const BARIS: usize = 8;
@@ -54,12 +54,13 @@ fn data(s: &LiveStats, pilih: Option<usize>, lebar: f32) -> MemoryData {
             });
         }
     }
-    let mb = pilih.map_or(total - s.pemilik[4], |p| s.pemilik[p]);
+    // Pakai variabel & rumus persis sama dengan Task View (`MemAvailable` = mem_total_mb - mem_used_mb).
+    let mb = pilih.map_or(s.mem_total_mb.saturating_sub(s.mem_used_mb), |p| s.pemilik[p]);
     let naik = format!("up {} h {} min", s.uptime_secs / 3600, s.uptime_secs / 60 % 60);
     MemoryData {
         satu: format!("One square is {satuan} MB"),
         angka: format!("{:.1}", mb as f32 / 1024.0),
-        satuan: format!("GB {}", pilih.map_or("in use", |p| MILIK[p].1)),
+        satuan: format!("GB {}", pilih.map_or("free", |p| MILIK[p].1)),
         sel,
         milik: MILIK
             .iter()
@@ -96,10 +97,10 @@ impl Jembatan for L {
         let d = data(&os.stats, pilih, os.width as f32 / SKALA);
         os.pasang(bb, memory(&d), (0.0, 1.0), Aksi::Memory);
     }
-    /// Angkanya diperbarui tiap dua detik selama layar ini terbuka.
+    /// Angkanya diperbarui tiap satu detik selama layar ini terbuka.
     fn tahan(&self, os: &mut MiniOs) -> bool {
         let l = os.simpanan::<Lihat>();
-        if l.diukur.is_none_or(|t| t.elapsed() < Duration::from_secs(2)) {
+        if l.diukur.is_none_or(|t| t.elapsed() < Duration::from_secs(1)) {
             return false;
         }
         l.diukur = None;
@@ -132,12 +133,20 @@ mod uji {
 
     #[test]
     fn kotak_menurut_pemilik() {
-        let s = LiveStats { pemilik: [62, 17, 2, 19, 28].map(|n| n * 16), ..Default::default() };
+        let s = LiveStats {
+            mem_total_mb: 128 * 16,
+            mem_used_mb: (62 + 17 + 2) * 16,
+            pemilik: [62, 17, 2, 19, 28].map(|n| n * 16),
+            ..Default::default()
+        };
         let d = data(&s, None, 360.0);
-        assert_eq!((d.sel.len(), d.satu.as_str(), d.angka.as_str()), (128, "One square is 16 MB", "1.6"));
+        assert_eq!(
+            (d.sel.len(), d.satu.as_str(), d.angka.as_str(), d.satuan.as_str()),
+            (128, "One square is 16 MB", "0.7", "GB free")
+        );
         assert_eq!((d.sel[15].x, d.sel[16].x), (15.0 * JARAK / 336.0, 0.0), "16 kotak sebaris");
         let d = data(&s, Some(4), 360.0);
-        assert!(d.sel[127].a == 1.0 && d.sel[0].a < 1.0 && d.satuan == "GB Free");
+        assert!(d.sel[127].a == 1.0 && d.sel[0].a < 1.0 && d.satuan == "GB Unused");
         // RAM 4 GB: kotaknya tidak mengecil, satuannya yang naik
         let s = LiveStats { pemilik: [1000, 600, 40, 800, 1500], ..Default::default() };
         let d = data(&s, None, 360.0);

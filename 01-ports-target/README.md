@@ -12,10 +12,10 @@ Dokumen ini menjelaskan **apa yang harus diubah dan ditambah** saat mem-porting 
   - Khusus HP baru → cukup tambah/ubah folder di **`01-ports-target/`**
 - **Kondisi jujur saat ini (belum 100% plug-and-play):**
   1. `01-ports-target/` **belum tersambung otomatis** ke skrip build.
-  2. Tampilan layar masih memakai **Qualcomm MDP5** (`04-mini-os/compositor/display_mdp.c`). Kerangka generik **`04-mini-os/compositor/display_hwc.c`** (`DISPLAY_BACKEND=hwc`) sudah ada, tetapi commit DRM/KMS & HWC2-nya masih stub (belum diuji di HP fisik non-MDP5).
-  3. Akses hardware Mini OS sudah disatukan melalui **1 pintu `os-hal::Board::global()` (34 pintu standar)** dan kontrak `WifiPort`/`ModemPort`/`CameraPort` (`04-mini-os/crates/os-hal/src/ports.rs`). Backend `wcnss` Wi-Fi sudah dipindah ke `os-hal/src/radio/drivers/wcnss.rs`.
+  2. Tampilan layar mendukung **Qualcomm MDP5** (`04-mini-os/compositor/display_mdp.c`) dan **`fbdev` generik** (`04-mini-os/compositor/display_hwc.c`, `DISPLAY_BACKEND=hwc`, aktif di `begonia` Mali-G76 MC4 `2.25–2.35 ms/frame`). Zero-copy HWC2 atomic commit belum tersambung.
+  3. Akses hardware Mini OS disatukan melalui **1 pintu `os-hal::Board::global()` (34 pintu standar)**, kontrak `WifiPort`/`ModemPort`/`CameraPort` (`04-mini-os/crates/os-hal/src/ports.rs`), dan pemisahan backend per vendor SoC di **`04-mini-os/crates/os-hal/src/soc/`** (`qcom/`, `mtk/`, `exynos/`, `unisoc/`, `kirin/`, `tensor/`).
   4. Backend protokol nyata `ModemPort` (GSM/2G/3G/4G/5G via QMI/CCCI/MBIM) dan stream/capture `CameraPort` (ISP/HAL3) belum diimplementasikan — saat ini masih sebatas kontrak + deteksi node.
-  5. Porting ke HP kedua **belum pernah diuji di hardware fisik**.
+  5. Porting ke HP kedua (`devices/xiaomi-begonia/`, MediaTek `mt6785`) **sudah hidup di hardware fisik** (Mini OS + Mali-G76 GPU + Wi-Fi + NAT + Audio TFA98XX + Sensor Gyro Live + DockDroid `ready=true`).
   6. Guardrail anti-bocor batas 1 pintu: jalankan `powershell -ExecutionPolicy Bypass -File "01-ports-target\tools\check_hal_boundaries.ps1"`.
 
 ```mermaid
@@ -60,9 +60,9 @@ flowchart TD
 │   │       ├── build.sh       ← skrip build kernel
 │   │       ├── patches/       ← patch kernel & techpack
 │   │       └── dtb.bin        ← device tree hasil build
-│   └── mtk-mt6785/            ← kerangka dummy MediaTek Helio G90T
+│   └── mtk-mt6785/            ← platform aktif MediaTek Helio G90T (begonia-q-oss 4.14.141)
 └── devices/                   ← 1 folder per MODEL HP
-    └── xiaomi-begonia/        ← contoh dummy Redmi Note 8 Pro
+    └── xiaomi-begonia/        ← perangkat aktif Redmi Note 8 Pro (Mini OS + Mali-G76 + DockDroid)
         ├── device.toml        ← konfigurasi hardware HP
         ├── boot-meta.json     ← metadata boot image HP
         └── README.md          ← catatan status & info HP

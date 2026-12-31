@@ -95,10 +95,15 @@ Note on WSL2 `bash -s`: always strip `\r` (`-replace "`r",""`) or base64-encode 
 ## 6. Known Gaps (Honest Status — Do Not Assume Done)
 - `01-ports-target/` holds the active reference device (`devices/mi8937/`), the second physical target (**now booting Mini OS + Mali-G76 GPU live with permanent auto-start!** `devices/xiaomi-begonia/` + `platforms/mtk-mt6785/kernel/`), and the step-by-step guide (`01-ports-target/Porting Docs Readme.md`).
 - Mini OS hardware access is consolidated behind **1 door: `os_hal::Board::global()` (34 standard doors)** with `Device::get()` (`OnceLock`), `os_hal::ports::{WifiPort, ModemPort, CameraPort}`, and `os_hal::radio::drivers::wcnss` (moved out of `os-init/src/sys.rs`).
+- **SoC vendor backends are isolated in `04-mini-os/crates/os-hal/src/soc/`:**
+  - `soc/qcom/` — Qualcomm Snapdragon (active: `sensor_qrtr.rs`, re-exported via `os_hal::sensor_qrtr` for compatibility).
+  - `soc/mtk/` — MediaTek (active: `sensor.rs` for `m_*_misc` / `SCP_nanoHub`).
+  - `soc/exynos/`, `soc/unisoc/`, `soc/kirin/`, `soc/tensor/` — clean placeholder stubs ready for future ports.
+  - **1-door rule for `os-ui`:** never call `sensor_qrtr` or `soc::mtk::*` directly from `os-ui`; always call `os_hal::sensor::read_sensors()` / `os_hal::sensor::stream_accel_gyro()`.
 - Display backend is Qualcomm **MDP5** (`04-mini-os/compositor/display_mdp.c`) on `mi8937` and generic **`fbdev` (`04-mini-os/compositor/display_hwc.c`, `DISPLAY_BACKEND=hwc`)** on `begonia` (Mali-G76 MC4 active at `2.35 ms/frame`, `172.7–174.4 GFLOPS FP32`); true zero-copy HWC2 atomic commit is not yet wired up.
 - `ModemPort` (GSM/2G/3G/4G/5G via QMI/CCCI/MBIM) and `CameraPort` (stream/capture/ISP/HAL3) currently provide contracts + node probes only.
 - `dockdroid-power`: `pin_cores()` and `set_memory_limits()` need cgroup v1 support for kernel 4.19 (`V1Freezer` backend).
-- `system.img` is still ext4 (~1.75 GB); EROFS/SquashFS + LZ4 conversion not yet checked against kernel 4.19 `.config`.
+- `system.img` is still ext4 (~1.6 GB after removing `Gallery2`, `Eleven`, `Aperture`, `LiveWallpapersPicker`, `TrebuchetQuickStep`/`Launcher3*`); EROFS/SquashFS + LZ4 conversion not yet checked against kernel 4.19 `.config`.
 
 ## 7. MediaTek MT6785 (`begonia`) Lessons & Auto-Start Pattern
 - **Always use modern Platform-Tools** (`.Anything else/platform-tools/fastboot.exe`, v37+); MiFlash Unlock's bundled `fastboot.exe` rejects `--disable-verity --disable-verification`.
@@ -107,4 +112,13 @@ Note on WSL2 `bash -s`: always strip `\r` (`-replace "`r",""`) or base64-encode 
 - **Partition map (`begonia` UFS):** `sdc1=recovery` (OrangeFox R11 A10), `sdc34=boot`, `sdc39=vendor`, `sdc40=system`, `sdc41=cache`, `sdc46=userdata` (encrypted).
 - **Android 10 Mali-G76 GPU chroot requirements (`/gpuroot-real`):** mount `system` & `vendor` read-only, bind `system/apex/com.android.runtime.release` → `/apex/com.android.runtime`, ensure `/dev/null` is `c 1 3`, run `envd`, start `hwservicemanager` + `servicemanager` + **`android.hardware.configstore@1.1-service`** + `android.hardware.graphics.allocator@2.0-service`. Compile `compositor` with API 29 (`--target=aarch64-linux-android29`) to avoid missing `__android_log_stderr_logger`.
 - **Battery fallback:** MediaTek reports `capacity=-1` without `fuelgauged`; `os-hal/src/power.rs` falls back to `voltage_now` (`3400–4350 mV` → `0–100%`).
+- **Fast dev builds (`04-mini-os`):** use `--profile ukur` (`lto = false`, `incremental = true`, `os-ui opt-level = 1`, `strip = true`) instead of `--release` — cuts builds from ~9.5 min to **~2.5 min** (or **~22s** incremental). Always wait for socket EOF when uploading over BusyBox `nc` and verify `sha1sum` before swapping/flashing.
+- **BusyBox reboot:** plain `reboot` may return without rebooting when `os-init` isn't PID 1; use `/bin/busybox reboot -f` (or `SYS_reboot` `LINUX_REBOOT_CMD_RESTART2` for recovery).
+- **`mdev -s` permission trap:** calling `mdev -s` (e.g., after loading Wi-Fi modules) resets `/dev/null` and `/dev/*binder` to `0660 root:root` — always call `fix_dev_perms()` right after every `mdev -s`.
+- **MediaTek `4.14` sensor rules (`os-hal/src/soc/mtk/sensor.rs`):**
+  - `acc_store_batch` / `gyro_store_batch` require **4 comma-separated params**: `handle,flags,period_ns,max_latency_ns` (e.g. `0,0,20000000,0`). Sending 3 params fails with `param error: err = 3`.
+  - `sizeof(struct sensor_event)` is **36 bytes** (`bs=16/24/32` returns `EINVAL`).
+  - `SCP_nanoHub.c` drops every event where `data_t->time_stamp <= raw_enable_time` — only write `batch`/`active = 1` **once per boot** (`ensure_mtk_sensor_enabled()`), never rewrite on every screen open.
+  - **Do NOT enable `mag`/`als`/`ps`/`baro` without a continuous reader** — `m_mag_misc` (`handle:1`) fills up (`input buffull`) and starves `SCP_nanoHub`'s shared `wp_queue` (`dropped currWp due to ringbuffer is full`).
+- **MediaTek hardware probe nodes (`os-hal`):** `/dev/mali0` (`gpu`), `mtk-kpd` (`keys`, must match `"kpd"`), `/dev/stpbt` (`bluetooth`), `/dev/ttyC*` (`modem`), `/dev/stpgps` (`gnss`), `/dev/fm` (`ir_fm`).
 - **OrangeFox quirks:** screen dims to `brightness=0` on idle (wake via `adb shell echo 1400 > /sys/class/leds/lcd-backlight/brightness`, set timeout to `300s`). Always choose **Keep Read Only** for `system`. From Mini OS, use `SYS_reboot` `LINUX_REBOOT_CMD_RESTART2` (`scripts/reboot_arg.c`) to reboot into `recovery` (BusyBox `reboot` drops arguments).

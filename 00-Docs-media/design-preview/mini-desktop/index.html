@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="dark" data-accent="blue">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Mini OS Desktop — Kadar</title>
+<link rel="stylesheet" href="css/tokens.css" />
+<link rel="stylesheet" href="css/desktop.css" />
+<link rel="stylesheet" href="css/apps.css" />
+<link rel="stylesheet" href="css/overlays.css" />
+</head>
+<body>
+<div class="desktop" id="desktop">
+
+  <!-- Desktop canvas tenang di belakang window -->
+  <div class="canvas-bg">
+    <div class="bg-clock-wrap">
+      <div class="bg-time" id="bgTime">22:30</div>
+      <div class="bg-date" id="bgDate">Kamis, 31 Desember · Mini OS Kadar Desktop</div>
+      <div class="bg-hint" id="bgHint"></div>
+    </div>
+    <div class="bg-tiles" id="bgTiles"></div>
+  </div>
+
+  <!-- Snap ghost preview -->
+  <div class="snap-ghost" id="snapGhost"></div>
+
+  <!-- Workspace multi-window -->
+  <main class="ws" id="ws"></main>
+
+  <!-- Dimmer -->
+  <div class="dim" id="dim" onclick="closeOverlays()"></div>
+
+  <!-- Start / Launcher -->
+  <section class="fly start-fly" id="startFly" aria-label="Start Launcher">
+    <div class="search-bar">
+      <span id="sIco"></span>
+      <input id="startSearch" placeholder="Cari app..." oninput="renderAllApps()" />
+      <span class="ter" style="font-size:10px">Ctrl+A pilih semua</span>
+      <button class="wb cl" onclick="closeOverlays()" title="Tutup Start (Esc)" id="sClose"></button>
+    </div>
+    <div class="start-cols">
+      <div>
+        <div class="sec-lbl"><span>Disematkan</span><span>Tile = app kecil</span></div>
+        <div class="start-grid" id="startGrid"></div>
+      </div>
+      <div style="display:flex;flex-direction:column;min-height:0">
+        <div class="sec-lbl"><span>Semua app</span><span id="allCount"></span></div>
+        <div class="all-list" id="allList"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Quick Panel -->
+  <section class="fly quick-fly" id="quickFly" aria-label="Panel cepat">
+    <div class="sec-lbl"><span>Panel cepat</span><span id="qpConn">USB RNDIS</span></div>
+    <div class="qs-grid" id="qsGrid"></div>
+    <div style="display:flex;flex-direction:column;gap:5px" id="qpSliders"></div>
+    <div>
+      <div class="sec-lbl"><span>Tema &amp; aksen</span><button class="k sm" onclick="toggleTheme()" id="themeBtn"></button></div>
+      <div class="sw-row" id="accentRow"></div>
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:center;padding-top:6px;border-top:1px solid var(--line)">
+      <span class="ter">PIN: <span style="color:var(--fg);font-variant-numeric:tabular-nums">482-910</span></span>
+      <button class="k sm" onclick="openApp('settings')">Pengaturan</button>
+    </div>
+  </section>
+
+  <!-- Notification Center -->
+  <section class="fly notif-fly" id="notifFly" aria-label="Notifikasi">
+    <div class="sec-lbl"><span>Notifikasi</span><button class="ter" onclick="clearNotifs()" style="cursor:pointer">Hapus semua</button></div>
+    <div id="notifList" style="display:flex;flex-direction:column;gap:6px"></div>
+  </section>
+
+  <!-- Task View / Expose -->
+  <section class="tv-ov" id="tvOv" aria-label="Task View" onclick="if(event.target===this)closeOverlays()">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+      <div>
+        <div style="font-size:20px;letter-spacing:-.02em">App terbuka</div>
+        <div class="ter" style="margin-top:2px">Pilih jendela, rapikan otomatis, atau tutup yang tidak dipakai</div>
+      </div>
+      <div class="chip-row">
+        <button class="k sm" onclick="closeOverlays();arrangeTile()">Rapikan (Tile)</button>
+        <button class="k sm" onclick="closeOverlays();arrangeCascade()">Bertingkat</button>
+        <button class="k sm" onclick="closeOverlays();minAll()">Minimize semua</button>
+        <button class="k sm hold" id="btnHoldCloseAll" title="Tahan 0.8 detik untuk tutup semua app (Alt+W)">Tutup semua<span class="lay" aria-hidden="true">Tutup semua</span></button>
+        <button class="k sm on" onclick="closeOverlays()">Tutup</button>
+      </div>
+    </div>
+    <div class="tv-grid" id="tvGrid"></div>
+  </section>
+
+  <!-- Desktop Right-Click Context Menu -->
+  <nav class="ctx" id="ctxMenu"></nav>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <!-- Dek Bawah (compact 40px desktop taskbar) -->
+  <footer class="dek">
+    <div class="dek-l">
+      <button class="dek-btn go" id="btnStart" onclick="toggleOverlay('start')" title="Start (Ctrl+Space)"></button>
+      <button class="dek-btn" id="btnTV" onclick="toggleOverlay('tv')" title="Task View (Alt+Tab)" style="padding:0;width:36px"></button>
+    </div>
+    <div class="dek-c" id="dekApps"></div>
+    <div class="dek-r">
+      <button class="dek-btn" id="btnConn" onclick="toggleOverlay('quick')" title="Panel cepat"></button>
+      <button class="dek-btn" id="btnBell" onclick="toggleOverlay('notif')" title="Notifikasi" style="padding:0;width:36px"></button>
+      <button class="dek-clock" onclick="toggleOverlay('notif')" title="Jam &amp; Notifikasi">
+        <b id="clockT">22:30</b>
+        <small id="clockD">31 Des</small>
+      </button>
+      <button class="show-desk" id="btnShowDesk" onclick="toggleShowDesktop()" title="Show Desktop / Minimize semua (klik kanan menu / Alt+M)" aria-label="Show Desktop"></button>
+    </div>
+  </footer>
+  <div class="gesture-pill" id="gesturePill"></div>
+</div>
+
+
+<script src="js/icons.js"></script>
+<script src="js/data.js"></script>
+<script src="js/state.js"></script>
+<script src="js/wm.js"></script>
+<script src="js/apps.js"></script>
+<script src="js/shell.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

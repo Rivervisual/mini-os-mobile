@@ -99,7 +99,14 @@ void gpu_screenshot(int w, int h) {
 }
 
 static int no_ahb_mode = 0;
+static AHardwareBuffer *slot_ahb[BUFFERS];
+static const handle_t *slot_nh[BUFFERS];
 static uint8_t *readback_map[BUFFERS];
+
+const void *gpu_slot_handle(int slot) {
+    if (no_ahb_mode || slot < 0 || slot >= BUFFERS) return NULL;
+    return (const void *)slot_nh[slot];
+}
 static size_t readback_sz = 0;
 static __typeof__(&glReadPixels) p_glReadPixels_rb = NULL;
 static GLuint no_ahb_fbo[BUFFERS];
@@ -222,6 +229,8 @@ void gpu_open(targets *t, int w, int h) {
         describe(buf, &d);
         t->stride = d.stride;
         const handle_t *hnd = get_handle(buf);
+        slot_ahb[i] = buf;
+        slot_nh[i] = hnd;
         t->fd[i] = hnd->data[0];
         if (hnd->numFds > 1) {
             size_t need = (size_t)d.stride * (size_t)h * 4;

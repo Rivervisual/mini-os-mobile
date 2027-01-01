@@ -1,0 +1,125 @@
+/* ===== Komponen Kadar (skala desktop ramping) ===== */
+.big{font-size:clamp(38px,4vw,56px);letter-spacing:-.055em;line-height:.95;font-variant-numeric:tabular-nums;margin-left:-.03em}
+.big-sm{font-size:30px;letter-spacing:-.045em;line-height:.98;font-variant-numeric:tabular-nums}
+.q{font-size:11.5px;color:var(--sec)}
+.ter{font-size:11px;color:var(--ter)}
+.row-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex:none}
+.chip-row{display:flex;gap:4px;flex-wrap:wrap;align-items:center}
+
+/* Tombol kompak desktop */
+.k{
+  height:30px;min-width:30px;padding:0 10px;border-radius:8px;
+  background:var(--card);color:var(--fg);font-size:12px;
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  transition:filter .12s,background .14s var(--ease),color .14s,transform .1s;flex:none;
+}
+.k:hover{filter:brightness(1.09)}
+.k:active{transform:scale(.96);filter:brightness(1.16)}
+.k.on{background:var(--fg);color:var(--base)}
+.k.go{background:var(--acc);color:var(--on)}
+.k.sm{height:25px;min-width:25px;padding:0 8px;border-radius:6px;font-size:11px;gap:5px}
+.k.icon{padding:0;width:30px}
+.k.icon.sm{padding:0;width:25px}
+
+/* Track (lintasan mendatar) */
+.tr{
+  position:relative;display:block;width:100%;height:34px;flex:none;
+  overflow:hidden;border-radius:var(--r-petak);background:var(--card);
+  transition:filter .12s;
+}
+.tr.tall{height:40px}
+.tr.plain{background:color-mix(in srgb,var(--acc) 9%,var(--base))}
+.tr .t{
+  position:absolute;inset:0;padding:0 10px;
+  display:flex;align-items:center;gap:8px;font-size:12px;
+}
+.tr .t small{margin-left:auto;font-size:11px;opacity:.75;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tr .t .two{flex:1;min-width:0;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tr .t .two small{display:block;margin:1px 0 0;opacity:.7;font-size:10px}
+.tr .fill{position:absolute;inset:0;pointer-events:none;transition:clip-path .14s var(--ease)}
+.tr.drag{cursor:ew-resize;touch-action:none}
+.tr.dragging .fill{transition:none}
+.tr:hover{filter:brightness(1.06)}
+
+/* Task row dengan tombol tahan-untuk-hapus */
+.task-row{display:flex;gap:4px;align-items:center}
+.task-del{
+  position:relative;width:28px;height:34px;flex:none;border-radius:var(--r-petak);
+  background:var(--card);color:var(--ter);display:grid;place-items:center;overflow:hidden;
+  transition:color .12s;
+}
+.task-del:hover{color:var(--bad)}
+.task-del .hl{position:absolute;inset:0;background:var(--bad);color:var(--base);display:grid;place-items:center;clip-path:inset(0 100% 0 0);pointer-events:none}
+
+/* Blocks (Files treemap) */
+.blocks-stage{position:relative;flex:1;min-height:150px;width:100%;border-radius:var(--r-petak);overflow:hidden}
+.blocks-stage.drill{animation:drillIn .22s var(--ease)}
+.blk{
+  position:absolute;border-radius:var(--r-sel);overflow:hidden;
+  padding:7px 9px;display:flex;flex-direction:column;justify-content:space-between;
+  transition:filter .12s,transform .14s var(--ease);
+}
+.blk:hover{filter:brightness(1.1);z-index:2}
+.blk:active{transform:scale(.98)}
+.blk-top{display:flex;align-items:center;gap:5px;font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.blk-sz{font-size:10.5px;opacity:.78;font-variant-numeric:tabular-nums}
+.blk-sz.lg{font-size:16px;letter-spacing:-.03em;opacity:1}
+
+.drop-hint{
+  flex:none;height:30px;border-radius:var(--r-petak);
+  background:color-mix(in srgb,var(--acc) 7%,var(--base));
+  outline:1px dashed color-mix(in srgb,var(--acc) 34%,transparent);
+  display:flex;align-items:center;justify-content:center;gap:6px;
+  font-size:11px;color:var(--sec);transition:background .14s,outline-color .14s;
+}
+.drop-hint.over{background:color-mix(in srgb,var(--acc) 18%,var(--base));outline-color:var(--acc);color:var(--fg)}
+
+/* Cells (Memory) */
+.cells-stage{position:relative;flex:1;min-height:110px;display:flex;align-items:center;justify-content:center}
+.cells-grid{display:grid;width:100%;gap:3px}
+.cells-grid i{display:block;aspect-ratio:1;transition:opacity .18s var(--ease),transform .16s var(--ease)}
+.cells-grid i.dim{transform:scale(.9)}
+
+/* Music waveform comb */
+.comb{display:flex;align-items:center;gap:2.5px;height:72px;width:100%;cursor:ew-resize;flex:none}
+.comb i{flex:1;border-radius:2px;min-width:2px;transition:background .1s,transform .16s var(--ease)}
+.comb:hover i{transform:scaleY(1.04)}
+
+/* Notes split */
+.notes-split{display:grid;grid-template-columns:165px 1fr;gap:8px;flex:1;min-height:0}
+.notes-list{display:flex;flex-direction:column;gap:4px;overflow:auto;padding-right:2px}
+.note-card{padding:8px 10px;border-radius:var(--r-petak);background:var(--card);display:flex;flex-direction:column;gap:2px;transition:background .14s,color .14s}
+.note-card:hover{background:var(--card2)}
+.note-card.on{background:var(--acc);color:var(--on)}
+.note-card.on small{color:inherit;opacity:.75}
+.note-card b{font-weight:400;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.note-card small{font-size:10.5px;color:var(--ter);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.note-ed{flex:1;width:100%;resize:none;border-radius:var(--r-petak);background:var(--card);padding:10px 12px;font-size:13px;line-height:1.5;user-select:text}
+
+/* Terminal */
+.term-box{
+  flex:1;min-height:0;display:flex;flex-direction:column;
+  background:var(--out);border-radius:var(--r-petak);padding:10px 12px;
+  outline:1px solid var(--line);font:12px/1.5 ui-monospace,'Cascadia Code',Consolas,monospace;
+  user-select:text;
+}
+.term-out{flex:1;overflow:auto;white-space:pre-wrap;color:var(--sec)}
+.term-out .hi{color:var(--fg)}
+.term-out .ac{color:var(--acc)}
+.term-in{display:flex;align-items:center;gap:7px;padding-top:6px;margin-top:6px;border-top:1px solid var(--line)}
+.term-in .pr{color:var(--acc);flex:none}
+.term-in input{flex:1;font:inherit;color:var(--fg);user-select:text}
+
+/* Calculator */
+.calc-disp{background:var(--card);border-radius:var(--r-petak);padding:10px 12px;text-align:right;flex:none}
+.calc-tape{font-size:10.5px;color:var(--ter);min-height:26px;line-height:1.3;font-variant-numeric:tabular-nums}
+.calc-expr{font-size:32px;letter-spacing:-.04em;line-height:1.05;margin-top:2px;font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.calc-keys{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;flex:1}
+.calc-keys .k{height:auto;border-radius:var(--r-petak);font-size:16px;padding:0}
+
+/* DockDroid window */
+.droid-chrome{display:flex;align-items:center;gap:6px;flex:none;padding:6px 10px;border-bottom:1px solid var(--line);background:var(--card)}
+.droid-url{flex:1;height:25px;border-radius:6px;background:var(--base);padding:0 10px;display:flex;align-items:center;gap:6px;font-size:11px;color:var(--sec);min-width:0;overflow:hidden;white-space:nowrap}
+.droid-stage{flex:1;min-height:0;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:10px;background:var(--base)}
+.droid-badge{display:inline-flex;align-items:center;gap:5px;padding:2px 8px;border-radius:99px;background:color-mix(in srgb,var(--acc) 15%,var(--base));color:var(--acc);font-size:10.5px;white-space:nowrap}
+

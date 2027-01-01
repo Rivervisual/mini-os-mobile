@@ -1,0 +1,106 @@
+@font-face{font-family:Inter;src:url('../../../../04-mini-os/crates/os-ui/assets/Inter.ttf') format('truetype');font-weight:400;font-style:normal;font-display:swap}
+
+/* Token 1:1 dari Source of truth KADAR UI/kadar.src.html
+   Skala kontrol dirapatkan untuk pointer desktop (mouse/trackpad) */
+:root{
+  --r-sel:4px;
+  --r-petak:6px;
+  --r-tombol:9px;
+  --r-lembar:14px;
+  --r-layar:12px;
+  --ease:cubic-bezier(.1,.9,.2,1);
+  --ease-out:cubic-bezier(.2,0,.1,1);
+  --dek-h:40px;
+}
+[data-theme=dark]{
+  color-scheme:dark;
+  --out:#0b0c0f;
+  --base:#16171b;
+  --card:#212227;
+  --card2:#292b32;
+  --fg:#ffffff;
+  --sec:#b8bcc6;
+  --ter:#7a7f8b;
+  --line:rgba(255,255,255,.09);
+  --line2:rgba(255,255,255,.17);
+  --on:#071018;
+  --t58:var(--fg);
+  --t82:var(--on);
+  --bad:#ff8a80;
+  --shadow:0 20px 56px rgba(0,0,0,.55);
+  --shadow-sm:0 8px 24px rgba(0,0,0,.36);
+}
+[data-theme=light]{
+  color-scheme:light;
+  --out:#dfe2e8;
+  --base:#f3f4f6;
+  --card:#ffffff;
+  --card2:#e9ebf0;
+  --fg:#1a1a1a;
+  --sec:#5b5f68;
+  --ter:#7c808a;
+  --line:rgba(0,0,0,.09);
+  --line2:rgba(0,0,0,.18);
+  --on:#ffffff;
+  --t58:var(--fg);
+  --t82:var(--fg);
+  --bad:#b3261e;
+  --shadow:0 18px 46px rgba(20,24,35,.16);
+  --shadow-sm:0 6px 20px rgba(20,24,35,.10);
+}
+[data-theme=dark][data-accent=blue]{--acc:#60cdff}
+[data-theme=light][data-accent=blue]{--acc:#0078d4}
+[data-theme=dark][data-accent=teal]{--acc:#4cc2b7}
+[data-theme=light][data-accent=teal]{--acc:#038387}
+[data-theme=dark][data-accent=orchid]{--acc:#c29df1}
+[data-theme=light][data-accent=orchid]{--acc:#8764b8}
+[data-theme=dark][data-accent=rust]{--acc:#f78a4f}
+[data-theme=light][data-accent=rust]{--acc:#ca5010}
+[data-theme=dark][data-accent=forest]{--acc:#6ccb5f}
+[data-theme=light][data-accent=forest]{--acc:#107c10}
+
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;overflow:hidden;background:var(--out);color:var(--fg);font:400 12.5px/1.35 Inter,'Segoe UI',sans-serif;-webkit-font-smoothing:antialiased}
+button,input,textarea{font:inherit;color:inherit;background:none;border:0;padding:0;outline:none}
+button{cursor:pointer;text-align:left}
+button:focus-visible{outline:1.5px solid var(--fg);outline-offset:-1.5px}
+svg{display:block;flex:none}
+::selection{background:color-mix(in srgb,var(--acc) 36%,transparent);color:var(--fg)}
+
+/* ===== Keyframes Kadar (mengacu ke MO & WP7 turnstile) ===== */
+@keyframes winIn{
+  from{opacity:0;transform:translateY(14px) scale(.965)}
+  to{opacity:1;transform:none}
+}
+@keyframes winOut{
+  from{opacity:1;transform:none}
+  to{opacity:0;transform:scale(.94) translateY(8px)}
+}
+@keyframes winMin{
+  from{opacity:1;transform:none}
+  to{opacity:0;transform:translateY(42px) scale(.86)}
+}
+@keyframes tileIn{
+  from{opacity:0;transform:perspective(680px) rotateX(-16deg) translateY(10px) scale(.96)}
+  to{opacity:1;transform:none}
+}
+@keyframes drillIn{
+  from{opacity:0;transform:scale(.97)}
+  to{opacity:1;transform:none}
+}
+@keyframes cardIn{
+  from{opacity:0;transform:translateY(12px) scale(.95)}
+  to{opacity:1;transform:none}
+}
+@keyframes toastBar{
+  from{transform:scaleX(1)}
+  to{transform:scaleX(0)}
+}
+@keyframes pulseDot{
+  0%,100%{opacity:1}
+  50%{opacity:.45}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
+}
+

@@ -15,7 +15,9 @@ ui_dpi = 440
 
 # GPU, display & orientasi sensor
 egl = "mali"
+gpu_nodes = "mali0 ion ashmem"
 display_backend = "hwc"
+lcd_density = 480
 sensor_axis = "portrait"
 
 # Status bootloader & ABI (terverifikasi via getprop)

@@ -96,9 +96,14 @@ impl Jembatan for L {
         for (p, k) in berkas.iter().zip(&k) {
             let px = |v: f32| (v * SKALA).round() as i32;
             let (x, y, w, h) = (px(12.0 + k[0]), px(96.0 + k[1]), px(k[2]), px(k[3]));
-            if let Some(gambar) = os.simpanan::<Galeri>().gambar(p) {
-                let c = tutupi(&gambar, w, h);
+            let key = (p.clone(), w, h);
+            let cached = os.simpanan::<ThumbCache>().0.get(&key).cloned();
+            if let Some(c) = cached {
                 blit_pixels(bb, &c.px, c.w, c.h, Rect::new(x, y, w, h), px(7.0), 255);
+            } else if let Some(gambar) = os.simpanan::<Galeri>().gambar(p) {
+                let c = std::sync::Arc::new(tutupi(&gambar, w, h));
+                blit_pixels(bb, &c.px, c.w, c.h, Rect::new(x, y, w, h), px(7.0), 255);
+                os.simpanan::<ThumbCache>().0.insert(key, c);
             }
         }
     }
@@ -168,6 +173,7 @@ impl Jembatan for L {
         let g = os.simpanan::<Galeri>();
         g.buka = None;
         g.segarkan();
+        os.simpanan::<ThumbCache>().0.clear();
         if os.snack.is_none() {
             logika::bersihkan(&os.photo_dir());
         }
@@ -193,6 +199,10 @@ impl Jembatan for L {
 /// Jari yang sedang menggeser foto, px layar.
 #[derive(Default)]
 struct Usap(i32);
+
+/// Cache hasil crop/resize thumbnail `(path, w, h)` agar `tutupi()` tidak berjalan ulang tiap frame.
+#[derive(Default)]
+struct ThumbCache(std::collections::HashMap<(std::path::PathBuf, i32, i32), std::sync::Arc<crate::apps::photos::Gambar>>);
 
 /// Baca ulang folder tanpa pindah tanggal.
 fn muat_ulang(os: &mut MiniOs, hari: u32) {

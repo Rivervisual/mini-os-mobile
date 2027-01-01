@@ -47,6 +47,26 @@ impl Drop for ShmPool {
     }
 }
 
+/// Handle asli gralloc (`android_wlegl`) agar compositor GPU dapat melakukan
+/// `AHardwareBuffer_createFromHandle` tanpa hardcode layout vendor.
+pub struct NativeHandle {
+    pub fds: Vec<RawFd>,
+    pub ints: Vec<i32>,
+}
+
+impl Drop for NativeHandle {
+    fn drop(&mut self) {
+        for &fd in &self.fds {
+            if fd >= 0 {
+                unsafe { close(fd) };
+            }
+        }
+    }
+}
+
+unsafe impl Send for NativeHandle {}
+unsafe impl Sync for NativeHandle {}
+
 #[derive(Clone)]
 pub(super) struct ShmBuffer {
     pub(super) pool: Arc<ShmPool>,
@@ -56,6 +76,7 @@ pub(super) struct ShmBuffer {
     pub(super) stride: usize,
     pub(super) format: u32,
     pub(super) is_dmabuf: bool,
+    pub(super) handle: Option<Arc<NativeHandle>>,
 }
 
 impl Client {
@@ -99,6 +120,7 @@ impl Client {
                 stride: st.stride,
                 format,
                 is_dmabuf: true,
+                handle: None,
             },
         );
         true
@@ -135,6 +157,66 @@ impl Client {
         }
         let mut start_y = (-off_y).max(0);
         let mut max_y = buf.height.min(dst_h - off_y);
+        if buf.width > dst_w && off_x == 0 && dst_w > 0 {
+            let vp_h = (dst_h - off_y).max(1);
+            let scaled_h = ((buf.height as i64 * dst_w as i64) / buf.width as i64) as i32;
+            let draw_h = scaled_h.clamp(1, vp_h);
+            for dy_rel in 0..draw_h {
+                let dy = (off_y + dy_rel) as usize;
+                let sy = ((dy_rel as i64 * buf.height as i64) / draw_h as i64)
+                    .clamp(0, (buf.height - 1) as i64) as usize;
+                let src_row = unsafe {
+                    let row_ptr = pool.ptr.add(buf.offset + sy * buf.stride) as *const u32;
+                    std::slice::from_raw_parts(row_ptr, buf.width as usize)
+                };
+                let dst_row = &mut dst[dy * (dst_w as usize)..(dy + 1) * (dst_w as usize)];
+                for dx in 0..dst_w as usize {
+                    let sx = (dx * buf.width as usize) / dst_w as usize;
+                    let raw = src_row[sx];
+                    if !has_alpha {
+                        dst_row[dx] = if !swap_rb {
+                            0xFF00_0000 | (raw & 0x00FF_FFFF)
+                        } else {
+                            0xFF00_0000
+                                | ((raw & 0x0000_00FF) << 16)
+                                | (raw & 0x0000_FF00)
+                                | ((raw >> 16) & 0x0000_00FF)
+                        };
+                    } else {
+                        let a = (raw >> 24) & 0xFF;
+                        if a == 0 {
+                            continue;
+                        }
+                        let (sr, sg, sb) = if !swap_rb {
+                            ((raw >> 16) & 0xFF, (raw >> 8) & 0xFF, raw & 0xFF)
+                        } else {
+                            (raw & 0xFF, (raw >> 8) & 0xFF, (raw >> 16) & 0xFF)
+                        };
+                        if a == 255 {
+                            dst_row[dx] = 0xFF00_0000 | (sr << 16) | (sg << 8) | sb;
+                        } else {
+                            let dp = dst_row[dx];
+                            let dr = (dp >> 16) & 0xFF;
+                            let dg = (dp >> 8) & 0xFF;
+                            let db = dp & 0xFF;
+                            let inv = 255 - a;
+                            let tr = dr * inv + 128;
+                            let tg = dg * inv + 128;
+                            let tb = db * inv + 128;
+                            let r = (sr + ((tr + (tr >> 8)) >> 8)).min(255);
+                            let g = (sg + ((tg + (tg >> 8)) >> 8)).min(255);
+                            let b = (sb + ((tb + (tb >> 8)) >> 8)).min(255);
+                            dst_row[dx] = 0xFF00_0000 | (r << 16) | (g << 8) | b;
+                        }
+                    }
+                }
+            }
+            if buf.is_dmabuf && pool.fd >= 0 {
+                let sync = DmaBufSync { flags: DMA_BUF_SYNC_END | DMA_BUF_SYNC_READ };
+                unsafe { ioctl(pool.fd, DMA_BUF_IOCTL_SYNC, &sync as *const DmaBufSync) };
+            }
+            return Some((off_y.max(0) as usize, (off_y.max(0) + draw_h) as usize));
+        }
         if let Some((cy0, cy1)) = clip_y {
             start_y = start_y.max(cy0);
             max_y = max_y.min(cy1);

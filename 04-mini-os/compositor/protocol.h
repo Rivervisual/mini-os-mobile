@@ -18,6 +18,7 @@
 #define REQ_APP 1
 #define REQ_SEQUENCE 2
 #define REQ_APP_SAME 4
+#define REQ_APP_HANDLE 8
 
 #define REPLY_READY 'R'
 #define REPLY_SHOWN 'K'

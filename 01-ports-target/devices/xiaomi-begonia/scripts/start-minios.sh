@@ -215,17 +215,20 @@ echo "[autostart] os-init launched (pid=$!)"
   /bin/busybox mdev -s 2>/dev/null || true
   fix_dev_perms
   echo "[wifi] init sequence done" >> /tmp/wifi.log
-  # 9a. Auto-connect Wi-Fi (idempotent; aktif jika $CACHE/wpa_supplicant.conf tersedia)
-  if [ -f "$CACHE/wpa_supplicant.conf" ] && command -v wpa_supplicant >/dev/null 2>&1; then
-    ip link set wlan0 up 2>/dev/null || true
-    if ! pidof wpa_supplicant >/dev/null 2>&1; then
-      wpa_supplicant -B -i wlan0 -c "$CACHE/wpa_supplicant.conf" >> /tmp/wifi.log 2>&1 || true
+  # 9a. Pastikan wlan0 selalu UP agar siap scan; auto-connect jika wpa_supplicant.conf tersedia
+  ip link set wlan0 up 2>/dev/null || true
+  if [ -f "$CACHE/wpa_supplicant.conf" ]; then
+    if [ -x "$G/vendor/bin/hw/wpa_supplicant" ] && ! pidof wpa_supplicant >/dev/null 2>&1; then
+      cp -f "$CACHE/wpa_supplicant.conf" "$G/mnt/wpa_supplicant.conf"
+      LD_LIBRARY_PATH=/vendor/lib64:/system/lib64:/apex/com.android.runtime/lib64/bionic:/apex/com.android.vndk.current/lib64 \
+        chroot "$G" /vendor/bin/hw/wpa_supplicant -B -i wlan0 -c /mnt/wpa_supplicant.conf >> /tmp/wifi.log 2>&1 || true
       sleep 2
     fi
-    if command -v udhcpc >/dev/null 2>&1 && ! ip -4 addr show wlan0 2>/dev/null | grep -q "inet "; then
-      udhcpc -i wlan0 -b -q >> /tmp/wifi.log 2>&1 || true
+    if ! ip -4 addr show wlan0 2>/dev/null | grep -q "inet "; then
+      /bin/busybox udhcpc -i wlan0 -b -q >> /tmp/wifi.log 2>&1 || true
     fi
   fi
+  echo "[wifi] wlan0 state: $(cat /sys/class/net/wlan0/operstate 2>/dev/null || echo missing)" >> /tmp/wifi.log
   # 9b. Persistensi NAT (ip_forward=1 + iptables MASQUERADE & FORWARD untuk dock0 <-> wlan0)
   echo 1 > /proc/sys/net/ipv4/ip_forward 2>/dev/null || true
   if command -v iptables >/dev/null 2>&1 && iptables -L -n >/dev/null 2>&1; then

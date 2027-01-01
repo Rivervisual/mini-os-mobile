@@ -154,7 +154,9 @@ qemu.hw.mainkeys=1
         "/var/lib/dockdroid/gpu-overlay"
     };
     let egl_so = format!("{gpu_ovl}/lib64/egl/libEGL_{egl}.so");
-    if !egl.is_empty() && !first_node.is_empty() && Path::new(&gpu_node_path).exists() && Path::new(&egl_so).exists() {
+    let gles_so = format!("{gpu_ovl}/lib64/egl/libGLES_{egl}.so");
+    let has_egl = Path::new(&egl_so).exists() || Path::new(&gles_so).exists();
+    if !egl.is_empty() && !first_node.is_empty() && Path::new(&gpu_node_path).exists() && has_egl {
         let _ = fs::write("/sys/module/firmware_class/parameters/path", "/vendor/firmware");
         filtered.push(format!("ro.hardware.egl={egl}"));
         filtered.push(format!("ro.hardware.vulkan={egl}"));
@@ -347,7 +349,8 @@ pub fn up() -> Result<(), String> {
                 "/var/lib/dockdroid/gpu-overlay"
             };
             let hw_gpu_ready = !egl.is_empty()
-                && Path::new(&format!("{gpu_ovl}/lib64/egl/libEGL_{egl}.so")).exists();
+                && (Path::new(&format!("{gpu_ovl}/lib64/egl/libEGL_{egl}.so")).exists()
+                    || Path::new(&format!("{gpu_ovl}/lib64/egl/libGLES_{egl}.so")).exists());
             let ram_cap = std::env::var("DD_RAM_CAP").unwrap_or_else(|_| "0".to_string());
 
             log_line(&format!(
@@ -479,14 +482,23 @@ pub fn launch(pkg: &str) -> Result<(), String> {
     }
     let gpid = guest_pid_alive().ok_or_else(|| "guest tidak aktif".to_string())?;
     let dd_bin = self_exe();
-    if !exec_guest_status(
+    let _ = exec_guest_status(
         &dd_bin,
         gpid,
-        None,
-        &["/system/bin/service", "call", "waydroidplatform", "7", "s16", pkg],
-    ) {
-        return Err(format!("launch gagal untuk '{pkg}'"));
-    }
+        Some(2000),
+        &[
+            "/system/bin/sh",
+            "-c",
+            &format!(
+                "COMP=$(/system/bin/cmd package resolve-activity --brief -c android.intent.category.LAUNCHER '{pkg}' 2>/dev/null | tail -n 1); \
+                 if [ -n \"$COMP\" ] && [ \"$COMP\" != \"No activity found\" ]; then \
+                   /system/bin/am start --user 0 -n \"$COMP\"; \
+                 else \
+                   /system/bin/am start --user 0 -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -p '{pkg}'; \
+                 fi"
+            ),
+        ],
+    );
     let _ = exec_guest_status(
         &dd_bin,
         gpid,

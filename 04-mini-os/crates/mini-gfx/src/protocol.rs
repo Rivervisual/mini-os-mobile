@@ -12,6 +12,8 @@ pub const REQ_APP: u32 = 1;
 pub const REQ_SEQUENCE: u32 = 2;
 /// Buffer app sama dengan frame sebelumnya: compositor boleh menjawab sebelum panel selesai.
 pub const REQ_APP_SAME: u32 = 4;
+/// Permintaan membawa `native_handle_t` asli (semua fd via SCM_RIGHTS + ints) untuk import GPU.
+pub const REQ_APP_HANDLE: u32 = 8;
 
 pub const REPLY_READY: u8 = b'R';
 pub const REPLY_SHOWN: u8 = b'K';
@@ -43,6 +45,7 @@ mod tests {
             ("REQ_APP", super::REQ_APP),
             ("REQ_SEQUENCE", super::REQ_SEQUENCE),
             ("REQ_APP_SAME", super::REQ_APP_SAME),
+            ("REQ_APP_HANDLE", super::REQ_APP_HANDLE),
             ("REPLY_READY", super::REPLY_READY.into()),
             ("REPLY_SHOWN", super::REPLY_SHOWN.into()),
             ("REPLY_REJECTED", super::REPLY_REJECTED.into()),

@@ -9,10 +9,11 @@ use std::path::Path;
 use std::process::{Child, Command, Stdio};
 
 use crate::sys;
-use crate::wl_compositor::DmaFrame;
+use crate::wl_compositor::{DmaFrame, NativeHandle};
 use mini_gfx::protocol as gfx;
 use os_hal::device::Device;
 use std::sync::mpsc::{channel, Receiver, Sender};
+use std::sync::Arc;
 use std::thread;
 use std::time::{Duration, Instant};
 
@@ -44,12 +45,29 @@ extern "C" {
     fn sendmsg(fd: c_int, msg: *const c_void, flags: c_int) -> isize;
 }
 
-/// Kirim `data` beserta satu file descriptor (SCM_RIGHTS).
-fn send_with_fd(sock: &UnixStream, data: &[u8], fd: RawFd) -> bool {
-    // cmsghdr: len, pad, level=SOL_SOCKET, type=SCM_RIGHTS, fd.
+/// Kirim `data` beserta satu atau lebih file descriptor (SCM_RIGHTS, maksimal 8).
+fn send_with_fds(sock: &UnixStream, data: &[u8], fds: &[RawFd]) -> bool {
+    let n = fds.len();
+    if n == 0 || n > 8 {
+        return false;
+    }
+    // cmsghdr header = 16 byte di musl 64-bit; align(8) untuk payload int[].
+    let fd_bytes = n * std::mem::size_of::<c_int>();
+    let cmsg_len = 16 + fd_bytes;
+    let space = (cmsg_len + 7) & !7;
     #[repr(C, align(8))]
-    struct Control([u32; 6]);
-    let control = Control([20, 0, 1, 1, fd as u32, 0]);
+    struct Control([u8; 64]);
+    let mut ctrl = Control([0u8; 64]);
+    if space > ctrl.0.len() {
+        return false;
+    }
+    ctrl.0[0..8].copy_from_slice(&(cmsg_len as u64).to_ne_bytes());
+    ctrl.0[8..12].copy_from_slice(&1i32.to_ne_bytes()); // SOL_SOCKET
+    ctrl.0[12..16].copy_from_slice(&1i32.to_ne_bytes()); // SCM_RIGHTS
+    for (i, &fd) in fds.iter().enumerate() {
+        let off = 16 + i * 4;
+        ctrl.0[off..off + 4].copy_from_slice(&fd.to_ne_bytes());
+    }
     let iov = Iovec { base: data.as_ptr().cast(), len: data.len() };
     let msg = Msghdr {
         name: std::ptr::null(),
@@ -57,8 +75,8 @@ fn send_with_fd(sock: &UnixStream, data: &[u8], fd: RawFd) -> bool {
         iov: &iov,
         iovlen: 1,
         pad1: 0,
-        control: (&control as *const Control).cast(),
-        controllen: 24,
+        control: ctrl.0.as_ptr().cast(),
+        controllen: space as u32,
         pad2: 0,
         flags: 0,
     };
@@ -67,7 +85,7 @@ fn send_with_fd(sock: &UnixStream, data: &[u8], fd: RawFd) -> bool {
 
 struct Request {
     frame: Vec<u8>,
-    app: Option<([u32; 11], RawFd)>,
+    app: Option<([u32; 11], RawFd, Option<Arc<NativeHandle>>)>,
     /// `frame` berisi deretan frame yang diputar program GPU sendiri.
     sequence: bool,
     /// Buffer app tidak berubah sejak frame lalu.
@@ -80,11 +98,26 @@ fn write_request(sock: &mut UnixStream, r: &Request) -> bool {
     let app = if r.app.is_some() { gfx::REQ_APP } else { 0 };
     let sequence = if r.sequence { gfx::REQ_SEQUENCE } else { 0 };
     let same = if r.app_same { gfx::REQ_APP_SAME } else { 0 };
-    head.extend_from_slice(&(app | sequence | same).to_le_bytes());
+    let has_handle = r.app.as_ref().is_some_and(|(_, _, h)| h.as_ref().is_some_and(|nh| !nh.fds.is_empty() && nh.fds.len() <= 8));
+    let hflag = if has_handle { gfx::REQ_APP_HANDLE } else { 0 };
+    head.extend_from_slice(&(app | sequence | same | hflag).to_le_bytes());
     let ok = match &r.app {
-        Some((params, fd)) => {
+        Some((params, fd, handle)) => {
             let p: Vec<u8> = params.iter().flat_map(|v| v.to_le_bytes()).collect();
-            send_with_fd(sock, &head, *fd) && sock.write_all(&p).is_ok()
+            if has_handle {
+                let nh = handle.as_ref().unwrap();
+                let mut hbytes = Vec::with_capacity(8 + nh.ints.len() * 4);
+                hbytes.extend_from_slice(&(nh.fds.len() as u32).to_le_bytes());
+                hbytes.extend_from_slice(&(nh.ints.len() as u32).to_le_bytes());
+                for &v in &nh.ints {
+                    hbytes.extend_from_slice(&v.to_le_bytes());
+                }
+                send_with_fds(sock, &head, &nh.fds)
+                    && sock.write_all(&p).is_ok()
+                    && sock.write_all(&hbytes).is_ok()
+            } else {
+                send_with_fds(sock, &head, &[*fd]) && sock.write_all(&p).is_ok()
+            }
         }
         None => sock.write_all(&head).is_ok(),
     };
@@ -291,7 +324,7 @@ impl GpuUi {
             // Jangan membaca di luar buffer app.
             p[5] = p[5].min(f.width.saturating_sub(p[3]));
             p[6] = p[6].min(f.height.saturating_sub(p[4]));
-            (p, f.fd)
+            (p, f.fd, f.handle)
         });
         let with_app = app.is_some();
         // Frame pertama ikut mengunggah semua tekstur; beri napas saat app pertama kali mengalokasi buffer.

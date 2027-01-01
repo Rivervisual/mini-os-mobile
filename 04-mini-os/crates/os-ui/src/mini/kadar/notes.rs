@@ -99,10 +99,10 @@ impl Jembatan for L {
         os.active_app == Some(MiniAppId::Notes)
     }
     fn gambar(&self, os: &mut MiniOs, bb: &mut Backbuffer) {
-        os.simpan_catatan();
         let (w, h) = (os.width as f32 / SKALA, os.height as f32 / SKALA);
         if os.simpanan::<Buka>().0.is_none() {
-            let data = logika::data_daftar(&os.catatan(), w - 20.0, h - 190.0);
+            let daftar = os.catatan();
+            let data = logika::data_daftar(&daftar, w - 20.0, h - 190.0);
             return os.pasang(bb, notes(&data), (0.0, 1.0), Aksi::Notes);
         }
         let data = logika::data_tulis(&os.note, os.kb_field == Some(Field::Note), h);

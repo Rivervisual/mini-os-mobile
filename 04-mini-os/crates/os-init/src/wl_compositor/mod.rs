@@ -16,7 +16,9 @@ mod wlegl;
 use std::fs;
 use std::os::unix::io::{AsRawFd, RawFd};
 use std::os::unix::net::UnixListener;
+use std::sync::Arc;
 
+pub use buffer::NativeHandle;
 use client::Client;
 pub use seat::Seat;
 pub use wire::now_us;
@@ -27,8 +29,8 @@ pub mod testing {
     pub use super::seat::testing::{seat_with_app, sent, sent_all, KEYBOARD, TOUCH};
 }
 
-/// Satu frame Android yang bisa langsung dipasang ke panel.
-#[derive(Clone, Copy)]
+/// Satu frame Android yang bisa langsung dipasang ke panel atau di-import ke GPU.
+#[derive(Clone)]
 pub struct DmaFrame {
     pub fd: std::os::unix::io::RawFd,
     pub offset: usize,
@@ -37,6 +39,8 @@ pub struct DmaFrame {
     pub height: u32,
     /// Urutan byte R,G,B,A (ABGR8888/XBGR8888); selain itu B,G,R,A.
     pub rgba: bool,
+    /// Handle gralloc asli (fds + ints) bila berasal dari `android_wlegl`.
+    pub handle: Option<Arc<NativeHandle>>,
 }
 
 pub struct EmbeddedCompositor {
@@ -197,6 +201,16 @@ impl EmbeddedCompositor {
     }
 
     pub fn single_dma_frame(&self) -> Option<DmaFrame> {
+        self.single_frame_inner(true)
+    }
+
+    /// Frame Android tunggal (baik `DMA-BUF` maupun `wl_shm`) agar `display_hwc.c`
+    /// dapat mem-blit 1:1 langsung ke panel fisik tanpa downscale ke kanvas logis.
+    pub fn single_present_frame(&self) -> Option<DmaFrame> {
+        self.single_frame_inner(false)
+    }
+
+    fn single_frame_inner(&self, require_dmabuf: bool) -> Option<DmaFrame> {
         for c in self.clients.iter().rev() {
             let top = c.active_toplevel.filter(|id| c.surfaces.contains_key(id)).or_else(|| {
                 c.surfaces.iter().find(|(_, s)| s.is_toplevel).map(|(&id, _)| id)
@@ -214,7 +228,7 @@ impl EmbeddedCompositor {
                 .into_iter()
                 .chain(c.sub_order.iter().filter_map(|&sid| visible(sid, true)));
             let Some((b, pos)) = layers.next() else { continue };
-            if layers.next().is_some() || pos != (0, 0) || !b.is_dmabuf {
+            if layers.next().is_some() || pos != (0, 0) || (require_dmabuf && !b.is_dmabuf) {
                 return None;
             }
             return Some(DmaFrame {
@@ -224,6 +238,7 @@ impl EmbeddedCompositor {
                 width: b.width as u32,
                 height: b.height as u32,
                 rgba: b.format == wire::WL_SHM_FORMAT_ABGR8888 || b.format == wire::WL_SHM_FORMAT_XBGR8888,
+                handle: b.handle.clone(),
             });
         }
         None

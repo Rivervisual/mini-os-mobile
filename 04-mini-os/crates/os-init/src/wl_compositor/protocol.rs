@@ -272,6 +272,7 @@ impl Client {
                             stride,
                             format,
                             is_dmabuf: false,
+                            handle: None,
                         },
                     );
                 }

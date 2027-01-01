@@ -92,6 +92,7 @@ impl Penerjemah<'_> {
         let (mut bayangan, mut animasi, mut geser_statis) = (None, None, None);
         let (mut cerah, mut asal_skala) = (1.0f32, (0.5f32, 0.5f32));
         let (mut radius, mut alfa, mut sudut) = (0.0, 1.0f32, None);
+        let mut corner_k = 1.0f32;
         let (mut garis, mut garis_atas, mut z) = (None, None, 0i32);
         let (mut pangkas, mut coret, mut bungkus, mut klip) = (false, false, false, false);
         let (mut tepi, mut bantalan) = ([0.0f32; 4], [0.0f32; 4]);
@@ -209,6 +210,16 @@ impl Penerjemah<'_> {
                         (radius, sudut) = (0.0, Some(r));
                     }
                 }
+                ("corner-shape", "round") => corner_k = 1.0,
+                ("corner-shape", "squircle") => corner_k = 2.0,
+                ("corner-shape", _) => {
+                    if let Some(inner) = v.strip_prefix("superellipse(").and_then(|s| s.strip_suffix(')')) {
+                        let raw = self.nilai(inner.trim());
+                        corner_k = raw.parse::<f32>().map_err(|_| format!("{asal}: corner-shape tidak valid: {v}"))?;
+                    } else {
+                        return Err(format!("{asal}: corner-shape belum didukung: {v}"));
+                    }
+                }
                 ("color", "inherit") => w.warna = induk.warna.clone(),
                 ("color", _) => w.warna = self.warna(&v, &w.warna, &asal)?,
                 ("opacity", _) => alfa = v.parse().map_err(|_| format!("{asal}: opacity harus angka: {v}"))?,
@@ -240,6 +251,16 @@ impl Penerjemah<'_> {
             }
         }
 
+        if corner_k > 1.0 {
+            let n = 2.0_f32.powf(corner_k).clamp(2.0, 255.0);
+            let scale = (1.0 - 0.5_f32.powf(0.5)) / (1.0 - 0.5_f32.powf(1.0 / n));
+            radius *= scale;
+            if let Some(s) = &mut sudut {
+                for r in s.iter_mut() {
+                    *r *= scale;
+                }
+            }
+        }
         if let Some(n) = el.attribute("data-terbalik") {
             w.warna = format!("if {} {{ Warna::On }} else {{ {} }}", self.medan(n, "bool", &di_sini)?, w.warna);
         }

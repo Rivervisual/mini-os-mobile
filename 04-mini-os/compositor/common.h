@@ -1,4 +1,5 @@
 // Bagian bersama compositor MINI OS.
+#pragma once
 #include <stddef.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -40,6 +41,8 @@ int gpu_native_fence_create(void);
 void *gpu_slot_fence_create(void);
 void gpu_slot_fence_wait(void *sync);
 void gpu_handles(void **egl_dpy, void **egl_lib, void **gl_lib, void **nw_lib);
+// Native handle (native_handle_t*) dari slot FBO AHardwareBuffer (NULL bila no_ahb_mode).
+const void *gpu_slot_handle(int slot);
 // Bila /mnt/shot ada: simpan frame yang baru digambar ke /mnt/screen.raw (RGBA) untuk diagnosis.
 void gpu_screenshot(int w, int h);
 
@@ -64,12 +67,19 @@ int display_wait(void);
 // wait 0: tidak menunggu panel; app_fd diambil alih (ditutup sesudah dipasang).
 int display_present_app(int buffer, const app_plane *app, int app_fd, int wait);
 int display_present_app_fence(int buffer, const app_plane *app, int app_fd, int app_fence, int ui_fence, int wait);
+int display_hwc2_has_app_layer(void);
+int display_present_hwc2_app(int buffer, const app_plane *app, const int *fds, int num_fds, const int32_t *ints, uint32_t num_ints);
 int display_release(void);
 
 // ipc.c
+#define MAX_APP_FDS 8
 typedef struct {
     uint32_t size, flags;
     int app_fd;
+    int app_fds[MAX_APP_FDS];
+    int app_num_fds;
+    uint32_t app_num_ints;
+    int32_t *app_ints;
     app_plane app;
     uint8_t *list;
 } request;

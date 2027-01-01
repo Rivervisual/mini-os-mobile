@@ -95,6 +95,7 @@ pub struct Touch {
     pub manager: InputManager,
     pub size: (i32, i32),
     pub nav_y: i32,
+    pub app_size: (i32, i32),
     pub seat: Option<Seat>,
     pub route: Arc<Route>,
     pub lag: Arc<Lag>,
@@ -112,7 +113,11 @@ impl Touch {
         if !sys::realtime(sys::PRIO_TOUCH) {
             println!("[ui] Thread sentuh tanpa prioritas waktu nyata.");
         }
-        let mut router = Router { android: AndroidInput::new(self.size.0, self.nav_y), shell_holds: false };
+        let mut router = Router {
+            android: AndroidInput::new(self.size.0, self.nav_y)
+                .with_output(self.app_size.0, self.app_size.1),
+            shell_holds: false,
+        };
         let mut events: Vec<Timed> = Vec::with_capacity(64);
         loop {
             let mut fds = Vec::with_capacity(8);

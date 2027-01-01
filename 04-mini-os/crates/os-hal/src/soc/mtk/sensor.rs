@@ -1,16 +1,22 @@
 //! Pembacaan sensor MediaTek (`m_*_misc` / `SCP_nanoHub`).
 //!
-//! Catatan penting kernel MediaTek 4.14 (`begonia-q-oss`):
+//! Desain single-owner untuk kernel MediaTek 4.14 (`begonia-q-oss`):
 //! - `store_batch` meminta 4 parameter koma: `handle,flags,period_ns,max_latency_ns` (`0,0,20000000,0`).
 //! - `SCP_nanoHub.c` membuang event jika `data_t->time_stamp <= raw_enable_time`, sehingga
-//!   `batch`/`active` hanya boleh ditulis sekali per boot via `ensure_mtk_sensor_enabled()`.
-//! - Jangan mengaktifkan `mag`/`als`/`ps`/`baro` tanpa reader kontinu karena buffer penuh
-//!   (`input buffull`) akan menjatuhkan `currWp` di antrean `SCP_nanoHub` bersama.
+//!   `batch`/`active` hanya boleh ditulis **sekali per boot** (tidak pernah di-`0`kan ulang).
+//! - Setiap node (`/dev/m_acc_misc`, `/dev/m_gyro_misc`) hanya dibuka & dibaca oleh **1 thread
+//!   background tunggal** menggunakan **blocking `read()`** (bukan busy-loop), sehingga:
+//!   1. Tidak ada dua reader berebut fd / mencuri sampel UI.
+//!   2. Buffer kernel selalu terkuras (`0` `input buffull` / `0` `dropped currWp`) saat idle.
+//!   3. UI (`read_mtk_misc_snapshot` / `stream_mtk_accel_gyro`) hanya membaca cache `LatestState`.
+//! - Jangan mengaktifkan `mag`/`als`/`ps`/`baro` tanpa reader kontinu.
 
 #[cfg(unix)]
 use std::fs;
 #[cfg(unix)]
 use std::path::Path;
+#[cfg(unix)]
+use std::sync::{Mutex, OnceLock};
 
 use crate::sensor::{SensorSnapshot, Vec3};
 
@@ -25,75 +31,125 @@ pub fn parse_mtk_sensor_event(buf: &[u8]) -> Option<[i32; 3]> {
     Some([x, y, z])
 }
 
-#[cfg(unix)]
-fn ensure_mtk_sensor_enabled(sys_dir: &str, prefix: &str, period_ns: u64) {
-    use std::collections::HashSet;
-    use std::sync::{Mutex, OnceLock};
-
-    static ENABLED: OnceLock<Mutex<HashSet<String>>> = OnceLock::new();
-    let set = ENABLED.get_or_init(|| Mutex::new(HashSet::new()));
-    if let Ok(mut guard) = set.lock() {
-        if guard.contains(prefix) {
-            return;
-        }
-        let batch_path = format!("{sys_dir}/{prefix}batch");
-        let active_path = format!("{sys_dir}/{prefix}active");
-        let _ = fs::write(batch_path, format!("0,0,{period_ns},0"));
-        let _ = fs::write(active_path, "1");
-        guard.insert(prefix.to_string());
-    }
+/// Format payload `store_batch` MediaTek 4.14 (wajib 4 parameter koma).
+pub fn format_mtk_batch_param(period_ns: u64) -> String {
+    format!("0,0,{period_ns},0")
 }
 
 #[cfg(unix)]
-fn read_mtk_misc_vec3(dev: &str, sys_dir: &str, prefix: &str, scale: f32) -> Option<Vec3> {
+#[derive(Default, Clone, Copy)]
+struct LatestState {
+    accel: Option<Vec3>,
+    gyro: Option<Vec3>,
+}
+
+#[cfg(unix)]
+fn latest_state() -> &'static Mutex<LatestState> {
+    static STATE: OnceLock<Mutex<LatestState>> = OnceLock::new();
+    STATE.get_or_init(|| Mutex::new(LatestState::default()))
+}
+
+#[cfg(unix)]
+fn spawn_blocking_reader(dev: &'static str, sys_dir: &'static str, prefix: &'static str, scale: f32, is_accel: bool) {
     use std::io::Read;
-    use std::os::unix::fs::OpenOptionsExt;
 
     if !Path::new(dev).exists() {
-        return None;
+        return;
     }
-    ensure_mtk_sensor_enabled(sys_dir, prefix, 20_000_000);
+    let batch_path = format!("{sys_dir}/{prefix}batch");
+    let active_path = format!("{sys_dir}/{prefix}active");
+    let _ = fs::write(batch_path, format_mtk_batch_param(20_000_000));
+    let _ = fs::write(active_path, "1");
 
-    let mut f = fs::OpenOptions::new()
-        .read(true)
-        .custom_flags(0o4000 /* O_NONBLOCK */)
-        .open(dev)
-        .ok()?;
-    let mut buf = [0u8; 36];
-    for _ in 0..8 {
-        match f.read(&mut buf) {
-            Ok(n) if n >= 24 => {
-                if let Some([x, y, z]) = parse_mtk_sensor_event(&buf[..n]) {
-                    if x != 0 || y != 0 || z != 0 {
-                        return Some(Vec3 {
-                            x: x as f32 / scale,
-                            y: y as f32 / scale,
-                            z: z as f32 / scale,
-                        });
+    let Ok(mut f) = fs::OpenOptions::new().read(true).open(dev) else {
+        return;
+    };
+
+    let _ = std::thread::Builder::new()
+        .name(format!("mtk-{prefix}-rdr"))
+        .spawn(move || {
+            let mut buf = [0u8; 36 * 8];
+            loop {
+                match f.read(&mut buf) {
+                    Ok(n) if n >= 24 => {
+                        for chunk in buf[..n].chunks(36) {
+                            if chunk.len() >= 24 {
+                                if let Some([x, y, z]) = parse_mtk_sensor_event(chunk) {
+                                    if x != 0 || y != 0 || z != 0 {
+                                        let v = Vec3 {
+                                            x: x as f32 / scale,
+                                            y: y as f32 / scale,
+                                            z: z as f32 / scale,
+                                        };
+                                        if let Ok(mut st) = latest_state().lock() {
+                                            if is_accel {
+                                                st.accel = Some(v);
+                                            } else {
+                                                st.gyro = Some(v);
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    Ok(_) => {
+                        std::thread::sleep(std::time::Duration::from_millis(50));
+                    }
+                    Err(e) if e.kind() == std::io::ErrorKind::Interrupted => continue,
+                    Err(_) => {
+                        // Hindari busy-loop jika driver mengembalikan error berulang.
+                        std::thread::sleep(std::time::Duration::from_millis(100));
                     }
                 }
             }
-            _ => break,
+        });
+}
+
+/// Pastikan single-owner reader untuk `acc` dan `gyro` aktif tepat **sekali per boot**.
+#[cfg(unix)]
+fn ensure_mtk_readers_started() -> bool {
+    static STARTED: OnceLock<bool> = OnceLock::new();
+    *STARTED.get_or_init(|| {
+        let has_acc = Path::new("/dev/m_acc_misc").exists();
+        let has_gyro = Path::new("/dev/m_gyro_misc").exists();
+        if !has_acc && !has_gyro {
+            return false;
         }
-    }
-    None
+        if has_acc {
+            spawn_blocking_reader(
+                "/dev/m_acc_misc",
+                "/sys/class/sensor/m_acc_misc",
+                "acc",
+                1000.0,
+                true,
+            );
+        }
+        if has_gyro {
+            spawn_blocking_reader(
+                "/dev/m_gyro_misc",
+                "/sys/class/sensor/m_gyro_misc",
+                "gyro",
+                1_000_000.0,
+                false,
+            );
+        }
+        true
+    })
 }
 
 #[cfg(unix)]
 pub fn read_mtk_misc_snapshot() -> Option<SensorSnapshot> {
-    let accel = read_mtk_misc_vec3("/dev/m_acc_misc", "/sys/class/sensor/m_acc_misc", "acc", 1000.0);
-    let gyro = read_mtk_misc_vec3(
-        "/dev/m_gyro_misc",
-        "/sys/class/sensor/m_gyro_misc",
-        "gyro",
-        1_000_000.0,
-    );
-    if accel.is_none() && gyro.is_none() {
+    if !ensure_mtk_readers_started() {
+        return None;
+    }
+    let st = *latest_state().lock().ok()?;
+    if st.accel.is_none() && st.gyro.is_none() {
         return None;
     }
     Some(SensorSnapshot {
-        accel,
-        gyro,
+        accel: st.accel,
+        gyro: st.gyro,
         mag: None,
         light_lux: None,
         proximity: None,
@@ -106,86 +162,24 @@ pub fn read_mtk_misc_snapshot() -> Option<SensorSnapshot> {
     None
 }
 
-#[cfg(unix)]
-fn drain_mtk_misc(file: &mut std::fs::File, scale: f32) -> Option<Vec3> {
-    use std::io::Read;
-    let mut buf = [0u8; 36 * 8];
-    let mut latest = None;
-    for _ in 0..8 {
-        match file.read(&mut buf) {
-            Ok(n) if n >= 24 => {
-                for chunk in buf[..n].chunks(36) {
-                    if chunk.len() >= 24 {
-                        if let Some([x, y, z]) = parse_mtk_sensor_event(chunk) {
-                            latest = Some(Vec3 {
-                                x: x as f32 / scale,
-                                y: y as f32 / scale,
-                                z: z as f32 / scale,
-                            });
-                        }
-                    }
-                }
-            }
-            _ => break,
-        }
-    }
-    latest
-}
-
-/// Stream kontinu accelerometer & gyroscope MediaTek dari `/dev/m_acc_misc` dan `/dev/m_gyro_misc`.
-/// Mengembalikan `false` jika node tidak ada atau tidak dapat dibuka.
+/// Stream kontinu accelerometer & gyroscope MediaTek dari cache single-owner reader.
+/// Mengembalikan `false` jika node tidak ada.
 #[cfg(unix)]
 pub fn stream_mtk_accel_gyro(
     rate_hz: u32,
     mut on_sample: impl FnMut(Option<Vec3>, Option<Vec3>) -> bool,
 ) -> bool {
-    use std::os::unix::fs::OpenOptionsExt;
     use std::time::Duration;
 
-    let has_acc = Path::new("/dev/m_acc_misc").exists();
-    let has_gyro = Path::new("/dev/m_gyro_misc").exists();
-    if !has_acc && !has_gyro {
+    if !ensure_mtk_readers_started() {
         return false;
     }
 
     let hz = rate_hz.clamp(10, 100);
-    let period_ns = 1_000_000_000u64 / hz as u64;
-
-    let mut acc_f = if has_acc {
-        ensure_mtk_sensor_enabled("/sys/class/sensor/m_acc_misc", "acc", period_ns);
-        fs::OpenOptions::new()
-            .read(true)
-            .custom_flags(0o4000 /* O_NONBLOCK */)
-            .open("/dev/m_acc_misc")
-            .ok()
-    } else {
-        None
-    };
-
-    let mut gyro_f = if has_gyro {
-        ensure_mtk_sensor_enabled("/sys/class/sensor/m_gyro_misc", "gyro", period_ns);
-        fs::OpenOptions::new()
-            .read(true)
-            .custom_flags(0o4000 /* O_NONBLOCK */)
-            .open("/dev/m_gyro_misc")
-            .ok()
-    } else {
-        None
-    };
-
-    if acc_f.is_none() && gyro_f.is_none() {
-        return false;
-    }
-
     let sleep_dur = Duration::from_millis((1000 / hz).clamp(10, 50) as u64);
     loop {
-        let accel = acc_f.as_mut().and_then(|f| drain_mtk_misc(f, 1000.0));
-        let gyro = gyro_f.as_mut().and_then(|f| drain_mtk_misc(f, 1_000_000.0));
-        if accel.is_some() || gyro.is_some() {
-            if !on_sample(accel, gyro) {
-                break;
-            }
-        } else if !on_sample(None, None) {
+        let st = latest_state().lock().map(|g| *g).unwrap_or_default();
+        if !on_sample(st.accel, st.gyro) {
             break;
         }
         std::thread::sleep(sleep_dur);
@@ -215,5 +209,10 @@ mod tests {
         assert_eq!(parse_mtk_sensor_event(&buf), Some([541, -596, 10190]));
         buf[9] = 1; // FLUSH_ACTION
         assert_eq!(parse_mtk_sensor_event(&buf), None);
+    }
+
+    #[test]
+    fn test_format_mtk_batch_param() {
+        assert_eq!(format_mtk_batch_param(20_000_000), "0,0,20000000,0");
     }
 }

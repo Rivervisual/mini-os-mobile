@@ -589,6 +589,14 @@ impl MiniOs {
     }
 
     /// App Android sedang di depan (sheet shell boleh menutupinya; app tetap hidup di belakang).
+    pub fn debug_screen_name(&self) -> String {
+        if let Some(a) = self.active_app {
+            format!("{:?}", a)
+        } else {
+            format!("Shell(p={:.2})", self.pager.value)
+        }
+    }
+
     pub fn is_android_app_foreground(&self) -> bool {
         !self.locked
             && !self.screen_off

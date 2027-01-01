@@ -55,9 +55,19 @@ pub fn start_interactive_ui(target_label: &'static str) -> Result<(u32, u32), St
         println!("[ui] tanpa /dev/fb0: berjalan lewat jalur GPU/DRM ({}x{})", panel_w, panel_h);
     }
     let nav_y = height as i32 - NAV_H;
-    let compositor = bind_compositor(width, height);
-    let input = input::Input::open(width, height, nav_y, compositor.as_ref().map(|c| c.seat()))
-        .map_err(|e| format!("thread sentuh: {e}"))?;
+    // Surface Android memakai resolusi panel fisik agar tajam 1:1 (tanpa mengubah kanvas UI 720p).
+    let app_w = panel_w.max(width);
+    let vp_h = height.saturating_sub((STATUS_H + NAV_H) as u32).max(200);
+    let app_h = ((vp_h as u64 * app_w as u64) / width.max(1) as u64) as u32;
+    let compositor = bind_compositor(app_w, app_h);
+    let input = input::Input::open(
+        width,
+        height,
+        nav_y,
+        (app_w, app_h),
+        compositor.as_ref().map(|c| c.seat()),
+    )
+    .map_err(|e| format!("thread sentuh: {e}"))?;
 
     // Opsi B: siapkan Rust IPC /run/dockdroid/ctl lalu mulai pre-boot DockDroid (0 ms delay, 0 Python).
     // Keep-warm aktif agar semua app Android respons instan tanpa freeze/thaw delay cgroup.
@@ -89,13 +99,12 @@ pub fn start_interactive_ui(target_label: &'static str) -> Result<(u32, u32), St
 }
 
 /// Compositor Wayland bawaan untuk app Android, di /run/user/0/wayland-1.
-fn bind_compositor(width: u32, height: u32) -> Option<EmbeddedCompositor> {
+fn bind_compositor(app_w: u32, app_h: u32) -> Option<EmbeddedCompositor> {
     let _ = std::fs::create_dir_all("/run/user/0/pulse");
     let _ = std::fs::OpenOptions::new().create(true).write(true).open("/run/user/0/pulse/native");
-    let vp_h = height.saturating_sub((STATUS_H + NAV_H) as u32).max(200);
-    match EmbeddedCompositor::bind("/run/user/0/wayland-1", width, vp_h) {
+    match EmbeddedCompositor::bind("/run/user/0/wayland-1", app_w, app_h) {
         Ok(c) => {
-            println!("[ui] Pure-Rust Wayland Compositor aktif di /run/user/0/wayland-1 ({}x{}, 0 Weston!).", width, vp_h);
+            println!("[ui] Pure-Rust Wayland Compositor aktif di /run/user/0/wayland-1 ({}x{}, 0 Weston!).", app_w, app_h);
             Some(c)
         }
         Err(e) => {

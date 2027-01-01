@@ -60,9 +60,8 @@ pub fn read_battery_detail() -> Option<BatteryDetail> {
             continue;
         }
         let raw_cap = read_str(base.join("capacity"))
-            .and_then(|s| s.parse::<u8>().ok())
-            .unwrap_or(0)
-            .min(100);
+            .and_then(|s| parse_capacity_pct(&s))
+            .unwrap_or(0);
         let capacity_pct = if raw_cap > 0 {
             raw_cap
         } else {
@@ -202,6 +201,17 @@ fn fallback_capacity_pct(base: &Path) -> u8 {
     0
 }
 
+/// Parse `/sys/class/power_supply/*/capacity`; nilai negatif (mis. `-1` MTK tanpa `fuelgauged`)
+/// atau tidak valid mengembalikan `None` agar pemanggil jatuh ke `fallback_capacity_pct()`.
+pub fn parse_capacity_pct(raw: &str) -> Option<u8> {
+    let v = raw.trim().parse::<i32>().ok()?;
+    if v <= 0 {
+        None
+    } else {
+        Some(v.min(100) as u8)
+    }
+}
+
 /// Hitung persen baterai dari `bms/capacity_raw` (0.01%) atau rasio `charge_counter / charge_full`.
 pub fn compute_fallback_pct(bms_capacity_raw: u64, charge_counter: u64, charge_full: u64) -> u8 {
     if bms_capacity_raw > 0 && bms_capacity_raw <= 10_000 {
@@ -252,5 +262,13 @@ mod tests {
         assert_eq!(compute_fallback_pct(0, 137_250, 4_197_000), 3);
         assert_eq!(compute_fallback_pct(0, 0, 0), 0);
         assert_eq!(compute_fallback_pct(10_000, 0, 0), 100);
+    }
+
+    #[test]
+    fn test_parse_capacity_mtk_negative() {
+        assert_eq!(parse_capacity_pct("-1"), None);
+        assert_eq!(parse_capacity_pct("0"), None);
+        assert_eq!(parse_capacity_pct("83\n"), Some(83));
+        assert_eq!(parse_capacity_pct("105"), Some(100));
     }
 }

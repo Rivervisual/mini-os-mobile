@@ -14,6 +14,6 @@ case "$BACKEND" in
 esac
 FLAGS="--target=aarch64-linux-android33 -O2 -Wall -Wextra -Wno-unused-parameter -s"
 mkdir -p out
-"$CC" $FLAGS main.c anim.c gpu.c scene.c fsr_pass.c bench3d.c "$DISP_SRC" ipc.c -ldl -llog -lm -o out/compositor
+"$CC" $FLAGS main.c anim.c gpu.c scene.c fsr_pass.c app_gpu.c bench3d.c "$DISP_SRC" ipc.c -ldl -llog -lm -o out/compositor
 "$CC" $FLAGS envd.c -ldl -o out/envd
 echo "$BACKEND" > out/backend.txt

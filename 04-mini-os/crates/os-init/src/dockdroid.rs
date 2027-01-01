@@ -50,6 +50,10 @@ pub fn init_ctl_server() {
     match UnixListener::bind(CTL_SOCK) {
         Ok(l) => {
             let _ = l.set_nonblocking(true);
+            {
+                use std::os::unix::fs::PermissionsExt;
+                let _ = std::fs::set_permissions(CTL_SOCK, std::fs::Permissions::from_mode(0o660));
+            }
             if let Ok(mut guard) = CTL_LISTENER.lock() {
                 *guard = Some(l);
             }
@@ -63,7 +67,7 @@ pub fn init_ctl_server() {
             let _ = l.set_nonblocking(true);
             {
                 use std::os::unix::fs::PermissionsExt;
-                let _ = std::fs::set_permissions(NOTIF_SOCK, std::fs::Permissions::from_mode(0o666));
+                let _ = std::fs::set_permissions(NOTIF_SOCK, std::fs::Permissions::from_mode(0o660));
             }
             if let Ok(mut guard) = NOTIF_LISTENER.lock() {
                 *guard = Some(l);

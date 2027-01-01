@@ -673,14 +673,21 @@ fn overlay_has_egl(dir: &Path, egl: Option<&str>) -> bool {
         return false;
     }
     if let Some(name) = egl.filter(|s| !s.is_empty()) {
-        let so = format!("libEGL_{name}.so");
-        return dir.join("lib64/egl").join(&so).exists() || dir.join("lib/egl").join(&so).exists();
+        for prefix in ["libEGL_", "libGLES_"] {
+            let so = format!("{prefix}{name}.so");
+            if dir.join("lib64/egl").join(&so).exists() || dir.join("lib/egl").join(&so).exists() {
+                return true;
+            }
+        }
+        return false;
     }
     for sub in ["lib64/egl", "lib/egl"] {
         if let Ok(entries) = fs::read_dir(dir.join(sub)) {
             for entry in entries.flatten() {
                 if let Some(name) = entry.file_name().to_str() {
-                    if name.starts_with("libEGL_") && name.ends_with(".so") {
+                    if (name.starts_with("libEGL_") || name.starts_with("libGLES_"))
+                        && name.ends_with(".so")
+                    {
                         return true;
                     }
                 }

@@ -1,5 +1,6 @@
 // Menjalankan daftar gambar os-ui (crates/mini-gfx) di GPU. Lapisan disimpan di tekstur
 // dan hanya digambar ulang bila isinya berubah.
+#include <math.h>
 #include <time.h>
 #include "common.h"
 #include "gl.h"
@@ -31,35 +32,51 @@ static const char *FS =
     "precision highp float;\n"
     "precision highp int;\n"
     "uniform vec4 rect, part, color, bottom, accent, radii, bcolor;\n"
-    "uniform int opaque, grad_mode;\n"
+    "uniform int opaque, grad_mode, is_layer;\n"
     "in vec2 local;\n"
     "uniform float radius, border_w, blur, parallax, orbs;\n"
     "uniform int mode;\n"
     "uniform sampler2D tex;\n"
     "uniform vec2 screen;\n"
+    "uniform float ui_scale;\n"
     "out vec4 o;\n"
-    "float sd_round_box(vec2 p, vec2 b, vec4 r) {\n"
+    "float sd_round_box(vec2 p, vec2 b, vec4 r, int sq) {\n"
     "  // r = (tl, tr, br, bl); p berpusat di tengah kotak, y+ ke bawah.\n"
     "  vec2 s = step(0.0, p);\n"
     "  float rad = mix(mix(r.x, r.y, s.x), mix(r.w, r.z, s.x), s.y);\n"
     "  rad = clamp(rad, 0.0, min(b.x, b.y));\n"
     "  vec2 q = abs(p) - b + rad;\n"
-    "  return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - rad;\n"
+    "  vec2 mq = max(q, 0.0);\n"
+    "  float corner_d;\n"
+    "  if (sq == 4) {\n"
+    "    vec2 q2 = mq * mq;\n"
+    "    vec2 q4 = q2 * q2;\n"
+    "    corner_d = sqrt(sqrt(q4.x + q4.y));\n"
+    "  } else if (sq > 2) {\n"
+    "    float n = float(sq);\n"
+    "    corner_d = pow(pow(mq.x, n) + pow(mq.y, n), 1.0 / n);\n"
+    "  } else {\n"
+    "    corner_d = length(mq);\n"
+    "  }\n"
+    "  return corner_d + min(max(q.x, q.y), 0.0) - rad;\n"
     "}\n"
     "void main(){\n"
-    "  vec2 p = floor(gl_FragCoord.xy);\n"
-    "  if (mode == 5) { o = texelFetch(tex, ivec2(p), 0); return; }\n"
+    "  vec2 fp = gl_FragCoord.xy / max(ui_scale, 0.001);\n"
+    "  vec2 p = floor(fp);\n"
+    "  if (mode == 5) { o = texelFetch(tex, ivec2(floor(gl_FragCoord.xy)), 0); return; }\n"
     "  if (mode == 6) {\n" // OP_BOX: 4 sudut + solid/gradient + border tebal dalam 1 pass
+    "    int gm = grad_mode & 255;\n"
+    "    int sq = (grad_mode >> 8) & 255;\n"
     "    vec2 half_sz = rect.zw * 0.5;\n"
-    "    vec2 lp = (gl_FragCoord.xy) - (rect.xy + half_sz);\n"
-    "    float d = sd_round_box(lp, half_sz, radii);\n"
-    "    float cov = clamp(0.5 - d, 0.0, 1.0);\n"
+    "    vec2 lp = fp - (rect.xy + half_sz);\n"
+    "    float d = sd_round_box(lp, half_sz, radii, sq);\n"
+    "    float cov = clamp(0.5 - d * ui_scale, 0.0, 1.0);\n"
     "    if (cov <= 0.0) discard;\n"
-    "    vec2 uv = clamp((gl_FragCoord.xy - rect.xy) / max(rect.zw, vec2(1.0)), 0.0, 1.0);\n"
-    "    float t = grad_mode == 1 ? uv.x : (grad_mode == 2 ? uv.y : 0.0);\n"
+    "    vec2 uv = clamp((fp - rect.xy) / max(rect.zw, vec2(1.0)), 0.0, 1.0);\n"
+    "    float t = gm == 1 ? uv.x : (gm == 2 ? uv.y : 0.0);\n"
     "    vec4 fill = vec4(mix(color.rgb, bottom.rgb, t), color.a);\n"
     "    if (border_w > 0.0) {\n"
-    "      float inner = clamp(0.5 - (d + border_w), 0.0, 1.0);\n"
+    "      float inner = clamp(0.5 - (d + border_w) * ui_scale, 0.0, 1.0);\n"
     "      float ring = clamp(cov - inner, 0.0, 1.0);\n"
     "      vec3 rgb = mix(fill.rgb, bcolor.rgb, ring);\n"
     "      float a = max(fill.a * inner, bcolor.a * ring) * (ring > 0.0 && fill.a <= 0.0 ? 1.0 : cov);\n"
@@ -71,23 +88,24 @@ static const char *FS =
     "  } else if (mode == 7) {\n" // OP_SHADOW: drop-shadow analitik SDF
     "    vec2 bsz = max(rect.zw - 2.0 * blur, vec2(1.0));\n"
     "    vec2 half_sz = bsz * 0.5;\n"
-    "    vec2 lp = gl_FragCoord.xy - (rect.xy + rect.zw * 0.5);\n"
-    "    float d = sd_round_box(lp, half_sz, radii);\n"
+    "    vec2 lp = fp - (rect.xy + rect.zw * 0.5);\n"
+    "    float d = sd_round_box(lp, half_sz, radii, 0);\n"
     "    float a = 1.0 - smoothstep(-0.5, max(blur, 1.0), d);\n"
     "    if (a <= 0.0) discard;\n"
     "    o = vec4(color.rgb, color.a * a * a);\n"
     "  } else if (mode == 0) {\n" // kotak membulat: hanya sudut yang dihaluskan
-    "    vec2 l = p - rect.xy + 0.5;\n"
+    "    vec2 l = fp - rect.xy;\n"
     "    vec2 q = max(vec2(radius) - min(l, rect.zw - l), 0.0);\n"
-    "    float a = q.x > 0.0 && q.y > 0.0 ? clamp((0.75 - length(q) + radius) / 1.5, 0.0, 1.0) : 1.0;\n"
+    "    float a = q.x > 0.0 && q.y > 0.0 ? clamp(0.5 - (length(q) - radius) * ui_scale, 0.0, 1.0) : 1.0;\n"
     "    o = vec4(color.rgb, color.a * a);\n"
     "  } else if (mode == 4) {\n" // lapisan atau gambar, sudut membulat
     "    vec2 q = max(vec2(radius) - min(local, part.zw - local), 0.0);\n"
     "    if (q.x > 0.0 && q.y > 0.0 && length(q) > radius) discard;\n"
-    "    vec4 t = texture(tex, (part.xy + local) / vec2(textureSize(tex, 0)));\n"
+    "    vec2 uv = is_layer == 1 ? (part.xy + local) / screen : (part.xy + local) / vec2(textureSize(tex, 0));\n"
+    "    vec4 t = texture(tex, uv);\n"
     "    o = vec4(t.rgb, (opaque == 1 ? 1.0 : t.a) * color.a);\n"
     "  } else if (mode == 3) {\n" // garis tepi 1 px
-    "    vec2 l = p - rect.xy + 0.5;\n"
+    "    vec2 l = fp - rect.xy;\n"
     "    vec2 q = max(vec2(radius) - min(l, rect.zw - l), 0.0);\n"
     "    float d = q.x > 0.0 && q.y > 0.0 ? radius - length(q) : min(min(l.x, rect.z - l.x), min(l.y, rect.w - l.y));\n"
     "    if (d < 0.0 || d >= 1.0) discard;\n"
@@ -95,9 +113,9 @@ static const char *FS =
     "  } else if (mode == 1) {\n" // bentuk dari mask alpha (huruf, ikon)
     "    o = vec4(color.rgb, color.a * texelFetch(tex, ivec2(p - rect.xy + part.xy), 0).r);\n"
     "  } else {\n" // latar: gradasi + dua cahaya aurora, rumus sama dengan canvas.rs
-    "    vec3 c = mix(color.rgb, bottom.rgb, p.y / screen.y);\n"
-    "    vec2 d1 = p - screen * vec2(0.78, 0.22) - vec2(parallax * 0.14, 0.0);\n"
-    "    vec2 d2 = p - screen * vec2(0.22, 0.76) - vec2(parallax * 0.08, 0.0);\n"
+    "    vec3 c = mix(color.rgb, bottom.rgb, fp.y / screen.y);\n"
+    "    vec2 d1 = fp - screen * vec2(0.78, 0.22) - vec2(parallax * 0.14, 0.0);\n"
+    "    vec2 d2 = fp - screen * vec2(0.22, 0.76) - vec2(parallax * 0.08, 0.0);\n"
     "    float r1 = pow(screen.x * 0.62, 2.0), r2 = pow(screen.x * 0.58, 2.0);\n"
     "    c = mix(c, accent.rgb, orbs * max(r1 - dot(d1, d1), 0.0) / r1 * 48.0 / 256.0);\n"
     "    c = mix(c, vec3(14.0, 116.0, 210.0) / 255.0, orbs * max(r2 - dot(d2, d2), 0.0) / r2 * 28.0 / 256.0);\n"
@@ -142,7 +160,10 @@ typedef struct {
 } batch_vert;
 
 static screen size;
+static float ui_scale = 1.0f;
 static int new_textures, new_layers;
+static int diag_ncmd, diag_ndraw, diag_nblur, diag_nfbo;
+static int diag_nbox, diag_nmask, diag_nshadow, diag_nquad;
 static long texture_bytes, tex_time_us, layer_time_us, draw_time_us;
 
 void scene_stats(int *textures, long *bytes, int *layers) {
@@ -154,13 +175,29 @@ void scene_timings(long *tex_us, long *layer_us, long *draw_us) {
     *tex_us = tex_time_us, *layer_us = layer_time_us, *draw_us = draw_time_us;
     tex_time_us = layer_time_us = draw_time_us = 0;
 }
+
+void scene_diag(int *ncmd, int *ndraw, int *nblur, int *nfbo) {
+    *ncmd = diag_ncmd;
+    *ndraw = diag_ndraw;
+    *nblur = diag_nblur;
+    *nfbo = diag_nfbo;
+    diag_ncmd = diag_ndraw = diag_nblur = diag_nfbo = 0;
+}
+
+void scene_op_diag(int *nbox, int *nmask, int *nshadow, int *nquad) {
+    *nbox = diag_nbox;
+    *nmask = diag_nmask;
+    *nshadow = diag_nshadow;
+    *nquad = diag_nquad;
+    diag_nbox = diag_nmask = diag_nshadow = diag_nquad = 0;
+}
 static struct {
     GLuint prog, batch_prog, batch_vbo;
     int batch_screen;
     int batch_count;
     GLuint batch_tex;
     batch_vert batch[BATCH_MAX * 6];
-    int rect, part, corner, screen, opaque, color, bottom, accent, radii, bcolor, border_w, blur, grad_mode, radius, parallax, orbs, mode;
+    int rect, part, corner, screen, ui_scale, opaque, grad_mode, is_layer, color, bottom, accent, radii, bcolor, border_w, blur, radius, parallax, orbs, mode;
     GLuint tex[MAX_TEX];
     GLuint layer_tex[MAX_LAYER], layer_fbo[MAX_LAYER];
     uint64_t layer_hash[MAX_LAYER];
@@ -187,12 +224,34 @@ static void batch_flush(void) {
     p_glVertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE, sizeof(batch_vert), (const void *)8);
     p_glVertexAttribPointer(2, 4, GL_FLOAT, GL_FALSE, sizeof(batch_vert), (const void *)16);
     p_glDrawArrays(GL_TRIANGLES, 0, verts);
+    diag_ndraw++;
     p_glDisableVertexAttribArray(0);
     p_glDisableVertexAttribArray(1);
     p_glDisableVertexAttribArray(2);
     p_glBindBuffer(GL_ARRAY_BUFFER, 0);
     p_glUseProgram(g.prog);
     g.batch_count = 0;
+}
+
+static void batch_push_solid(float x, float y, float w, float h, int32_t rgb, int alpha) {
+    if (w <= 0.f || h <= 0.f || alpha <= 0) return;
+    if (g.batch_count && g.batch_tex != g.atlas) batch_flush();
+    if (g.batch_count >= BATCH_MAX) batch_flush();
+    g.batch_tex = g.atlas;
+    float r = ((rgb >> 16) & 255) / 255.f;
+    float gr = ((rgb >> 8) & 255) / 255.f;
+    float b = (rgb & 255) / 255.f;
+    float a = (alpha > 255 ? 255 : alpha) / 255.f;
+    float x0 = x, y0 = y, x1 = x + w, y1 = y + h;
+    float u = 0.5f, v = 0.5f;
+    batch_vert *q = &g.batch[g.batch_count * 6];
+    q[0] = (batch_vert){x0, y0, u, v, r, gr, b, a};
+    q[1] = (batch_vert){x1, y0, u, v, r, gr, b, a};
+    q[2] = (batch_vert){x0, y1, u, v, r, gr, b, a};
+    q[3] = (batch_vert){x1, y0, u, v, r, gr, b, a};
+    q[4] = (batch_vert){x1, y1, u, v, r, gr, b, a};
+    q[5] = (batch_vert){x0, y1, u, v, r, gr, b, a};
+    g.batch_count++;
 }
 
 static void batch_push_mask(GLuint tex, float x, float y, float w, float h, float sx, float sy, int32_t rgb, int alpha) {
@@ -243,6 +302,7 @@ static GLuint new_texture(int filter) {
 
 void scene_open(screen s) {
     size = s;
+    ui_scale = (s.w > 0 && s.panel_w > 0) ? (float)s.panel_w / (float)s.w : 1.0f;
     GLuint prog = p_glCreateProgram();
     const char *src[] = {VS, FS};
     for (int i = 0; i < 2; i++) {
@@ -267,7 +327,9 @@ void scene_open(screen s) {
     LOC(part);
     LOC(corner);
     LOC(screen);
+    LOC(ui_scale);
     LOC(opaque);
+    LOC(is_layer);
     LOC(color);
     LOC(bottom);
     LOC(accent);
@@ -281,6 +343,7 @@ void scene_open(screen s) {
     LOC(orbs);
     LOC(mode);
     p_glUniform2f(g.screen, s.w, s.h);
+    p_glUniform1f(g.ui_scale, ui_scale);
     // Shader batch untuk deretan OP_MASK (huruf & ikon di atlas).
     GLuint bprog = p_glCreateProgram();
     const char *bsrc[] = {BATCH_VS, BATCH_FS};
@@ -308,7 +371,7 @@ void scene_open(screen s) {
     p_glBufferData(GL_ARRAY_BUFFER, (GLsizeiptr)sizeof(g.batch), 0, GL_STREAM_DRAW);
     p_glBindBuffer(GL_ARRAY_BUFFER, 0);
     p_glUseProgram(g.prog);
-    p_glViewport(0, 0, s.w, s.h);
+    p_glViewport(0, 0, s.panel_w, s.panel_h);
     p_glClearColor(0, 0, 0, 1);
     p_glDisable(GL_SCISSOR_TEST);
     p_glEnable(GL_BLEND);
@@ -316,6 +379,12 @@ void scene_open(screen s) {
     p_glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
     g.atlas = new_texture(GL_NEAREST);
     p_glTexImage2D(GL_TEXTURE_2D, 0, GL_R8, ATLAS, ATLAS, 0, GL_RED, GL_UNSIGNED_BYTE, 0);
+    // Reserve (0,0) = 255 (1x1 putih) untuk batching solid flat OP_BOX bersama glyph/mask.
+    uint8_t white = 255;
+    p_glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, 1, 1, GL_RED, GL_UNSIGNED_BYTE, &white);
+    g.shelf_x = 2;
+    g.shelf_y = 0;
+    g.shelf_h = 2;
 }
 
 static void color_at(int loc, int32_t rgb, int alpha) {
@@ -333,7 +402,7 @@ static void background(const int32_t *a, GLuint target) {
     static int32_t have[5];
     if (!fbo) {
         tex = new_texture(GL_NEAREST);
-        p_glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, size.w, size.h, 0, GL_RGBA, GL_UNSIGNED_BYTE, 0);
+        p_glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, size.panel_w, size.panel_h, 0, GL_RGBA, GL_UNSIGNED_BYTE, 0);
         p_glGenFramebuffers(1, &fbo);
         p_glBindFramebuffer(GL_FRAMEBUFFER, fbo);
         p_glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, tex, 0);
@@ -343,6 +412,7 @@ static void background(const int32_t *a, GLuint target) {
     if (memcmp(have, a, sizeof have)) {
         memcpy(have, a, sizeof have);
         p_glBindFramebuffer(GL_FRAMEBUFFER, fbo);
+        diag_nfbo++;
         p_glUniform1i(g.mode, 2);
         color_at(g.color, a[0], 255);
         color_at(g.bottom, a[1], 255);
@@ -350,12 +420,16 @@ static void background(const int32_t *a, GLuint target) {
         p_glUniform1f(g.parallax, (float)a[3]);
         p_glUniform1f(g.orbs, (float)a[4]);
         p_glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
+        diag_ndraw++;
+        diag_nblur++;
     }
     p_glBindFramebuffer(GL_FRAMEBUFFER, target);
+    diag_nfbo++;
     p_glDisable(GL_BLEND);
     p_glUniform1i(g.mode, 5);
     p_glBindTexture(GL_TEXTURE_2D, tex);
     p_glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
+    diag_ndraw++;
     p_glEnable(GL_BLEND);
 }
 
@@ -391,7 +465,7 @@ void scene_draw(const uint8_t *b, size_t len, uint32_t target) {
     int clip_depth = 0;
     // Pastikan state GL selalu milik scene_draw (mencegah pembajakan shader oleh fsr_pass).
     p_glUseProgram(g.prog);
-    p_glViewport(0, 0, size.w, size.h);
+    p_glViewport(0, 0, size.panel_w, size.panel_h);
     p_glEnable(GL_BLEND);
     p_glBlendFuncSeparate(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA, GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
     p_glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
@@ -404,6 +478,7 @@ void scene_draw(const uint8_t *b, size_t len, uint32_t target) {
     size_t i = 0;
     while (i < len) {
         uint8_t op = b[i++];
+        diag_ncmd++;
         int32_t a[21];
         if (op == 0 || op > OP_SHADOW || i + 4 * ARGS[op] > len) die("daftar gambar rusak", op);
         memcpy(a, b + i, 4 * ARGS[op]);
@@ -433,10 +508,12 @@ void scene_draw(const uint8_t *b, size_t len, uint32_t target) {
             }
             if (clip_depth > 0) {
                 int *cr = clip_stack[clip_depth - 1];
-                int cw = cr[2] > cr[0] ? cr[2] - cr[0] : 0;
-                int ch = cr[3] > cr[1] ? cr[3] - cr[1] : 0;
+                GLint sx0 = (GLint)floorf((float)cr[0] * ui_scale);
+                GLint sy0 = (GLint)floorf((float)cr[1] * ui_scale);
+                GLint sx1 = (GLint)ceilf((float)cr[2] * ui_scale);
+                GLint sy1 = (GLint)ceilf((float)cr[3] * ui_scale);
                 p_glEnable(GL_SCISSOR_TEST);
-                p_glScissor(cr[0], cr[1], cw, ch);
+                p_glScissor(sx0, sy0, (GLsizei)(sx1 > sx0 ? sx1 - sx0 : 0), (GLsizei)(sy1 > sy0 ? sy1 - sy0 : 0));
             } else {
                 p_glDisable(GL_SCISSOR_TEST);
             }
@@ -493,7 +570,7 @@ void scene_draw(const uint8_t *b, size_t len, uint32_t target) {
             }
             if (!g.layer_fbo[k]) {
                 g.layer_tex[k] = new_texture(GL_LINEAR);
-                p_glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, size.w, size.h, 0, GL_RGBA, GL_UNSIGNED_BYTE, 0);
+                p_glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, size.panel_w, size.panel_h, 0, GL_RGBA, GL_UNSIGNED_BYTE, 0);
                 p_glBindTexture(GL_TEXTURE_2D, 0);
                 p_glFinish();
                 p_glGenFramebuffers(1, &g.layer_fbo[k]);
@@ -503,6 +580,7 @@ void scene_draw(const uint8_t *b, size_t len, uint32_t target) {
             stack[++depth] = g.layer_fbo[k];
             layer_start[depth] = phase_us();
             p_glBindFramebuffer(GL_FRAMEBUFFER, stack[depth]);
+            diag_nfbo++;
             p_glClear(GL_COLOR_BUFFER_BIT);
             continue;
         }
@@ -516,14 +594,44 @@ void scene_draw(const uint8_t *b, size_t len, uint32_t target) {
         }
         if (!target && !depth && !gpu_is_no_ahb()) continue; // di luar lapisan, tidak ada yang digambar
         if (op == OP_MASK) {
+            if (a[2] <= 0 || a[3] <= 0) continue;
+            if (a[0] + a[2] <= 0 || a[0] >= size.w || a[1] + a[3] <= 0 || a[1] >= size.h) continue;
             if (a[4] < 0 || a[4] >= MAX_TEX) continue;
             int packed = g.glyph[a[4]].w;
             if (!packed && !g.tex[a[4]]) continue;
             GLuint tex = packed ? g.atlas : g.tex[a[4]];
             float sx = packed ? (float)g.glyph[a[4]].x : 0.f;
             float sy = packed ? (float)g.glyph[a[4]].y : 0.f;
+            diag_nmask++;
             batch_push_mask(tex, (float)a[0], (float)a[1], (float)a[2], (float)a[3], sx, sy, a[5], a[6]);
             continue;
+        }
+        // Viewport culling + batching solid flat OP_BOX ke g.batch (1 draw call untuk 256 kotak!).
+        if (op == OP_BOX) {
+            if (a[2] <= 0 || a[3] <= 0) continue;
+            if (a[0] + a[2] <= 0 || a[0] >= size.w || a[1] + a[3] <= 0 || a[1] >= size.h) continue;
+            int gm = a[13] & 255;
+            if (gm == 0 && a[11] == 0 && a[4] == 0 && a[5] == 0 && a[6] == 0 && a[7] == 0) {
+                batch_push_solid((float)a[0], (float)a[1], (float)a[2], (float)a[3], a[8], a[10]);
+                continue;
+            }
+            diag_nbox++;
+        }
+        if (op == OP_SHADOW) {
+            int pad = a[8] > 1 ? a[8] : 1;
+            if (a[0] + a[2] + pad <= 0 || a[0] - pad >= size.w || a[1] + a[3] + pad <= 0 || a[1] - pad >= size.h) continue;
+            diag_nshadow++;
+        }
+        if (op == OP_RRECT) {
+            if (a[2] <= 0 || a[3] <= 0) continue;
+            if (a[0] + a[2] <= 0 || a[0] >= size.w || a[1] + a[3] <= 0 || a[1] >= size.h) continue;
+            if (a[4] <= 0) {
+                batch_push_solid((float)a[0], (float)a[1], (float)a[2], (float)a[3], a[5], a[6]);
+                continue;
+            }
+        }
+        if (op == OP_QUAD) {
+            diag_nquad++;
         }
         batch_flush();
         if (op == OP_HOLE) { // lubang: isi di bawahnya dikalikan (1 - alpha)
@@ -532,8 +640,7 @@ void scene_draw(const uint8_t *b, size_t len, uint32_t target) {
             p_glUniform1f(g.radius, 0);
             p_glUniform4f(g.rect, a[0], a[1], a[2], a[3]);
             color_at(g.color, 0, a[4]);
-            fprintf(stderr, "[draw]\n"); fflush(stderr);
-        p_glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
+            p_glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
             p_glBlendFuncSeparate(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA, GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
             continue;
         }
@@ -547,6 +654,7 @@ void scene_draw(const uint8_t *b, size_t len, uint32_t target) {
             float corner[12];
             memcpy(corner, a + 6, sizeof corner);
             p_glUniform1i(g.mode, 4);
+            p_glUniform1i(g.is_layer, a[0] == 0 ? 1 : 0);
             p_glBindTexture(GL_TEXTURE_2D, t);
             p_glUniform4f(g.part, a[2], a[3], a[4], a[5]);
             p_glUniform3fv(g.corner, 4, corner);
@@ -565,14 +673,15 @@ void scene_draw(const uint8_t *b, size_t len, uint32_t target) {
         } else if (op == OP_BOX) {
             p_glUniform4f(g.rect, a[0], a[1], a[2], a[3]);
             p_glUniform4f(g.radii, a[4], a[5], a[6], a[7]);
+            int gm = a[13] & 255;
             // grad_mode == 3: border-only (fill transparan, border memakai alpha a[10]).
-            color_at(g.color, a[8], a[13] == 3 ? 0 : a[10]);
-            color_at(g.bottom, a[9], a[13] == 3 ? 0 : a[10]);
+            color_at(g.color, a[8], gm == 3 ? 0 : a[10]);
+            color_at(g.bottom, a[9], gm == 3 ? 0 : a[10]);
             p_glUniform1f(g.border_w, (float)a[11]);
             color_at(g.bcolor, a[12], a[10]);
             p_glUniform1i(g.grad_mode, a[13]);
             p_glUniform1i(g.mode, 6);
-            if (a[10] >= 255 && a[11] == 0 && a[13] != 3 && a[4] == 0 && a[5] == 0 && a[6] == 0 && a[7] == 0) p_glDisable(GL_BLEND);
+            if (a[10] >= 255 && a[11] == 0 && gm != 3 && a[4] == 0 && a[5] == 0 && a[6] == 0 && a[7] == 0) p_glDisable(GL_BLEND);
         } else if (op == OP_SHADOW) {
             int pad = a[8] > 1 ? a[8] : 1;
             p_glUniform4f(g.rect, a[0] - pad, a[1] - pad, a[2] + pad * 2, a[3] + pad * 2);
@@ -589,6 +698,7 @@ void scene_draw(const uint8_t *b, size_t len, uint32_t target) {
             if (op == OP_RRECT && a[4] <= 0 && a[6] >= 255) p_glDisable(GL_BLEND);
         }
         p_glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
+        diag_ndraw++;
         p_glEnable(GL_BLEND);
     }
     batch_flush();

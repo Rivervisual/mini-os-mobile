@@ -15,7 +15,7 @@
     X(glCompileShader) X(glCreateProgram) X(glAttachShader) X(glLinkProgram) X(glGetProgramiv) \
     X(glGetProgramInfoLog) X(glUseProgram) X(glGetUniformLocation) X(glBlendFuncSeparate) X(glPixelStorei) \
     X(glUniform2f) X(glUniform4f) X(glUniform1f) X(glUniform1i) X(glUniform3fv) X(glDrawArrays) \
-    X(glScissor) X(glReadPixels) X(glBlendFunc) X(glTexSubImage2D) X(glBindTexture) X(glGenTextures) X(glTexImage2D) X(glTexParameteri) X(glFramebufferTexture2D)
+    X(glScissor) X(glReadPixels) X(glBlendFunc) X(glBlitFramebuffer) X(glTexSubImage2D) X(glBindTexture) X(glGenTextures) X(glTexImage2D) X(glTexParameteri) X(glFramebufferTexture2D)
 
 #define DECLARE(n) extern __typeof__(&n) p_##n;
 GL_FUNCS(DECLARE)

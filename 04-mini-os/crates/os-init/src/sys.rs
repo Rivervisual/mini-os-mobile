@@ -16,6 +16,9 @@ const LINUX_REBOOT_MAGIC2: c_long = 0x2812_1969;
 const SYS_REBOOT: c_long = 142; // aarch64 __NR_reboot
 const SYS_FINIT_MODULE: c_long = 273; // aarch64 __NR_finit_module
 const MS_RDONLY: c_ulong = 1;
+const MS_NOSUID: c_ulong = 2;
+const MS_NODEV: c_ulong = 4;
+const MS_REMOUNT: c_ulong = 32;
 const S_IFCHR: u32 = 0o020000;
 const S_IFBLK: u32 = 0o060000;
 
@@ -37,14 +40,14 @@ extern "C" {
 /// Mount filesystem virtual Linux (/proc, /sys, /dev, /tmp, /run).
 pub fn mount_essential_filesystems() {
     let mounts = [
-        ("proc", "/proc", "proc"),
-        ("sysfs", "/sys", "sysfs"),
-        ("devtmpfs", "/dev", "devtmpfs"),
-        ("tmpfs", "/tmp", "tmpfs"),
-        ("tmpfs", "/run", "tmpfs"),
+        ("proc", "/proc", "proc", 0),
+        ("sysfs", "/sys", "sysfs", 0),
+        ("devtmpfs", "/dev", "devtmpfs", 0),
+        ("tmpfs", "/tmp", "tmpfs", MS_NOSUID | MS_NODEV),
+        ("tmpfs", "/run", "tmpfs", MS_NOSUID | MS_NODEV),
     ];
 
-    for (src, target, fstype) in mounts {
+    for (src, target, fstype, flags) in mounts {
         if let Err(e) = fs::create_dir_all(target) {
             println!("[init] Gagal buat direktori {}: {}", target, e);
             continue;
@@ -57,13 +60,24 @@ pub fn mount_essential_filesystems() {
                 c_src.as_ptr(),
                 c_target.as_ptr(),
                 c_fstype.as_ptr(),
-                0,
+                flags,
                 ptr::null(),
             )
         };
         if rc != 0 {
             let err = io::Error::last_os_error();
-            if err.raw_os_error() != Some(16) {
+            if err.raw_os_error() == Some(16) && flags != 0 {
+                // Sudah ter-mount oleh init ramdisk: remount untuk menerapkan flag keamanan.
+                let _ = unsafe {
+                    mount(
+                        c_src.as_ptr(),
+                        c_target.as_ptr(),
+                        c_fstype.as_ptr(),
+                        MS_REMOUNT | flags,
+                        ptr::null(),
+                    )
+                };
+            } else if err.raw_os_error() != Some(16) {
                 println!("[init] Mount {} -> {} gagal: {}", src, target, err);
                 if target == "/dev" {
                     populate_dev_from_sysfs();
@@ -72,6 +86,21 @@ pub fn mount_essential_filesystems() {
         } else if target == "/dev" {
             println!("[init] devtmpfs aktif di /dev (mknod manual dilewati).");
         }
+    }
+
+    apply_security_sysctls();
+}
+
+/// Terapkan sysctl hardening eksternal (Owner-Sovereign: kptr_restrict/dmesg_restrict tidak dikunci).
+fn apply_security_sysctls() {
+    let entries = [
+        ("/proc/sys/kernel/unprivileged_bpf_disabled", "1\n"),
+        ("/proc/sys/fs/protected_symlinks", "1\n"),
+        ("/proc/sys/fs/protected_hardlinks", "1\n"),
+        ("/proc/sys/net/ipv4/conf/all/rp_filter", "1\n"),
+    ];
+    for (path, val) in entries {
+        let _ = fs::write(path, val);
     }
 }
 

@@ -160,7 +160,7 @@ impl Session {
         let fg = view != View::Shell;
         let covered = view == View::AppCovered;
         // Dengan GPU, app tetap jadi bidang sendiri walau tirai atau gestur ada di atasnya.
-        if fg && gpu.ready() && gpu.app_ok() && comp.single_dma_frame().is_some() {
+        if fg && gpu.ready() && gpu.app_ok() && comp.single_present_frame().is_some() {
             os.android_fb_valid = true;
             os.clear_android_launching();
             self.bb_newer = false;

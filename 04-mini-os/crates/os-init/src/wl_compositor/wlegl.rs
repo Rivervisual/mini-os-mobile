@@ -81,17 +81,45 @@ impl Client {
             return;
         }
         let size = stride * height as usize;
-        let fd = unsafe { libc_dup(h.fds[0]) };
-        if fd < 0 {
-            return;
-        }
-        let mapped = unsafe { mmap(ptr::null_mut(), size, PROT_READ, MAP_SHARED, fd, 0) };
-        if mapped == (-1isize as *mut c_void) {
-            println!("[wl-comp] wlegl: mmap gagal: {}", std::io::Error::last_os_error());
+        // MediaTek gralloc.mt6785 mengirim beberapa FD (metadata/share_fd/ion); cari FD pertama
+        // yang benar-benar dapat di-mmap sebesar `stride * height` (sama seperti gpu.c).
+        let mut chosen = None;
+        for (idx, &raw_fd) in h.fds.iter().enumerate() {
+            let fd = unsafe { libc_dup(raw_fd) };
+            if fd < 0 {
+                continue;
+            }
+            let mapped = unsafe { mmap(ptr::null_mut(), size, PROT_READ, MAP_SHARED, fd, 0) };
+            if mapped != (-1isize as *mut c_void) {
+                if !self.logged_first_frame {
+                    let _ = std::fs::write("/run/os-wlegl-fd.log", format!("picked fd[{idx}] size={size}\n"));
+                }
+                chosen = Some((fd, mapped));
+                break;
+            }
             unsafe { close(fd) };
-            return;
         }
+        let Some((fd, mapped)) = chosen else {
+            println!("[wl-comp] wlegl: mmap gagal untuk semua {} fd: {}", h.fds.len(), std::io::Error::last_os_error());
+            return;
+        };
         let pool = Arc::new(ShmPool { fd, ptr: mapped as *mut u8, size });
-        self.buffers.insert(id, ShmBuffer { pool, offset: 0, width, height, stride, format, is_dmabuf: true });
+        // Duplikasi seluruh FD asli + salin ints untuk import GPU AHardwareBuffer_createFromHandle.
+        let mut nh_fds = Vec::with_capacity(h.fds.len());
+        for &raw in &h.fds {
+            let dfd = unsafe { libc_dup(raw) };
+            if dfd >= 0 {
+                nh_fds.push(dfd);
+            }
+        }
+        let handle = if nh_fds.len() == h.fds.len() && nh_fds.len() <= 8 {
+            Some(Arc::new(super::buffer::NativeHandle { fds: nh_fds, ints: h.ints.clone() }))
+        } else {
+            for dfd in nh_fds {
+                unsafe { close(dfd) };
+            }
+            None
+        };
+        self.buffers.insert(id, ShmBuffer { pool, offset: 0, width, height, stride, format, is_dmabuf: true, handle });
     }
 }

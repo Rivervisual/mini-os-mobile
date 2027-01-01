@@ -97,8 +97,21 @@ impl AppCg {
         if let Some(ref rd) = self.res_dir {
             let _ = fs::write(rd.join("cgroup.procs"), &p);
         }
+        // Pada mode v1 murni (atau hybrid tanpa v2 controller tertentu), ikut lampirkan ke v1 memory/cpuset bila ada.
+        if self.be == Backend::V1Freezer {
+            for sub in ["memory", "cpuset"] {
+                let v1_dir = PathBuf::from(format!("/sys/fs/cgroup/{sub}/dockdroid/android"));
+                if v1_dir.exists() {
+                    let _ = fs::write(v1_dir.join("cgroup.procs"), &p);
+                    let _ = fs::write(v1_dir.join("tasks"), &p);
+                }
+            }
+        }
         if self.dir.exists() {
-            fs::write(self.dir.join("cgroup.procs"), &p)
+            if fs::write(self.dir.join("cgroup.procs"), &p).is_ok() {
+                return Ok(());
+            }
+            fs::write(self.dir.join("tasks"), &p)
         } else if self.res_dir.is_some() {
             Ok(())
         } else {
@@ -232,7 +245,9 @@ pub fn collect_cgroup_pids(dir: &Path) -> Vec<u32> {
 }
 
 fn collect_cgroup_pids_inner(dir: &Path, out: &mut Vec<u32>) {
-    if let Ok(procs) = fs::read_to_string(dir.join("cgroup.procs")) {
+    let procs = fs::read_to_string(dir.join("cgroup.procs"))
+        .or_else(|_| fs::read_to_string(dir.join("tasks")));
+    if let Ok(procs) = procs {
         for line in procs.lines() {
             if let Ok(pid) = line.trim().parse::<u32>() {
                 if pid > 1 {

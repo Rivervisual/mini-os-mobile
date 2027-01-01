@@ -29,7 +29,13 @@ pub struct Input {
 }
 
 impl Input {
-    pub fn open(width: u32, height: u32, nav_y: i32, seat: Option<Seat>) -> std::io::Result<Self> {
+    pub fn open(
+        width: u32,
+        height: u32,
+        nav_y: i32,
+        app_size: (u32, u32),
+        seat: Option<Seat>,
+    ) -> std::io::Result<Self> {
         let manager = InputManager::open_all();
         println!("[ui] Perangkat input terdeteksi: {}", manager.device_count());
         let (bell, ring) = UnixStream::pair()?;
@@ -41,6 +47,7 @@ impl Input {
             manager,
             size: (width as i32, height as i32),
             nav_y,
+            app_size: (app_size.0 as i32, app_size.1 as i32),
             seat,
             route: route.clone(),
             lag: lag.clone(),

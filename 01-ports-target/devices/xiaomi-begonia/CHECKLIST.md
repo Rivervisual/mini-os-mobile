@@ -66,8 +66,8 @@ Acuan lengkap: [Porting Docs Readme.md](../../Porting%20Docs%20Readme.md)
   - [x] **Vibrator, Flashlight (`torch-light0`, max `2047`), LED Notifikasi (`white`, max `13`)** terverifikasi via sysfs `/sys/class/leds/` + `vibrate()` ditambahkan di `os-hal/src/led.rs`
   - [x] **Audio ALSA `mt6785-mt6359` + `tfa98xx` smart amp LIVE!** `scripts/spk_test.c` mode `spk`: `TFA98XX Firmware=1` + `Ext_Speaker_Amp Switch=1` → **`tfa_dev_start success (1)`**, memutar `spk.wav` (`263,660 B`) & `spk_cal_sweep.wav` (`529,104 B`) di `48 kHz S32_LE` (**terkonfirmasi bunyi keras & jelas**).
   - [x] **Sensor misc:** dipindahkan ke `os-hal/src/soc/mtk/sensor.rs`; hanya `acc` & `gyro` yang diaktifkan (`mag`/`als`/`ps`/`baro` dimatikan agar tidak memicu `input buffull` pada `SCP_nanoHub`)
+  - [x] **HWC2 zero-copy (`hwcomposer.mt6785.so`)** — terverifikasi live di `/tmp/compositor.log`: `DISPLAY(hwc2): AKTIF /vendor/lib64/hw/hwcomposer.mt6785.so (ver=0x2000001 disp=0 ui=2 app=3(1) panel=1080x2340 hotplug=1) — ZERO-COPY!` (tersisa 1 spike `LAMBAT: gambar 26592 us`, `msk=216` untuk investigasi lanjut bila berulang)
   - [ ] Integrasi BT/GNSS HAL, modem `CCCI`, kamera, fingerprint
-  - [ ] HWC2 zero-copy (`hwcomposer.mt6785.so`) untuk menghilangkan salin CPU `sx_lut`
 
 ## Tahap 8, 9 & 10 — Runtime, Auto-Start Permanen & Flash
 - [x] Pakai ulang `02-dockdroid/android-runtime/arm64/` generik (di `/mnt/userdata/dockdroid/`, bind otomatis ke `/var/lib/dockdroid/`)

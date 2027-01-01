@@ -27,6 +27,9 @@ pub struct AndroidInput {
     top: i32,
     nav_y: i32,
     width: i32,
+    /// Ukuran surface Wayland Android tujuan (mis. 1080x2142 di panel 1080p).
+    out_w: i32,
+    out_h: i32,
     pointer_down: bool,
     /// Jari yang sedang menekan app.
     active_ids: Vec<i32>,
@@ -37,15 +40,27 @@ pub struct AndroidInput {
 
 impl AndroidInput {
     pub fn new(width: i32, nav_y: i32) -> Self {
+        let top = os_ui::mini::STATUS_H;
         Self {
-            top: os_ui::mini::STATUS_H,
+            top,
             nav_y,
             width,
+            out_w: width,
+            out_h: (nav_y - top).max(1),
             pointer_down: false,
             active_ids: Vec::new(),
             frame_dirty: false,
             edge: None,
         }
+    }
+
+    /// Atur ukuran surface Wayland Android tujuan bila berbeda dari kanvas UI.
+    pub fn with_output(mut self, out_w: i32, out_h: i32) -> Self {
+        if out_w > 0 && out_h > 0 {
+            self.out_w = out_w;
+            self.out_h = out_h;
+        }
+        self
     }
 
     /// Pointer (bukan jari) yang turun di app belum diangkat.
@@ -78,7 +93,8 @@ impl AndroidInput {
             }
             PointerEvent::Move { x, y } if app_area(y) && hover => {
                 if let Some(c) = seat {
-                    c.send_pointer_hover(x, y - self.top);
+                    let (ax, ay) = self.app_xy(x, y);
+                    c.send_pointer_hover(ax, ay);
                 }
             }
             PointerEvent::Scroll { value120, discrete } => {
@@ -96,9 +112,14 @@ impl AndroidInput {
         true
     }
 
-    /// Koordinat layar ke koordinat app.
-    fn app_y(&self, y: i32) -> i32 {
-        (y - self.top).clamp(0, self.nav_y - self.top - 1)
+    /// Koordinat layar kanvas ke koordinat surface Wayland Android.
+    fn app_xy(&self, x: i32, y: i32) -> (i32, i32) {
+        let vp_h = (self.nav_y - self.top).max(1);
+        let cx = x.clamp(0, self.width.max(1) - 1);
+        let cy = (y - self.top).clamp(0, vp_h - 1);
+        let ax = ((cx as i64 * self.out_w as i64) / self.width.max(1) as i64) as i32;
+        let ay = ((cy as i64 * self.out_h as i64) / vp_h as i64) as i32;
+        (ax, ay)
     }
 
     fn down(&mut self, id: i32, x: i32, y: i32, at: u32, seat: Option<&Seat>) {
@@ -111,7 +132,8 @@ impl AndroidInput {
         self.edge = side.map(|side| Edge { id, start: (x, y), side, claimed: false, ready: false });
         self.active_ids.push(id);
         if let Some(c) = seat {
-            c.send_touch_down_id(id, x, self.app_y(y), at);
+            let (ax, ay) = self.app_xy(x, y);
+            c.send_touch_down_id(id, ax, ay, at);
             self.frame_dirty = true;
         }
     }
@@ -142,7 +164,8 @@ impl AndroidInput {
             return false;
         }
         if let Some(c) = seat {
-            c.send_touch_motion_id(id, x, self.app_y(y), at);
+            let (ax, ay) = self.app_xy(x, y);
+            c.send_touch_motion_id(id, ax, ay, at);
             self.frame_dirty = true;
         }
         true

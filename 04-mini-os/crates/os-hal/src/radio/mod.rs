@@ -1,11 +1,18 @@
 //! Status dan kontrol ringan Wi-Fi, Bluetooth, dan Modem seluler universal.
 
+pub mod bt;
 mod config;
 pub mod drivers;
 mod net;
 mod scan;
+pub mod wpa_ctrl;
 #[cfg(test)]
 mod tests;
+
+pub use bt::{
+    bt_cli_available, bt_connect, bt_disconnect, bt_is_powered, bt_list_devices, bt_pair,
+    bt_power, bt_remove, bt_scan, bt_trust, is_valid_mac, BtDevice,
+};
 
 pub use config::{
     allow_auto_connect, connect_wifi, disconnect_wifi, forget_wifi, maintain_wifi,
@@ -44,7 +51,12 @@ impl RadioStatus {
     }
 
     pub fn has_bluetooth(&self) -> bool {
-        !self.bt_adapters.is_empty()
+        self.bt_adapters.iter().any(|a| a != "stpbt")
+    }
+
+    /// True bila hanya node raw `/dev/stpbt` yang ada (bridge `stpbt_vhci` belum memunculkan `hci0`).
+    pub fn has_bt_raw_node(&self) -> bool {
+        self.bt_adapters.iter().any(|a| a == "stpbt")
     }
 
     pub fn has_modem(&self) -> bool {
@@ -175,19 +187,24 @@ pub(super) fn output_with_timeout(cmd: &mut Command, secs: u64) -> std::io::Resu
 /// gabungkan hasil `iw scan passive` + `iw scan` (fallback `iw scan dump` / `wpa_cli scan_results`),
 /// lalu panggil `wpa_cli reconnect` kembali.
 
-/// Baca status koneksi Wi-Fi aktif (SSID & IPv4) via `/sbin/wpa_cli`.
+/// Baca status koneksi Wi-Fi aktif (SSID & IPv4) via `/sbin/wpa_cli` atau fallback `wpa_ctrl`.
 pub fn current_wifi_status(iface: &str) -> (Option<String>, Option<String>) {
     let wpa_cli = resolve_bin("/sbin/wpa_cli", "wpa_cli");
-    let Ok(out) = Command::new(&wpa_cli)
+    let text = match Command::new(&wpa_cli)
         .args(["-p", "/run/wpa_supplicant", "-i", iface, "status"])
         .output()
-    else {
-        return (None, None);
+    {
+        Ok(out) if out.status.success() => String::from_utf8_lossy(&out.stdout).to_string(),
+        _ => {
+            let Some(sock) = wpa_ctrl::find_ctrl_socket(iface) else {
+                return (None, None);
+            };
+            let Ok(resp) = wpa_ctrl::request(&sock, "STATUS", 1000) else {
+                return (None, None);
+            };
+            resp
+        }
     };
-    if !out.status.success() {
-        return (None, None);
-    }
-    let text = String::from_utf8_lossy(&out.stdout);
     let mut completed = false;
     let mut ssid = None;
     let mut ip = None;

@@ -1,126 +1,74 @@
 <div class="layar">
   <div class="isi" data-scroll="1">
-  <div class="hd"><div>Settings</div><div class="small q">Drag the bright ones, tap the rest</div></div>
-  <div class="cari" data-tap="cari"><kadar-icon data-name="Search"></kadar-icon></div>
-  <div class="dua p0">
-    <div class="g" data-tap="terang">
-      <kadar-track data-value="isi_terang">
-        <div class="ik"><kadar-icon data-name="Sun"></kadar-icon></div>
-        <div class="gn">Brightness</div>
-        <div class="gv" data-text="v_terang"></div>
-      </kadar-track>
+    <div class="hd"><div>Settings</div></div>
+    <div class="cari" data-tap="cari">
+      <kadar-icon data-name="Search"></kadar-icon>
+      <div class="ph">Find a setting</div>
     </div>
-    <div class="g" data-tap="suara">
-      <kadar-track data-value="isi_suara">
-        <div class="ik"><kadar-icon data-name="Volume"></kadar-icon></div>
-        <div class="gn">Volume</div>
-        <div class="gv" data-text="v_suara"></div>
-      </kadar-track>
-    </div>
-  </div>
-  <div class="dua p1">
-    <div class="g pudar" data-tap="wifi">
-      <kadar-track data-value="isi_wifi">
-        <div class="ik"><kadar-icon data-name="Wifi"></kadar-icon></div>
-        <div class="gn">Wi-Fi</div>
-        <div class="gv" data-text="v_wifi"></div>
-      </kadar-track>
-    </div>
-    <div class="g pudar" data-tap="baterai">
-      <kadar-track data-value="isi_baterai">
-        <div class="ik"><kadar-icon data-name="Battery"></kadar-icon></div>
-        <div class="gn">Battery</div>
-        <div class="gv" data-text="v_baterai"></div>
-      </kadar-track>
-    </div>
-  </div>
-  <div class="dua p2">
-    <div class="g pudar" data-tap="simpan">
-      <kadar-track data-value="isi_simpan">
-        <div class="ik"><kadar-icon data-name="Drive"></kadar-icon></div>
-        <div class="gn">Storage</div>
-        <div class="gv" data-text="v_simpan"></div>
-      </kadar-track>
-    </div>
-    <div class="g pudar" data-tap="memori">
-      <kadar-track data-value="isi_memori">
-        <div class="ik"><kadar-icon data-name="Memory"></kadar-icon></div>
-        <div class="gn">Memory</div>
-        <div class="gv" data-text="v_memori"></div>
-      </kadar-track>
-    </div>
-  </div>
-  <div class="warna">
-    <div class="sw s0" data-x="x0" data-w="w0" data-tap="aksen:0"><kadar-icon data-name="Check" data-if="pilih0"></kadar-icon></div>
-    <div class="sw s1" data-x="x1" data-w="w1" data-tap="aksen:1"><kadar-icon data-name="Check" data-if="pilih1"></kadar-icon></div>
-    <div class="sw s2" data-x="x2" data-w="w2" data-tap="aksen:2"><kadar-icon data-name="Check" data-if="pilih2"></kadar-icon></div>
-    <div class="sw s3" data-x="x3" data-w="w3" data-tap="aksen:3"><kadar-icon data-name="Check" data-if="pilih3"></kadar-icon></div>
-    <div class="sw s4" data-x="x4" data-w="w4" data-tap="aksen:4"><kadar-icon data-name="Check" data-if="pilih4"></kadar-icon></div>
-    <div class="sw ganti" data-x="x5" data-w="w5" data-tap="tema"><kadar-icon data-name="{ikon_tema}"></kadar-icon></div>
-  </div>
-  <div class="daftar">
-      <div class="lr" data-tap="tampilan">
-        <div class="li"><kadar-icon data-name="Sun"></kadar-icon></div>
-        <div class="ln">Display</div>
-        <div class="lv" data-text="v_tema"></div>
-      </div>
-      <div class="lr" data-tap="bunyi">
-        <div class="li"><kadar-icon data-name="Volume"></kadar-icon></div>
-        <div class="ln">Sound</div>
-        <div class="lv" data-text="v_suara"></div>
+
+    <div class="daftar">
+      <div class="lr" data-tap="jaringan">
+        <kadar-icon data-name="Wifi"></kadar-icon>
+        <div class="ln">Network &amp; internet</div>
+        <div class="lv" data-text="v_wifi"></div>
       </div>
       <div class="lr" data-tap="bt">
-        <div class="li"><kadar-icon data-name="Bluetooth"></kadar-icon></div>
-        <div class="ln">Bluetooth</div>
+        <kadar-icon data-name="Bluetooth"></kadar-icon>
+        <div class="ln">Connected devices</div>
         <div class="lv" data-text="v_bt"></div>
       </div>
+      <div class="lr" data-tap="android">
+        <kadar-icon data-name="Android"></kadar-icon>
+        <div class="ln">Apps</div>
+        <div class="lv" data-text="v_android"></div>
+      </div>
       <div class="lr" data-tap="kabar">
-        <div class="li"><kadar-icon data-name="Bell"></kadar-icon></div>
+        <kadar-icon data-name="Bell"></kadar-icon>
         <div class="ln">Notifications</div>
         <div class="lv" data-text="v_fokus"></div>
       </div>
+      <div class="lr" data-tap="baterai">
+        <kadar-icon data-name="Battery"></kadar-icon>
+        <div class="ln">Battery</div>
+        <div class="lv" data-text="v_baterai"></div>
+      </div>
+      <div class="lr" data-tap="simpan">
+        <kadar-icon data-name="Drive"></kadar-icon>
+        <div class="ln">Storage</div>
+        <div class="lv" data-text="v_simpan"></div>
+      </div>
+      <div class="lr" data-tap="bunyi">
+        <kadar-icon data-name="Volume"></kadar-icon>
+        <div class="ln">Sound &amp; vibration</div>
+        <div class="lv" data-text="v_suara"></div>
+      </div>
+      <div class="lr" data-tap="tampilan">
+        <kadar-icon data-name="Sun"></kadar-icon>
+        <div class="ln">Display &amp; touch</div>
+        <div class="lv" data-text="v_tampilan"></div>
+      </div>
+      <div class="lr" data-tap="gaya">
+        <kadar-icon data-name="Layers"></kadar-icon>
+        <div class="ln">Wallpaper &amp; style</div>
+        <div class="lv" data-text="v_gaya"></div>
+      </div>
       <div class="lr" data-tap="kunci">
-        <div class="li"><kadar-icon data-name="Shield"></kadar-icon></div>
-        <div class="ln">Lock and PIN</div>
+        <kadar-icon data-name="Shield"></kadar-icon>
+        <div class="ln">Security &amp; privacy</div>
         <div class="lv" data-text="v_pin"></div>
       </div>
-      <div class="lr" data-tap="gerak">
-        <div class="li"><kadar-icon data-name="Hand"></kadar-icon></div>
-        <div class="ln">Gestures</div>
-      </div>
-      <div class="lr" data-tap="tanggal">
-        <div class="li"><kadar-icon data-name="Clock"></kadar-icon></div>
-        <div class="ln">Date and time</div>
-        <div class="lv" data-text="v_jam"></div>
-      </div>
-      <div class="lr" data-tap="android">
-        <div class="li"><kadar-icon data-name="Android"></kadar-icon></div>
-        <div class="ln">Android apps</div>
-        <div class="lv" data-text="v_android"></div>
-      </div>
-      <div class="lr" data-tap="waktu">
-        <div class="li"><kadar-icon data-name="Timer"></kadar-icon></div>
-        <div class="ln">Screen time</div>
-      </div>
-      <div class="lr" data-tap="lega">
-        <div class="li"><kadar-icon data-name="Memory"></kadar-icon></div>
-        <div class="ln">Keep memory free</div>
-      </div>
-      <div class="lr" data-tap="papan">
-        <div class="li"><kadar-icon data-name="Clipboard"></kadar-icon></div>
-        <div class="ln">Clipboard</div>
-      </div>
-      <div class="lr" data-tap="hardware">
-        <div class="li"><kadar-icon data-name="Cpu"></kadar-icon></div>
-        <div class="ln">Hardware</div>
+      <div class="lr" data-tap="sistem">
+        <kadar-icon data-name="Settings"></kadar-icon>
+        <div class="ln">System</div>
+        <div class="lv" data-text="v_sistem"></div>
       </div>
       <div class="lr" data-tap="tentang">
-        <div class="li"><kadar-icon data-name="Info"></kadar-icon></div>
-        <div class="ln">About</div>
+        <kadar-icon data-name="Info"></kadar-icon>
+        <div class="ln">About device</div>
         <div class="lv" data-text="v_os"></div>
       </div>
-  </div>
-  <div class="ujung"></div>
+      <div class="ujung"></div>
+    </div>
   </div>
   <div class="atas"></div>
   <div class="kaki"></div>
@@ -128,32 +76,13 @@
 
 <style>
   .isi { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
-  .cari { position: absolute; right: 12px; top: 34px; width: 48px; height: 48px; border-radius: var(--r-tombol); background: var(--card); display: flex; align-items: center; justify-content: center; }
-  .dua { position: absolute; left: 12px; right: 12px; height: 92px; display: flex; gap: 6px; }
-  .p0 { top: 96px; }
-  .p1 { top: 194px; }
-  .p2 { top: 292px; }
-  .g { position: relative; flex: 1; height: 92px; }
-  .g .lay { background: var(--card); border-radius: 7px; }
-  .g .lay.acc { background: var(--acc); color: var(--on); }
-  .pudar .lay.acc { background: var(--acc34); color: var(--fg); }
-  .ik { position: absolute; left: 12px; top: 11px; }
-  .gn { position: absolute; left: 12px; top: 50px; font-size: 14px; }
-  .gv { position: absolute; left: 12px; top: 67px; font-size: 12px; opacity: 0.75; }
-  .warna { position: absolute; left: 12px; right: 12px; top: 396px; height: 64px; }
-  .sw { position: absolute; top: 0; height: 64px; border-radius: 7px; display: flex; align-items: center; justify-content: center; color: var(--fg); }
-  .s0 { background: var(--s0); }
-  .s1 { background: var(--s1); }
-  .s2 { background: var(--s2); }
-  .s3 { background: var(--s3); }
-  .s4 { background: var(--s4); }
-  .ganti { background: var(--card); }
-  .daftar { position: absolute; left: 12px; right: 12px; top: 472px; display: flex; flex-direction: column; gap: 4px; }
-  .lr { position: relative; height: 56px; background: var(--card); border-radius: 7px; }
-  .li { position: absolute; left: 12px; top: 16px; }
-  .ln { position: absolute; left: 48px; top: 18px; font-size: 16px; }
-  .lv { position: absolute; right: 12px; top: 20px; font-size: 13px; color: var(--sec); }
-  .ujung { position: absolute; left: 0; top: 1192px; width: 1px; height: 40px; }
+  .cari { position: absolute; left: 12px; right: 12px; top: 92px; height: 48px; padding: 0 14px; border-radius: var(--r-tombol); background: var(--card); display: flex; align-items: center; gap: 10px; }
+  .ph { font-size: 15px; color: var(--ter); }
+  .daftar { position: absolute; left: 12px; right: 12px; top: 152px; display: flex; flex-direction: column; gap: 4px; }
+  .lr { height: 50px; padding: 0 12px; background: var(--card); border-radius: 7px; display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
+  .ln { flex: 1; font-size: 15px; text-overflow: ellipsis; }
+  .lv { font-size: 13px; color: var(--sec); }
+  .ujung { height: 64px; flex-shrink: 0; }
   .atas { position: absolute; left: 0; top: 0; width: 100%; height: 24px; background: var(--base); }
   .kaki { position: absolute; left: 0; bottom: 0; width: 100%; height: 28px; background: var(--base); }
 </style>

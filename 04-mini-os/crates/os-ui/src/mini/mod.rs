@@ -98,6 +98,13 @@ enum Owner {
     Suara { y: i32, awal: i32 },
 }
 
+/// State satu halaman di dalam back stack Settings.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(super) struct RouteState {
+    pub page: SettingsPage,
+    pub scroll_y: f32,
+}
+
 /// Entri Task View.
 struct Task {
     app: MiniAppId,
@@ -110,6 +117,7 @@ struct Task {
     snapshot: Vec<u32>,
     /// Posisi terakhir di dalam app, dipulihkan saat dibuka lagi dari Task View.
     page: SettingsPage,
+    stack: Vec<RouteState>,
     pivot: usize,
     scroll: i32,
 }
@@ -194,6 +202,8 @@ pub struct MiniOs {
     pager: Spring,
     active_app: Option<MiniAppId>,
     settings_page: SettingsPage,
+    settings_stack: Vec<RouteState>,
+    app_info_target: Option<(bool, usize)>,
     app_pivot: usize,
     edit_mode: bool,
     jump_open: bool,
@@ -416,6 +426,8 @@ impl MiniOs {
             pager: Spring::snappy(0.0),
             active_app: None,
             settings_page: SettingsPage::Root,
+            settings_stack: Vec::new(),
+            app_info_target: None,
             app_pivot: 0,
             edit_mode: false,
             jump_open: false,
@@ -906,10 +918,20 @@ impl MiniOs {
                     || snap.wifi_networks != self.hw.wifi_networks
                     || snap.battery != self.hw.battery
                     || snap.wifi_enabled != self.hw.wifi_enabled
-                    || snap.wifi_failed != self.hw.wifi_failed;
+                    || snap.wifi_failed != self.hw.wifi_failed
+                    || snap.bt_powered != self.hw.bt_powered
+                    || snap.bt_scanning != self.hw.bt_scanning
+                    || snap.bt_status_msg != self.hw.bt_status_msg
+                    || snap.bt_devices != self.hw.bt_devices
+                    || snap.radio.bt_adapters != self.hw.radio.bt_adapters;
                 if snap.wifi_enabled != self.hw.wifi_enabled {
                     if let Some(on) = snap.wifi_enabled {
                         self.wifi = on;
+                    }
+                }
+                if snap.bt_powered != self.hw.bt_powered {
+                    if let Some(on) = snap.bt_powered {
+                        self.bt = on;
                     }
                 }
                 if snap.wifi_failed != self.hw.wifi_failed {

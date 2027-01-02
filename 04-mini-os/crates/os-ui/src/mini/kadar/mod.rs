@@ -193,7 +193,12 @@ impl MiniOs {
         self.show_toast(format!("{nama} is not available yet"));
     }
 
-    pub(super) fn pasang<A: Copy + PartialEq>(&mut self, bb: &mut Backbuffer, pohon: Simpul<A>, geser: (f32, f32), bungkus: fn(A) -> Aksi) {
+    pub(super) fn pasang<A: Copy + PartialEq>(&mut self, bb: &mut Backbuffer, mut pohon: Simpul<A>, geser: (f32, f32), bungkus: fn(A) -> Aksi) {
+        if let Some(nama) = self.layar_kadar().map(|l| l.nama) {
+            if let Some(sheet) = hot_sheet_cached(nama) {
+                mini_view::hot::terapkan_css(&mut pohon, &sheet);
+            }
+        }
         let tema = self.tema();
         let (w, h) = (self.width as f32 / SKALA, self.height as f32 / SKALA);
         let susunan: Susunan<Aksi> = mini_view::susun_gulir(pohon, w, h, self.kadar_gulir, &mut self.kadar_huruf).peta(bungkus);
@@ -404,7 +409,9 @@ impl MiniOs {
 
     /// Dipanggil tiap tick.
     pub(super) fn kadar_tahan(&mut self) -> bool {
-        self.layar_kadar().is_some_and(|l| l.j.tahan(self))
+        let mut redraw = cek_hot_ui();
+        redraw |= self.layar_kadar().is_some_and(|l| l.j.tahan(self));
+        redraw
     }
 
     pub(super) fn di_dalam_app(&self) -> bool {
@@ -577,4 +584,103 @@ impl MiniOs {
     pub fn debug_kadar(&self, aksi: Aksi) -> Option<(i32, i32)> {
         self.kadar.as_ref().and_then(|s| s.tengah(aksi))
     }
+}
+
+#[derive(Default)]
+struct HotUiCache {
+    last_check: Option<std::time::Instant>,
+    token_mtime: Option<std::time::SystemTime>,
+    token_css: String,
+    sheets: std::collections::HashMap<String, (std::time::SystemTime, Option<mini_view::hot::HotSheet>)>,
+}
+
+fn hot_cache() -> &'static std::sync::Mutex<HotUiCache> {
+    static CACHE: std::sync::OnceLock<std::sync::Mutex<HotUiCache>> = std::sync::OnceLock::new();
+    CACHE.get_or_init(|| std::sync::Mutex::new(HotUiCache::default()))
+}
+
+fn hot_ui_dir() -> Option<std::path::PathBuf> {
+    if let Ok(d) = std::env::var("MINIOS_UI_DIR") {
+        let p = std::path::PathBuf::from(d);
+        if p.is_dir() {
+            return Some(p);
+        }
+    }
+    for cand in ["/mnt/cache/minios/ui", "/cache/minios/ui"] {
+        let p = std::path::PathBuf::from(cand);
+        if p.is_dir() {
+            return Some(p);
+        }
+    }
+    None
+}
+
+/// Dipanggil dari jalur render: murni baca RAM (0 I/O disk).
+fn hot_sheet_cached(nama: &str) -> Option<mini_view::hot::HotSheet> {
+    hot_cache().lock().ok()?.sheets.get(nama).and_then(|(_, s)| s.clone())
+}
+
+/// Dipanggil dari `tick()` (throttle 500 ms): muat ulang file HTML/CSS yang berubah `mtime`.
+fn cek_hot_ui() -> bool {
+    let Ok(mut c) = hot_cache().lock() else { return false };
+    if c.last_check.is_some_and(|t| t.elapsed() < std::time::Duration::from_millis(500)) {
+        return false;
+    }
+    c.last_check = Some(std::time::Instant::now());
+    let Some(dir) = hot_ui_dir() else {
+        let had = !c.sheets.is_empty();
+        c.sheets.clear();
+        c.token_mtime = None;
+        c.token_css.clear();
+        return had;
+    };
+
+    let mut changed = false;
+    let tok_path = dir.join("token.css");
+    let new_tok_mt = std::fs::metadata(&tok_path).and_then(|m| m.modified()).ok();
+    if new_tok_mt != c.token_mtime {
+        c.token_mtime = new_tok_mt;
+        c.token_css = new_tok_mt.and_then(|_| std::fs::read_to_string(&tok_path).ok()).unwrap_or_default();
+        // token berubah: re-parse semua layar override yang sedang aktif
+        c.sheets.clear();
+        changed = true;
+    }
+
+    let Ok(entries) = std::fs::read_dir(&dir) else { return changed };
+    let mut seen = std::collections::HashSet::new();
+    for entry in entries.flatten() {
+        let path = entry.path();
+        if path.extension().and_then(|e| e.to_str()) != Some("html") {
+            continue;
+        }
+        let Some(stem) = path.file_stem().and_then(|s| s.to_str()).map(str::to_string) else { continue };
+        let Ok(mt) = entry.metadata().and_then(|m| m.modified()) else { continue };
+        seen.insert(stem.clone());
+        let needs_reload = c.sheets.get(&stem).is_none_or(|(old_mt, _)| *old_mt != mt);
+        if !needs_reload {
+            continue;
+        }
+        match std::fs::read_to_string(&path) {
+            Ok(html) => match mini_view::hot::HotSheet::parse_html(&html, &c.token_css) {
+                Ok(sheet) => {
+                    eprintln!("[hot-ui] reloaded {stem}.html");
+                    c.sheets.insert(stem, (mt, Some(sheet)));
+                    changed = true;
+                }
+                Err(err) => {
+                    eprintln!("[hot-ui] ERROR {stem}.html: {err} (fallback to compiled)");
+                    c.sheets.insert(stem, (mt, None));
+                }
+            },
+            Err(err) => {
+                eprintln!("[hot-ui] READ ERROR {stem}.html: {err}");
+            }
+        }
+    }
+    let before = c.sheets.len();
+    c.sheets.retain(|k, _| seen.contains(k));
+    if c.sheets.len() != before {
+        changed = true;
+    }
+    changed
 }

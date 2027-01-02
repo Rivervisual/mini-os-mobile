@@ -86,7 +86,8 @@ impl MiniOs {
     /// Buka Settings langsung di halaman `page`.
     pub(super) fn buka_setelan(&mut self, page: SettingsPage) {
         self.dispatch(MiniAction::OpenApp(MiniAppId::Settings));
-        self.masuk_setelan(page);
+        self.settings_stack.clear();
+        self.masuk_setelan(page, false, 0.0);
     }
 
     /// Masukkan app ke urutan teratas Task View; thumbnail diambil pada render berikutnya.
@@ -107,7 +108,8 @@ impl MiniOs {
         }
         // Halaman sandi tidak dilanjutkan; kembali ke daftar jaringan.
         let page = self.settings_page;
-        self.task_list.insert(0, Task { app, pkg, title, thumb, live, snapshot, page, pivot: self.app_pivot, scroll: self.app_scroll });
+        let stack = if app == MiniAppId::Settings { self.settings_stack.clone() } else { Vec::new() };
+        self.task_list.insert(0, Task { app, pkg, title, thumb, live, snapshot, page, stack, pivot: self.app_pivot, scroll: self.app_scroll });
         self.task_list.truncate(8);
         self.pending_thumb = true;
     }
@@ -152,6 +154,7 @@ impl MiniOs {
         }
         self.active_app = Some(app);
         self.settings_page = SettingsPage::Root;
+        self.settings_stack.clear();
         self.app_pivot = 0;
         self.app_scroll = 0;
         self.app_max_scroll = 0;
@@ -234,9 +237,9 @@ impl MiniOs {
             return;
         }
         let from = self.card_rect(idx);
-        let (app, pkg, title, page, pivot, scroll) = {
+        let (app, pkg, title, page, stack, pivot, scroll) = {
             let t = &self.task_list[idx];
-            (t.app, t.pkg.clone(), t.title.clone(), t.page, t.pivot, t.scroll)
+            (t.app, t.pkg.clone(), t.title.clone(), t.page, t.stack.clone(), t.pivot, t.scroll)
         };
         if app == MiniAppId::Android {
             match pkg {
@@ -247,6 +250,7 @@ impl MiniOs {
         self.open_app(app, from, true);
         if app == MiniAppId::Settings {
             self.settings_page = page;
+            self.settings_stack = stack;
         }
         self.app_pivot = pivot;
         self.app_scroll = scroll;
@@ -276,11 +280,7 @@ impl MiniOs {
         self.android.launch_elapsed = 0.0;
     }
 
-    fn settings_go(&mut self, page: SettingsPage) {
-        if self.active_app != Some(MiniAppId::Settings) {
-            return;
-        }
-        let back = page == SettingsPage::Root;
+    fn settings_transition(&mut self, page: SettingsPage, forward: bool, scroll_y: f32) {
         // Foto halaman lama dulu, baru ganti.
         let mut old = std::mem::replace(&mut self.layer_a, crate::canvas::Backbuffer::new(0, 0));
         self.draw_layer(&mut old, |os, l| {
@@ -289,23 +289,53 @@ impl MiniOs {
         });
         self.layer_a = old;
         self.layer_use = LayerUse::Slide;
-        self.slide = Some(Slide { forward: !back, p: Self::ramp(), ready: false });
-        self.masuk_setelan(page);
+        self.slide = Some(Slide { forward, p: Self::ramp(), ready: false });
+        self.masuk_setelan(page, !forward, scroll_y);
     }
 
-    fn masuk_setelan(&mut self, page: SettingsPage) {
+    fn settings_go(&mut self, page: SettingsPage) {
+        if self.active_app != Some(MiniAppId::Settings) || page == self.settings_page {
+            return;
+        }
+        let prev = self.settings_page;
+        let prev_scroll = self.kadar_gulir;
+        if page == SettingsPage::Root {
+            self.settings_stack.clear();
+            self.settings_transition(SettingsPage::Root, false, 0.0);
+            return;
+        }
+        if self.settings_stack.last().map(|r| r.page) != Some(prev) {
+            self.settings_stack.push(super::RouteState { page: prev, scroll_y: prev_scroll });
+        }
+        self.settings_transition(page, true, 0.0);
+    }
+
+    fn settings_back(&mut self) {
+        if self.active_app != Some(MiniAppId::Settings) {
+            return;
+        }
+        let prev = self.settings_stack.pop().unwrap_or(super::RouteState { page: SettingsPage::Root, scroll_y: 0.0 });
+        self.settings_transition(prev.page, false, prev.scroll_y);
+    }
+
+    fn masuk_setelan(&mut self, page: SettingsPage, is_back: bool, scroll_y: f32) {
         self.close_keyboard();
         self.settings_page = page;
+        self.kadar_gulir = scroll_y;
         self.app_scroll = 0;
         self.app_max_scroll = 0;
         match page {
             SettingsPage::Wifi if self.wifi => self.send_hw(HwCommand::ScanWifi),
-            SettingsPage::Find => {
+            SettingsPage::Find if !is_back => {
                 self.cmd_query.clear();
                 self.open_keyboard(Field::Search);
             }
-            SettingsPage::Android => self.android.refresh_apps(),
-            SettingsPage::About | SettingsPage::Saver => self.stats.refresh(self.started),
+            SettingsPage::Android
+            | SettingsPage::AppsHub
+            | SettingsPage::AllApps
+            | SettingsPage::DefaultApps => self.android.refresh_apps(),
+            SettingsPage::About | SettingsPage::Saver | SettingsPage::Memory => self.stats.refresh(self.started),
+            SettingsPage::Storage => self.storage_info = super::settings::read_storage(),
             SettingsPage::Backup => self.ukur_cadangan(),
             _ => {}
         }
@@ -397,7 +427,7 @@ impl MiniOs {
                 } else if self.tasks_open {
                     self.dispatch(A::GoHome);
                 } else if self.active_app == Some(MiniAppId::Settings) && self.settings_page != SettingsPage::Root {
-                    self.settings_go(SettingsPage::Root);
+                    self.settings_back();
                 } else if self.active_app == Some(MiniAppId::Files) && self.files.go_up() {
                     self.app_scroll = 0;
                 } else if self.active_app.is_some() {
@@ -533,7 +563,8 @@ impl MiniOs {
                 if self.active_app != Some(MiniAppId::Settings) {
                     self.open_app(MiniAppId::Settings, tap, false);
                     if page != SettingsPage::Root {
-                        self.settings_page = page;
+                        self.settings_stack.clear();
+                        self.masuk_setelan(page, false, 0.0);
                     }
                 } else {
                     self.settings_go(page);
@@ -566,6 +597,42 @@ impl MiniOs {
                     if let Some(ssid) = self.hw.wifi_connected_ssid.clone() {
                         self.send_hw(HwCommand::ForgetWifi { ssid });
                     }
+                }
+            }
+            A::BtScan => {
+                if !self.bt {
+                    self.bt = true;
+                    self.send_hw(HwCommand::SetBluetooth(true));
+                }
+                self.hw.bt_scanning = true;
+                self.hw.bt_status_msg = "Scanning Bluetooth...".into();
+                self.send_hw(HwCommand::ScanBt);
+            }
+            A::BtPick(i) => {
+                if let Some(dev) = self.hw.bt_devices.get(i).cloned() {
+                    if dev.paired {
+                        self.lembar_bt(i, &dev);
+                    } else {
+                        self.hw.bt_status_msg = format!("Pairing with {}...", dev.display_name());
+                        self.show_toast(format!("Pairing with {}...", dev.display_name()));
+                        self.send_hw(HwCommand::PairBt { mac: dev.mac });
+                    }
+                }
+            }
+            A::BtConnect(i) => {
+                if let Some(dev) = self.hw.bt_devices.get(i).cloned() {
+                    self.hw.bt_status_msg = format!("Connecting to {}...", dev.display_name());
+                    self.send_hw(HwCommand::ConnectBt { mac: dev.mac });
+                }
+            }
+            A::BtDisconnect(i) => {
+                if let Some(dev) = self.hw.bt_devices.get(i).cloned() {
+                    self.send_hw(HwCommand::DisconnectBt { mac: dev.mac });
+                }
+            }
+            A::BtRemove(i) => {
+                if let Some(dev) = self.hw.bt_devices.get(i).cloned() {
+                    self.send_hw(HwCommand::RemoveBt { mac: dev.mac });
                 }
             }
             A::ModalConfirm => self.modal_confirm(),

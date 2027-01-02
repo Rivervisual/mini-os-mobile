@@ -161,6 +161,7 @@ pub enum SettingsPage {
     Root,
     Wifi,
     Bluetooth,
+    Connectivity,
     Display,
     Sound,
     Gestures,
@@ -179,12 +180,43 @@ pub enum SettingsPage {
     Update,
     Hardware,
     Gyro,
+    Developer,
+    SpeedTest,
+    Network,
+    MobileNetwork,
+    VpnDns,
+    ConnectedDevices,
+    UsbDevices,
+    AppsHub,
+    AllApps,
+    AppInfo,
+    DefaultApps,
+    Storage,
+    Memory,
+    WallpaperStyle,
+    SecurityPrivacy,
+    Permissions,
+    System,
+    Languages,
+    ResetOptions,
 }
 
 impl SettingsPage {
     /// Digambar layarnya sendiri, bukan `ui/halaman.html`.
     pub fn sendiri(self) -> bool {
-        matches!(self, Self::Root | Self::Battery | Self::Limits | Self::Saver | Self::Clip | Self::Backup | Self::Update | Self::Hardware | Self::Gyro)
+        matches!(
+            self,
+            Self::Root
+                | Self::Battery
+                | Self::Limits
+                | Self::Saver
+                | Self::Clip
+                | Self::Backup
+                | Self::Update
+                | Self::Hardware
+                | Self::Gyro
+                | Self::SpeedTest
+        )
     }
 
     pub fn title(self) -> &'static str {
@@ -192,6 +224,7 @@ impl SettingsPage {
             Self::Root => "Settings",
             Self::Wifi => "Wi-Fi",
             Self::Bluetooth => "Bluetooth",
+            Self::Connectivity => "Connectivity",
             Self::Display => "Display",
             Self::Sound => "Sound",
             Self::Gestures => "Gestures",
@@ -209,6 +242,25 @@ impl SettingsPage {
             Self::Update => "System update",
             Self::Hardware => "Hardware",
             Self::Gyro => "Gyro Live",
+            Self::Developer => "Developer & hardware",
+            Self::SpeedTest => "Speed Test",
+            Self::Network => "Network & internet",
+            Self::MobileNetwork => "Mobile network & hotspot",
+            Self::VpnDns => "VPN & Private DNS",
+            Self::ConnectedDevices => "Connected devices",
+            Self::UsbDevices => "USB & pairing",
+            Self::AppsHub => "Apps",
+            Self::AllApps => "All apps",
+            Self::AppInfo => "App info",
+            Self::DefaultApps => "Default apps",
+            Self::Storage => "Storage",
+            Self::Memory => "Memory",
+            Self::WallpaperStyle => "Wallpaper & style",
+            Self::SecurityPrivacy => "Security & privacy",
+            Self::Permissions => "Permissions",
+            Self::System => "System",
+            Self::Languages => "Languages & keyboard",
+            Self::ResetOptions => "Reset options",
         }
     }
 }
@@ -312,6 +364,11 @@ pub enum MiniAction {
     WifiScan,
     WifiPick(usize),
     WifiDisconnect,
+    BtScan,
+    BtPick(usize),
+    BtConnect(usize),
+    BtDisconnect(usize),
+    BtRemove(usize),
     Focus(Field),
     TermRun(u8),
     TermStop,

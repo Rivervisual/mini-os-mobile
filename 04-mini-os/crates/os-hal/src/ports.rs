@@ -27,8 +27,49 @@ pub trait WifiPort: Send + Sync {
     fn connect(&self, ssid: &str, password: &str) -> Result<String, PortError>;
     fn disconnect(&self) -> Result<(), PortError>;
     fn set_hotspot(&self, enabled: bool, ssid: &str, password: &str) -> Result<(), PortError> {
-        let _ = (enabled, ssid, password);
-        Err(PortError::Unsupported("hotspot"))
+        #[cfg(unix)]
+        {
+            use std::process::Command;
+            if !enabled {
+                let _ = Command::new("killall").arg("hostapd").status();
+                let _ = Command::new("ip").args(["link", "set", "wlan1", "down"]).status();
+                return Ok(());
+            }
+            if password.len() < 8 {
+                return Err(PortError::Io("Hotspot password min 8 chars".into()));
+            }
+            let hostapd_vendor = "/gpuroot-real/vendor/bin/hw/hostapd";
+            if !std::path::Path::new(hostapd_vendor).exists() {
+                return Err(PortError::Unsupported("hostapd_not_found"));
+            }
+            let conf = format!(
+                "interface=wlan1\ndriver=nl80211\nssid={ssid}\nhw_mode=g\nchannel=6\nwpa=2\nwpa_passphrase={password}\nwpa_key_mgmt=WPA-PSK\nrsn_pairwise=CCMP\n"
+            );
+            std::fs::write("/gpuroot-real/mnt/hostapd.conf", conf)
+                .map_err(|e| PortError::Io(format!("write hostapd.conf: {e}")))?;
+            let _ = Command::new("ip").args(["link", "set", "wlan1", "up"]).status();
+            let _ = Command::new("ip").args(["addr", "replace", "192.168.43.1/24", "dev", "wlan1"]).status();
+            let status = Command::new("chroot")
+                .env(
+                    "LD_LIBRARY_PATH",
+                    "/vendor/lib64:/system/lib64:/apex/com.android.runtime/lib64/bionic:/apex/com.android.vndk.current/lib64",
+                )
+                .args(["/gpuroot-real", "/vendor/bin/hw/hostapd", "-B", "/mnt/hostapd.conf"])
+                .status()
+                .map_err(|e| PortError::Io(format!("spawn hostapd: {e}")))?;
+            if !status.success() {
+                return Err(PortError::Io(format!("hostapd exit {status}")));
+            }
+            if std::path::Path::new("/mnt/cache/minios/dhcpd_mini").exists() {
+                let _ = Command::new("/mnt/cache/minios/dhcpd_mini").arg("wlan1").spawn();
+            }
+            Ok(())
+        }
+        #[cfg(not(unix))]
+        {
+            let _ = (enabled, ssid, password);
+            Err(PortError::Unsupported("hotspot"))
+        }
     }
 }
 

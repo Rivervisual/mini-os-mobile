@@ -25,6 +25,17 @@ pub fn scan_wifi_ssids(iface: &str) -> Result<Vec<String>, String> {
 /// `Command::output()` dengan batas waktu: `iw scan` pernah menggantung dan membekukan
 /// seluruh layanan hardware.
 
+fn iw_command(iw_bin: &str) -> Command {
+    if !Path::new(iw_bin).exists() && Path::new("/gpuroot-real/system/bin/iw").exists() {
+        let mut cmd = Command::new("chroot");
+        // /system/bin/iw di Android 10 (begonia) adalah ELF 32-bit: hapus LD_LIBRARY_PATH 64-bit.
+        cmd.env_remove("LD_LIBRARY_PATH")
+            .args(["/gpuroot-real", "/system/bin/iw"]);
+        return cmd;
+    }
+    Command::new(iw_bin)
+}
+
 pub fn scan_wifi_networks(iface: &str) -> Result<Vec<WifiNetwork>, String> {
     let _guard = WIFI_LOCK.lock().unwrap_or_else(|e| e.into_inner());
     // Scan tidak boleh diam-diam menyalakan Wi-Fi yang dimatikan pengguna.
@@ -54,17 +65,16 @@ pub fn scan_wifi_networks(iface: &str) -> Result<Vec<WifiNetwork>, String> {
     };
 
     // 1. Passive scan menangkap AP 2.4 GHz (termasuk beacon Country ID / trailing space) tanpa bentrok probe.
-    if let Ok(out) = output_with_timeout(Command::new(&iw_bin)
-        .args(["dev", iface, "scan", "passive"]), 10)
-    {
+    let mut passive_cmd = iw_command(&iw_bin);
+    if let Ok(out) = output_with_timeout(passive_cmd.args(["dev", iface, "scan", "passive"]), 10) {
         if out.status.success() {
             merge_into(&mut merged, parse_iw_scan(&String::from_utf8_lossy(&out.stdout)));
         }
     }
 
     // 2. Active scan melengkapi AP yang tidak sering broadcast beacon penuh.
-    let active_res = output_with_timeout(Command::new(&iw_bin)
-        .args(["dev", iface, "scan"]), 10);
+    let mut active_cmd = iw_command(&iw_bin);
+    let active_res = output_with_timeout(active_cmd.args(["dev", iface, "scan"]), 10);
     if let Ok(ref out) = active_res {
         if out.status.success() {
             merge_into(&mut merged, parse_iw_scan(&String::from_utf8_lossy(&out.stdout)));
@@ -73,9 +83,8 @@ pub fn scan_wifi_networks(iface: &str) -> Result<Vec<WifiNetwork>, String> {
 
     // 3. Jika radio sempat sibuk, ambil cache terbaru dari `iw scan dump`.
     if merged.is_empty() {
-        if let Ok(dump) = output_with_timeout(Command::new(&iw_bin)
-            .args(["dev", iface, "scan", "dump"]), 10)
-        {
+        let mut dump_cmd = iw_command(&iw_bin);
+        if let Ok(dump) = output_with_timeout(dump_cmd.args(["dev", iface, "scan", "dump"]), 10) {
             if dump.status.success() {
                 merge_into(&mut merged, parse_iw_scan(&String::from_utf8_lossy(&dump.stdout)));
             }
@@ -93,6 +102,20 @@ pub fn scan_wifi_networks(iface: &str) -> Result<Vec<WifiNetwork>, String> {
         }
     }
 
+    // 5. Fallback pure-Rust `wpa_ctrl` socket (untuk begonia / rootfs tanpa `iw` & `wpa_cli`).
+    if merged.is_empty() {
+        let sock = super::wpa_ctrl::find_ctrl_socket(iface)
+            .ok_or_else(|| "socket belum ada".to_string())
+            .or_else(|_| super::wpa_ctrl::ensure_vendor_supplicant(iface));
+        if let Ok(sock_path) = sock {
+            let _ = super::wpa_ctrl::request(&sock_path, "SCAN", 1500);
+            std::thread::sleep(std::time::Duration::from_millis(1200));
+            if let Ok(res) = super::wpa_ctrl::request(&sock_path, "SCAN_RESULTS", 2000) {
+                merge_into(&mut merged, parse_wpa_scan_results(&res));
+            }
+        }
+    }
+
     if paused_wpa {
         let _ = output_with_timeout(Command::new(&wpa_cli)
             .args(["-p", "/run/wpa_supplicant", "-i", iface, "reconnect"]), 10);
@@ -101,8 +124,10 @@ pub fn scan_wifi_networks(iface: &str) -> Result<Vec<WifiNetwork>, String> {
     merged.sort_by(|a, b| b.signal_dbm.cmp(&a.signal_dbm));
     if !merged.is_empty() || active_res.as_ref().map_or(false, |o| o.status.success()) {
         Ok(merged)
+    } else if super::wpa_ctrl::find_ctrl_socket(iface).is_some() {
+        Ok(merged)
     } else if let Err(e) = active_res {
-        Err(format!("gagal jalankan iw scan: {e}"))
+        Err(format!("Scan unavailable ({e})"))
     } else {
         Ok(merged)
     }

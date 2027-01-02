@@ -38,6 +38,7 @@ incremental = true
 
 [profile.ukur.package.os-ui]
 opt-level = 1
+codegen-units = 32
 
 [profile.dev-hot]
 inherits = "dev"

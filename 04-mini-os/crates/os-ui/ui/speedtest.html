@@ -1,0 +1,98 @@
+<div class="layar">
+  <div class="bk" data-tap="kembali"><kadar-icon data-name="Left"></kadar-icon></div>
+  <div class="hd">
+    <div>Speed Test</div>
+    <div class="small q" data-text="subjudul">Ready • speed.cloudflare.com</div>
+  </div>
+
+  <div class="stage">
+    <div class="phase-lbl" data-text="phase_txt">READY</div>
+    <div class="big-speed" data-text="speed_big">0.0</div>
+    <div class="big-unit">Mbps</div>
+    <div class="prog-track">
+      <div class="prog-fill" data-w="prog_pct"></div>
+    </div>
+    <div class="meta-row">
+      <div class="q" data-text="server_txt">Server: Cloudflare</div>
+      <div class="q" data-text="loss_txt">Loss: --</div>
+    </div>
+  </div>
+
+  <div class="cards">
+    <div class="grid2">
+      <div class="mcard">
+        <div class="mlbl">Ping</div>
+        <div class="mval" data-text="ping_txt">-- ms</div>
+      </div>
+      <div class="mcard">
+        <div class="mlbl">Jitter</div>
+        <div class="mval" data-text="jitter_txt">-- ms</div>
+      </div>
+    </div>
+
+    <div class="grid2">
+      <div class="mcard">
+        <div class="mlbl">Download</div>
+        <div class="mval acc-txt" data-text="dl_txt">-- Mbps</div>
+        <div class="mtrack"><div class="mfill" data-w="dl_bar"></div></div>
+      </div>
+      <div class="mcard">
+        <div class="mlbl">Upload</div>
+        <div class="mval acc-txt" data-text="ul_txt">-- Mbps</div>
+        <div class="mtrack"><div class="mfill" data-w="ul_bar"></div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="info-row">
+        <div class="q">Connection</div>
+        <div class="iv" data-text="conn_txt">Wi-Fi</div>
+      </div>
+      <div class="info-row">
+        <div class="q">Public IP</div>
+        <div class="iv" data-text="ip_txt">--</div>
+      </div>
+      <div class="info-row">
+        <div class="q">Status</div>
+        <div class="iv" data-text="status_txt">Tap Start to run test</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="deck">
+    <div class="k f1 btn acc" data-tap="mulai">
+      <kadar-icon data-name="Globe"></kadar-icon>
+      <div data-text="btn_txt">Start</div>
+    </div>
+    <div class="k f1 btn" data-tap="reset">
+      <kadar-icon data-name="Refresh"></kadar-icon>
+      <div>Reset</div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .stage { position: absolute; left: 12px; right: 12px; top: 92px; height: 204px; border-radius: var(--r-petak); background: var(--card); padding: 16px 18px 14px; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .phase-lbl { font-size: 12px; letter-spacing: 1px; color: var(--acc); margin-bottom: 4px; }
+  .big-speed { font-size: 56px; line-height: 60px; color: var(--fg); font-variant-numeric: tabular-nums; }
+  .big-unit { font-size: 13px; color: var(--sec); margin-bottom: 16px; }
+  .prog-track { width: 100%; height: 10px; border-radius: 5px; background: var(--base); display: flex; align-items: center; }
+  .prog-fill { height: 10px; border-radius: 5px; background: var(--acc); }
+  .meta-row { width: 100%; margin-top: 12px; display: flex; justify-content: space-between; font-size: 11px; font-variant-numeric: tabular-nums; }
+
+  .cards { position: absolute; left: 12px; right: 12px; top: 306px; display: flex; flex-direction: column; gap: 8px; }
+  .grid2 { display: flex; gap: 8px; }
+  .mcard { flex: 1; border-radius: var(--r-petak); background: var(--card); padding: 12px 14px; display: flex; flex-direction: column; gap: 4px; }
+  .mlbl { font-size: 12px; color: var(--sec); }
+  .mval { font-size: 20px; color: var(--fg); font-variant-numeric: tabular-nums; }
+  .acc-txt { color: var(--acc); }
+  .mtrack { margin-top: 4px; width: 100%; height: 6px; border-radius: 3px; background: var(--base); display: flex; align-items: center; }
+  .mfill { height: 6px; border-radius: 3px; background: var(--acc); }
+
+  .card { border-radius: var(--r-petak); background: var(--card); padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; }
+  .info-row { display: flex; justify-content: space-between; align-items: center; font-size: 12px; }
+  .iv { color: var(--fg); font-variant-numeric: tabular-nums; }
+
+  .btn { background: var(--card); color: var(--fg); }
+  .btn.acc { background: var(--acc); color: var(--on); }
+</style>

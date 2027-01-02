@@ -66,7 +66,7 @@ impl Jembatan for L {
                     ikon: p.ikon,
                     nama: p.nama,
                     pakai: format!("{} of {batas} min", p.menit),
-                    sisa: if lewat { "Paused".into() } else { format!("{} min left", batas - p.menit) },
+                    sisa: if lewat { "Tracked only".into() } else { format!("{} min left", batas - p.menit) },
                 }
             })
             .collect();

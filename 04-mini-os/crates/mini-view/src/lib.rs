@@ -3,6 +3,7 @@
 mod animasi;
 mod gambar;
 mod gaya;
+pub mod hot;
 mod huruf;
 mod petak;
 
@@ -22,6 +23,8 @@ use gambar::gambar_kotak;
 pub const SKALA: f32 = 2.0;
 
 pub struct Simpul<A> {
+    pub tag: &'static str,
+    pub kelas: &'static str,
     pub gaya: Style,
     pub latar: Option<Warna>,
     pub radius: f32,
@@ -93,7 +96,7 @@ impl<A> Simpul<A> {
     /// Kotak kosong; kode hasil terjemahan hanya menulis yang berbeda dari ini.
     pub fn baru() -> Self {
         Simpul {
-            gaya: gaya(), latar: None, radius: 0.0, sudut: None, gradien: None, tepi_luar: None, garis: None, garis_atas: None, z: 0, aktif: None, bayangan: None, cerah: 1.0, geser_statis: None, asal_skala: (0.5, 0.5), animasi: None, alfa: 1.0, warna: Warna::Fg, huruf: 14.0, jarak: 0.0, tabular: false,
+            tag: "", kelas: "", gaya: gaya(), latar: None, radius: 0.0, sudut: None, gradien: None, tepi_luar: None, garis: None, garis_atas: None, z: 0, aktif: None, bayangan: None, cerah: 1.0, geser_statis: None, asal_skala: (0.5, 0.5), animasi: None, alfa: 1.0, warna: Warna::Fg, huruf: 14.0, jarak: 0.0, tabular: false,
             tengah: false, teks: None, pangkas: false, bungkus: None, coret: false, ikon: None, aksi: None, potong: None, mendatar: false, gulir: false, klip: false, gerak: false, kurva: Vec::new(), anak: Vec::new(),
         }
     }

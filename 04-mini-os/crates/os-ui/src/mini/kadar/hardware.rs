@@ -20,7 +20,7 @@ use crate::apps::layar::{
     hardware, HardwareAksi as A, HardwareData, HardwarePintu, HardwareTabs, HardwareTombol,
 };
 use crate::canvas::Backbuffer;
-use crate::mini::state::{MiniAppId, SettingsPage};
+use crate::mini::state::{MiniAction, MiniAppId, SettingsPage};
 use crate::mini::MiniOs;
 
 pub(super) struct L;
@@ -544,7 +544,6 @@ impl Jembatan for L {
             det_status,
             det_info,
             tombol,
-            label_tutup: if ada_detail { "Close".into() } else { "Back".into() },
         };
         os.pasang(bb, hardware(&data), (0.0, 1.0), Aksi::Hardware);
     }
@@ -601,11 +600,11 @@ impl Jembatan for L {
                 }
                 s.pernah_uji_semua = true;
             }
-            A::Tutup => {
+            A::Kembali | A::Tutup => {
                 if os.simpanan::<State>().pilih_id.is_some() {
                     os.simpanan::<State>().pilih_id = None;
                 } else {
-                    os.settings_page = SettingsPage::Root;
+                    os.dispatch(MiniAction::NavBack);
                 }
             }
             A::Aksi(kode) => match kode {
@@ -636,7 +635,7 @@ impl Jembatan for L {
                     os.send_hw(HwCommand::SetVolume(100));
                 }
                 c if c == AKSI_GYRO_LIVE => {
-                    os.settings_page = SettingsPage::Gyro;
+                    os.dispatch(MiniAction::Settings(SettingsPage::Gyro));
                 }
                 _ => {}
             },
@@ -647,10 +646,9 @@ impl Jembatan for L {
         let s = os.simpanan::<State>();
         if s.pilih_id.is_some() {
             s.pilih_id = None;
-        } else {
-            os.settings_page = SettingsPage::Root;
+            return true;
         }
-        true
+        false
     }
 
     fn di_dalam(&self, _os: &MiniOs) -> bool {

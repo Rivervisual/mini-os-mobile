@@ -361,6 +361,9 @@ impl Penerjemah<'_> {
         let mut tulis = |nama: &str, nilai: String, bawaan: &str| {
             if nilai != bawaan { isi_simpul.push(format!("{nama}: {nilai}")); }
         };
+        tulis("tag", format!("{tag:?}"), "\"\"");
+        let kelas_str = kelas.join(" ");
+        tulis("kelas", format!("{kelas_str:?}"), "\"\"");
         tulis("latar", latar.map_or("None".to_string(), |l| format!("Some({l})")), "None");
         tulis("radius", format!("{radius:?}"), "0.0");
         tulis("sudut", sudut.map_or("None".to_string(), |r| format!("Some([{:?}, {:?}, {:?}, {:?}])", r[0], r[1], r[2], r[3])), "None");

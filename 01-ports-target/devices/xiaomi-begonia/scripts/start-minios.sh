@@ -15,7 +15,8 @@ fix_dev_perms() {
     /dev/binder /dev/hwbinder /dev/vndbinder \
     /dev/hbinder /dev/hhwbinder /dev/hvndbinder \
     /dev/wmtWifi /dev/wmtdetect /dev/stpwmt \
-    /dev/stpbt /dev/stpgps /dev/fm 2>/dev/null || true
+    /dev/stpbt /dev/stpgps /dev/fm \
+    /dev/vhci /dev/rfkill /dev/uhid 2>/dev/null || true
 }
 
 # 1. Populate /dev nodes & fix permissions
@@ -215,18 +216,64 @@ echo "[autostart] os-init launched (pid=$!)"
   /bin/busybox mdev -s 2>/dev/null || true
   fix_dev_perms
   echo "[wifi] init sequence done" >> /tmp/wifi.log
-  # 9a. Pastikan wlan0 selalu UP agar siap scan; auto-connect jika wpa_supplicant.conf tersedia
+  # 9-bt. Auto-start Bluetooth stack (stpbt_vhci + dbus-daemon + bluetoothd) jika bundle tersedia
+  if [ -x "$CACHE/bt/bin/stpbt_vhci" ] && [ -e /dev/stpbt ]; then
+    mkdir -p /sbin /run/dbus /var/lib /etc "$CACHE/bt/var/lib/bluetooth"
+    [ -e /var/run ] || ln -sf /run /var/run
+    [ -f /etc/passwd ] || echo "root:x:0:0:root:/root:/bin/sh" > /etc/passwd
+    [ -f /etc/group ] || echo "root:x:0:" > /etc/group
+    rm -rf /var/lib/bluetooth
+    ln -sfn "$CACHE/bt/var/lib/bluetooth" /var/lib/bluetooth
+    ln -sfn "$CACHE/bt/etc/bluetooth" /etc/bluetooth
+    ln -sfn "$CACHE/bt/etc/dbus-1" /etc/dbus-1
+    for b in bluetoothd bluetoothctl dbus-daemon rfkill stpbt_vhci; do
+      [ -x "$CACHE/bt/bin/$b" ] && ln -sf "$CACHE/bt/bin/$b" "/sbin/$b"
+    done
+    if ! pidof stpbt_vhci >/dev/null 2>&1; then
+      "$CACHE/bt/bin/stpbt_vhci" > /tmp/stpbt_vhci.log 2>&1 &
+      b_wait=0
+      while [ $b_wait -lt 10 ] && [ ! -e /sys/class/bluetooth/hci0 ]; do
+        sleep 0.5
+        b_wait=$((b_wait + 1))
+      done
+    fi
+    "$CACHE/bt/bin/rfkill" unblock bluetooth >> /tmp/stpbt_vhci.log 2>&1 || true
+    if ! pidof dbus-daemon >/dev/null 2>&1; then
+      rm -f /run/dbus/pid /run/dbus/system_bus_socket
+      "$CACHE/bt/bin/dbus-daemon" --config-file="$CACHE/bt/etc/dbus-1/system.conf" --fork >> /tmp/stpbt_vhci.log 2>&1 || true
+    fi
+    if ! pidof bluetoothd >/dev/null 2>&1; then
+      "$CACHE/bt/bin/bluetoothd" -f "$CACHE/bt/etc/bluetooth/main.conf" > /tmp/bluetoothd.log 2>&1 &
+    fi
+  fi
+  # 9a. Pasang symlink Alpine native wpa_supplicant/wpa_cli & udhcpc script jika bundle tersedia
+  if [ -x "$CACHE/wifi/bin/wpa_supplicant" ]; then
+    mkdir -p /sbin /usr/share/udhcpc /run/wpa_supplicant
+    chmod 700 /run/wpa_supplicant
+    ln -sf "$CACHE/wifi/bin/wpa_supplicant" /sbin/wpa_supplicant
+    ln -sf "$CACHE/wifi/bin/wpa_cli" /sbin/wpa_cli
+    if [ -x "$CACHE/wifi/bin/udhcpc.script" ]; then
+      ln -sf "$CACHE/wifi/bin/udhcpc.script" /usr/share/udhcpc/default.script
+    fi
+  fi
+  # Pastikan wlan0 selalu UP agar siap scan; auto-connect jika wpa_supplicant.conf tersedia
   ip link set wlan0 up 2>/dev/null || true
-  if [ -f "$CACHE/wpa_supplicant.conf" ]; then
-    if [ -x "$G/vendor/bin/hw/wpa_supplicant" ] && ! pidof wpa_supplicant >/dev/null 2>&1; then
-      cp -f "$CACHE/wpa_supplicant.conf" "$G/mnt/wpa_supplicant.conf"
-      LD_LIBRARY_PATH=/vendor/lib64:/system/lib64:/apex/com.android.runtime/lib64/bionic:/apex/com.android.vndk.current/lib64 \
-        chroot "$G" /vendor/bin/hw/wpa_supplicant -B -i wlan0 -c /mnt/wpa_supplicant.conf >> /tmp/wifi.log 2>&1 || true
-      sleep 2
+  if [ -f "$CACHE/wpa_supplicant.conf" ] && [ -x /sbin/wpa_supplicant ]; then
+    mkdir -p /run/wpa_supplicant
+    chmod 700 /run/wpa_supplicant
+    if ! pidof wpa_supplicant >/dev/null 2>&1; then
+      /sbin/wpa_supplicant -B -Dnl80211 -i wlan0 -c "$CACHE/wpa_supplicant.conf" -P /run/wpa_supplicant.pid >> /tmp/wifi.log 2>&1 || true
+      w=0
+      while [ $w -lt 10 ]; do
+        /sbin/wpa_cli -p /run/wpa_supplicant -i wlan0 status 2>/dev/null | grep -q "wpa_state=COMPLETED" && break
+        sleep 1
+        w=$((w + 1))
+      done
     fi
     if ! ip -4 addr show wlan0 2>/dev/null | grep -q "inet "; then
-      /bin/busybox udhcpc -i wlan0 -b -q >> /tmp/wifi.log 2>&1 || true
+      /bin/busybox udhcpc -i wlan0 -b -q -s /usr/share/udhcpc/default.script >> /tmp/wifi.log 2>&1 || true
     fi
+    /sbin/wpa_cli -p /run/wpa_supplicant -i wlan0 status >> /tmp/wifi.log 2>&1 || true
   fi
   echo "[wifi] wlan0 state: $(cat /sys/class/net/wlan0/operstate 2>/dev/null || echo missing)" >> /tmp/wifi.log
   # 9b. Persistensi NAT (ip_forward=1 + iptables MASQUERADE & FORWARD untuk dock0 <-> wlan0)

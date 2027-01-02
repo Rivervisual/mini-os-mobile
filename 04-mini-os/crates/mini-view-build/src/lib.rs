@@ -49,11 +49,13 @@ pub fn bangun<S: AsRef<str>>(layar: &[S]) {
         let jalur = format!("ui/{nama}.html");
         let sumber = baca(&jalur);
         let isi = format!(
-            "// DIBUAT OLEH mini-view-build dari {jalur}. Jangan diedit.\n{}",
+            "// DIBUAT OLEH mini-view-build dari {jalur}. Jangan diedit.\n#[allow(unused_imports)]\nuse super::*;\n{}",
             terjemahkan(nama, &jalur, &sumber, &token).unwrap_or_else(|e| panic!("\n\n{e}\n\n"))
         );
-        tulis_bila_berubah(&dir_layar.join(format!("{nama}.rs")), &isi);
-        writeln!(daftar, "include!(concat!(env!(\"OUT_DIR\"), \"/layar/{nama}.rs\"));").unwrap();
+        let file_rs = dir_layar.join(format!("{nama}.rs"));
+        tulis_bila_berubah(&file_rs, &isi);
+        let path_rs = file_rs.to_string_lossy().replace('\\', "/");
+        writeln!(daftar, "#[path = \"{path_rs}\"]\nmod {nama};\npub use self::{nama}::*;").unwrap();
         aktif.push(format!("{nama}.rs"));
     }
 

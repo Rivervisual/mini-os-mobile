@@ -13,7 +13,7 @@ use crate::camera::{self, CameraDevice};
 use crate::led;
 use crate::power::{self, BacklightInfo, BatteryStatus};
 use crate::probe::{DeviceProfile, HwInventory};
-use crate::radio::{self, RadioStatus, WifiNetwork};
+use crate::radio::{self, BtDevice, RadioStatus, WifiNetwork};
 use crate::sensor::{self, Orientation, SensorSnapshot};
 
 #[derive(Debug, Clone)]
@@ -35,6 +35,11 @@ pub struct HardwareSnapshot {
     /// `None` selama interface Wi-Fi belum muncul.
     pub wifi_enabled: Option<bool>,
     pub wifi_status_msg: String,
+    pub bt_devices: Vec<BtDevice>,
+    /// `None` bila BlueZ/adapter belum tersedia.
+    pub bt_powered: Option<bool>,
+    pub bt_scanning: bool,
+    pub bt_status_msg: String,
     pub sensors: SensorSnapshot,
     pub orientation: Orientation,
     pub audio: AudioState,
@@ -83,6 +88,10 @@ impl HardwareSnapshot {
             wifi_failed: None,
             wifi_enabled: None,
             wifi_status_msg: "Tap Scan to search Wi-Fi".to_string(),
+            bt_devices: Vec::new(),
+            bt_powered: None,
+            bt_scanning: false,
+            bt_status_msg: "Tap Scan to search devices".to_string(),
             sensors,
             orientation,
             audio,
@@ -114,6 +123,12 @@ pub enum HwCommand {
     DisconnectWifi,
     ForgetWifi { ssid: String },
     SetBluetooth(bool),
+    ScanBt,
+    PairBt { mac: String },
+    ConnectBt { mac: String },
+    DisconnectBt { mac: String },
+    RemoveBt { mac: String },
+    RefreshBt,
     SetAirplane(bool),
     SetFlashlight(bool),
     SetVolume(u8),
@@ -285,7 +300,134 @@ fn handle_command(shared: &Arc<Mutex<HardwareSnapshot>>, cmd: HwCommand) {
         }
         HwCommand::SetBluetooth(enabled) => {
             let _ = rfkill_set("bluetooth", !enabled);
-            poll_radio_only(shared);
+            let shared = Arc::clone(shared);
+            let _ = thread::Builder::new().spawn(move || {
+                let res = radio::bt_power(enabled);
+                let devs = if enabled { radio::bt_list_devices() } else { Vec::new() };
+                if let Ok(mut s) = shared.lock() {
+                    s.bt_powered = Some(enabled && res.is_ok());
+                    s.bt_devices = devs;
+                    s.bt_status_msg = match res {
+                        Ok(()) if enabled => "Bluetooth is on".to_string(),
+                        Ok(()) => "Bluetooth is off".to_string(),
+                        Err(e) => e,
+                    };
+                    s.revision += 1;
+                }
+                poll_radio_only(&shared);
+            });
+        }
+        HwCommand::ScanBt => {
+            let already = shared.lock().map(|s| s.bt_scanning).unwrap_or(false);
+            if already {
+                return;
+            }
+            if let Ok(mut s) = shared.lock() {
+                s.bt_scanning = true;
+                s.bt_status_msg = "Scanning Bluetooth...".to_string();
+                s.revision += 1;
+            }
+            let shared = Arc::clone(shared);
+            let _ = thread::Builder::new().spawn(move || {
+                let res = radio::bt_scan(8);
+                if let Ok(mut s) = shared.lock() {
+                    s.bt_scanning = false;
+                    match res {
+                        Ok(devs) => {
+                            s.bt_status_msg = if devs.is_empty() {
+                                "No Bluetooth devices found".to_string()
+                            } else {
+                                format!("Found {} device(s)", devs.len())
+                            };
+                            s.bt_devices = devs;
+                        }
+                        Err(e) => {
+                            s.bt_status_msg = e;
+                        }
+                    }
+                    s.revision += 1;
+                }
+            });
+        }
+        HwCommand::PairBt { mac } => {
+            if let Ok(mut s) = shared.lock() {
+                s.bt_status_msg = format!("Pairing with {mac}...");
+                s.revision += 1;
+            }
+            let shared = Arc::clone(shared);
+            let _ = thread::Builder::new().spawn(move || {
+                let res = radio::bt_pair(&mac);
+                let devs = radio::bt_list_devices();
+                if let Ok(mut s) = shared.lock() {
+                    s.bt_devices = devs;
+                    s.bt_status_msg = match res {
+                        Ok(()) => format!("Paired with {mac}"),
+                        Err(e) => e,
+                    };
+                    s.revision += 1;
+                }
+            });
+        }
+        HwCommand::ConnectBt { mac } => {
+            if let Ok(mut s) = shared.lock() {
+                s.bt_status_msg = format!("Connecting to {mac}...");
+                s.revision += 1;
+            }
+            let shared = Arc::clone(shared);
+            let _ = thread::Builder::new().spawn(move || {
+                let res = radio::bt_connect(&mac);
+                let devs = radio::bt_list_devices();
+                if let Ok(mut s) = shared.lock() {
+                    s.bt_devices = devs;
+                    s.bt_status_msg = match res {
+                        Ok(()) => format!("Connected to {mac}"),
+                        Err(e) => e,
+                    };
+                    s.revision += 1;
+                }
+            });
+        }
+        HwCommand::DisconnectBt { mac } => {
+            let shared = Arc::clone(shared);
+            let _ = thread::Builder::new().spawn(move || {
+                let res = radio::bt_disconnect(&mac);
+                let devs = radio::bt_list_devices();
+                if let Ok(mut s) = shared.lock() {
+                    s.bt_devices = devs;
+                    s.bt_status_msg = match res {
+                        Ok(()) => "Disconnected".to_string(),
+                        Err(e) => e,
+                    };
+                    s.revision += 1;
+                }
+            });
+        }
+        HwCommand::RemoveBt { mac } => {
+            let shared = Arc::clone(shared);
+            let _ = thread::Builder::new().spawn(move || {
+                let res = radio::bt_remove(&mac);
+                let devs = radio::bt_list_devices();
+                if let Ok(mut s) = shared.lock() {
+                    s.bt_devices = devs;
+                    s.bt_status_msg = match res {
+                        Ok(()) => format!("Removed {mac}"),
+                        Err(e) => e,
+                    };
+                    s.revision += 1;
+                }
+            });
+        }
+        HwCommand::RefreshBt => {
+            let shared = Arc::clone(shared);
+            let _ = thread::Builder::new().spawn(move || {
+                let powered = radio::bt_is_powered();
+                let devs = if powered == Some(true) { radio::bt_list_devices() } else { Vec::new() };
+                if let Ok(mut s) = shared.lock() {
+                    s.bt_powered = powered;
+                    s.bt_devices = devs;
+                    s.revision += 1;
+                }
+            });
         }
         HwCommand::SetAirplane(enabled) => {
             let _ = rfkill_set("all", enabled);
@@ -421,6 +563,19 @@ fn poll_periodic(shared: &Arc<Mutex<HardwareSnapshot>>) {
     }
     let saved_wifi = radio::saved_wifi_ssids();
     let wifi_enabled = radio.wifi_ifaces.first().map(|(i, _)| radio::wifi_enabled(i));
+    static BT_POLL_TICK: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
+    let bt_tick = BT_POLL_TICK.fetch_add(1, Ordering::Relaxed);
+    let bt_update = if radio.has_bluetooth() && (bt_tick == 0 || bt_tick % 4 == 0) {
+        let powered = radio::bt_is_powered();
+        let devs = if powered == Some(true) {
+            radio::bt_list_devices()
+        } else {
+            Vec::new()
+        };
+        Some((powered, devs))
+    } else {
+        None
+    };
     if let Ok(mut s) = shared.lock() {
         let prev_conn = s.wifi_connected_ssid.clone();
         s.battery = battery;
@@ -429,6 +584,12 @@ fn poll_periodic(shared: &Arc<Mutex<HardwareSnapshot>>) {
         s.radio = radio;
         s.wifi_connected_ssid = conn.clone();
         s.wifi_ip = ip.clone();
+        if let Some((powered, devs)) = bt_update {
+            s.bt_powered = powered;
+            if !s.bt_scanning {
+                s.bt_devices = devs;
+            }
+        }
         if s.saved_wifi != saved_wifi {
             s.saved_wifi = saved_wifi;
             s.revision += 1;

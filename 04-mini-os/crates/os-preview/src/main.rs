@@ -47,6 +47,8 @@ const WM_KEYDOWN: u32 = 0x0100;
 const WM_MOUSEMOVE: u32 = 0x0200;
 const WM_LBUTTONDOWN: u32 = 0x0201;
 const WM_LBUTTONUP: u32 = 0x0202;
+const WM_MOUSEWHEEL: u32 = 0x020A;
+const WM_MOUSEHWHEEL: u32 = 0x020E;
 
 const VK_F11: usize = 0x7A;
 const PM_REMOVE: u32 = 0x0001;
@@ -260,6 +262,10 @@ struct AppState {
     fullscreen: bool,
     saved_rect: Rect,
     dragging: bool,
+    wheel_dragging: bool,
+    wheel_x: i32,
+    wheel_y: i32,
+    wheel_last: Instant,
     running: bool,
     needs_clear_bg: bool,
     force_present: bool,
@@ -324,6 +330,13 @@ fn toggle_fullscreen(hwnd: Hwnd, state: &mut AppState) {
     state.force_present = true;
 }
 
+fn end_wheel_drag(state: &mut AppState) {
+    if state.wheel_dragging {
+        state.wheel_dragging = false;
+        state.ui.handle_pointer(2, state.wheel_x, state.wheel_y);
+    }
+}
+
 extern "system" fn wnd_proc(hwnd: Hwnd, msg: u32, w_param: usize, l_param: isize) -> isize {
     let state_ptr = unsafe { GetWindowLongPtrW(hwnd, GWLP_USERDATA) as *mut AppState };
 
@@ -346,10 +359,37 @@ extern "system" fn wnd_proc(hwnd: Hwnd, msg: u32, w_param: usize, l_param: isize
                 return 0;
             }
             WM_LBUTTONDOWN => {
+                end_wheel_drag(state);
                 unsafe { SetCapture(hwnd) };
                 state.dragging = true;
                 let (x, y) = scale_mouse(l_param, state.win_w, state.win_h);
                 state.ui.handle_pointer(0, x, y);
+                return 0;
+            }
+            WM_MOUSEWHEEL => {
+                let delta = (w_param >> 16) as i16;
+                if !state.wheel_dragging {
+                    state.wheel_dragging = true;
+                    state.wheel_x = KANVAS.0 / 2;
+                    state.wheel_y = KANVAS.1 / 2;
+                    state.ui.handle_pointer(0, state.wheel_x, state.wheel_y);
+                }
+                state.wheel_y += (delta as f32 * 0.45) as i32;
+                state.wheel_last = Instant::now();
+                state.ui.handle_pointer(1, state.wheel_x, state.wheel_y);
+                return 0;
+            }
+            WM_MOUSEHWHEEL => {
+                let delta = (w_param >> 16) as i16;
+                if !state.wheel_dragging {
+                    state.wheel_dragging = true;
+                    state.wheel_x = KANVAS.0 / 2;
+                    state.wheel_y = KANVAS.1 / 2;
+                    state.ui.handle_pointer(0, state.wheel_x, state.wheel_y);
+                }
+                state.wheel_x -= (delta as f32 * 0.6) as i32;
+                state.wheel_last = Instant::now();
+                state.ui.handle_pointer(1, state.wheel_x, state.wheel_y);
                 return 0;
             }
             WM_MOUSEMOVE => {
@@ -477,6 +517,7 @@ fn main() {
         UiBackend::Hot(h)
     } else {
         let mut os = MiniOs::new(KANVAS.0, KANVAS.1, "MINI OS 60FPS");
+        os.showcase_widgets();
         if std::env::args().any(|a| a == "--contoh") {
             os.mode_contoh();
         }
@@ -491,6 +532,10 @@ fn main() {
         fullscreen: false,
         saved_rect: rect,
         dragging: false,
+        wheel_dragging: false,
+        wheel_x: KANVAS.0 / 2,
+        wheel_y: KANVAS.1 / 2,
+        wheel_last: Instant::now(),
         running: true,
         needs_clear_bg: true,
         force_present: true,
@@ -545,6 +590,10 @@ fn main() {
                 TranslateMessage(&msg);
                 DispatchMessageW(&msg);
             }
+        }
+
+        if state.wheel_dragging && state.wheel_last.elapsed() >= Duration::from_millis(90) {
+            end_wheel_drag(&mut state);
         }
 
         if state.ui.should_quit() {

@@ -40,6 +40,16 @@ pub enum Isi {
     Hitung { soal: String, hasil: String },
     /// Folder (nama, byte, besarnya sebagai teks) dan sisa ruang (GB).
     Berkas { folder: Vec<(String, u64, String)>, bebas: Option<f64> },
+    /// Empty-state untuk tile >= 2x1 saat data nyata belum tersedia.
+    Kosong { utama: String, sub: String },
+    /// Status container Android Apps dan jumlah aplikasi terpasang.
+    Android { jalan: bool, jumlah: usize },
+    /// Jumlah pesan dan cuplikan pesan terbaru (pengirim, isi).
+    Pesan { jumlah: usize, terbaru: Option<(String, String)> },
+    /// Arah kompas dalam derajat (0..360) bila sensor tersedia.
+    Kompas { derajat: Option<i32> },
+    /// Jumlah rekaman suara tersimpan.
+    Rekam { jumlah: usize },
 }
 
 pub struct Ubin<'a> {
@@ -331,7 +341,9 @@ impl Ubin<'_> {
                     let c = (lebar - 16.0) / 16.0;
                     a.extend([self.sel(8.0, 12.0, c * 0.8, c * 0.2, total, *pemilik), self.label(format!("{pakai} GB"))]);
                 } else if !tegak {
-                    a.extend([self.besar(kosong.to_string(), 30.0, 8.0, ""), self.sel(lebar - 91.0, 14.0, 4.2, 0.8, total, *pemilik), self.label("MB free")]);
+                    let (angka, satuan) = if kosong >= 1024 { (gb(kosong), "GB free") } else { (kosong.to_string(), "MB free") };
+                    let huruf = if angka.len() >= 4 { 22.0 } else { 28.0 };
+                    a.extend([self.besar(angka, huruf, 8.0, ""), self.sel(lebar - 92.0, 14.0, 4.2, 0.8, total, *pemilik), self.label(satuan)]);
                 } else {
                     a.push(self.besar(&pakai, 32.0, 8.0, &format!("of {} GB", gb(total))));
                     if !panjang {
@@ -513,11 +525,11 @@ impl Ubin<'_> {
             }
             Isi::Hitung { .. } if kecil => return self.polos(),
             Isi::Hitung { soal, hasil } => {
-                let huruf: f32 = if tegak { 52.0 } else { 26.0 };
+                let huruf: f32 = if tegak { 52.0 } else { 24.0 };
                 // hasil yang panjang mengecil, tidak keluar petak
                 let huruf = huruf.min((lebar - 24.0) / (hasil.chars().count().max(1) as f32 * 0.6));
-                a.push(S { warna: Warna::Sec, ..lepas(12.0, 10.0, 16.0, 13.0, true, format!("{soal} =")) });
-                a.push(S { jarak: -0.03 * huruf, ..lepas(12.0, if tegak { 36.0 } else { 28.0 }, huruf * 1.25, huruf, true, hasil) });
+                a.push(S { warna: Warna::Sec, ..lepas(12.0, if tegak { 10.0 } else { 6.0 }, 16.0, 13.0, true, format!("{soal} =")) });
+                a.push(S { jarak: -0.03 * huruf, ..lepas(12.0, if tegak { 36.0 } else { 24.0 }, huruf * 1.25, huruf, true, hasil) });
                 a.push(self.label("Calculator"));
             }
             Isi::Kamera if kecil => return self.polos(),
@@ -537,24 +549,115 @@ impl Ubin<'_> {
             }
             Isi::Berkas { folder, .. } if kecil || folder.is_empty() => return self.polos(),
             Isi::Berkas { folder, bebas } => {
+                let peta_h = (tinggi - 26.0).max(20.0);
                 let nilai: Vec<f32> = folder.iter().map(|f| f.1 as f32 / 1e6).collect();
                 let terbesar = nilai.iter().copied().fold(1.0, f32::max);
-                for (k, (f, v)) in petak(&nilai, lebar + 2.0, tinggi, 0.045).into_iter().zip(folder.iter().zip(&nilai)) {
-                    let (x, y, bw, bh) = (k[0] * (lebar + 2.0), k[1] * tinggi, k[2] * (lebar + 2.0), k[3] * tinggi);
+                for (k, (f, v)) in petak(&nilai, lebar + 2.0, peta_h, 0.045).into_iter().zip(folder.iter().zip(&nilai)) {
+                    let (x, y, bw, bh) = (k[0] * (lebar + 2.0), k[1] * peta_h, k[2] * (lebar + 2.0), k[3] * peta_h);
                     let nada = 14.0 + v / terbesar * 70.0;
                     a.push(blok(x, y, bw - 2.0, bh - 2.0, 3.0, campur(nada)));
-                    if bw > 56.0 && bh > if tegak { 44.0 } else { 56.0 } {
+                    if bw > 56.0 && bh > if tegak { 44.0 } else { 42.0 } {
                         let (kx, ky) = (x + if x < 2.0 { 12.0 } else { 8.0 }, y + if y < 2.0 { 9.0 } else { 6.0 });
                         let sisa = x + bw - 6.0 - kx;
                         a.push(S { warna: di_atas(nada), ..teks(kx, ky, sisa, 12.0, &f.0) });
                         a.push(S { warna: di_atas(nada), ..samar(teks(kx, ky + 15.0, sisa, 12.0, &f.2), 0.75) });
                     }
                 }
-                // tulisannya di atas petak di sudut kiri bawah: warnanya mengikuti petak itu
-                let (kx, ky) = (16.0 / (lebar + 2.0), (tinggi - 18.0) / tinggi);
-                let bawah = petak(&nilai, lebar + 2.0, tinggi, 0.045).iter().position(|k| kx >= k[0] && kx < k[0] + k[2] && ky >= k[1] && ky < k[1] + k[3]);
-                let nada = bawah.map_or(0.0, |i| 14.0 + nilai[i] / terbesar * 70.0);
-                a.push(S { warna: di_atas(nada), ..self.label(bebas.map_or("Files".into(), |g| format!("{g:.1} GB free"))) });
+                a.push(self.label(bebas.map_or("Files".into(), |g| format!("{g:.1} GB free"))));
+            }
+            Isi::Kosong { .. } if kecil => return self.polos(),
+            Isi::Kosong { utama, sub } => {
+                let d = if tegak { 28.0 } else { 20.0 };
+                a.push(samar(ikon(lebar - 12.0 - d, 10.0, d, self.ikon), 0.35));
+                a.push(teks(12.0, if tegak { 12.0 } else { 10.0 }, lebar - 24.0 - d, if tegak { 24.0 } else { 16.0 }, utama));
+                a.push(S { warna: Warna::Sec, ..self.baris(sub, if tegak { 46.0 } else { 32.0 }, 12.0) });
+                a.push(self.label(self.nama));
+            }
+            Isi::Android { .. } if kecil => return self.polos(),
+            Isi::Android { jalan, jumlah } => {
+                let satuan = if *jumlah == 1 { "app" } else { "apps" };
+                a.push(blok(lebar - 22.0, 14.0, 10.0, 10.0, 5.0, if *jalan { Warna::Acc } else { campur(26.0) }));
+                a.push(self.besar(jumlah.to_string(), if tegak { 44.0 } else { 28.0 }, 8.0, satuan));
+                if tegak {
+                    a.push(S {
+                        warna: if *jalan { Warna::Acc } else { Warna::Sec },
+                        ..self.baris(if *jalan { "Container running" } else { "Container stopped" }, 66.0, 13.0)
+                    });
+                    a.push(self.label(self.nama));
+                } else {
+                    a.push(self.label(if *jalan { "Android · Running" } else { "Android · Stopped" }));
+                }
+            }
+            Isi::Pesan { .. } if kecil => return self.polos(),
+            Isi::Pesan { jumlah, terbaru } => {
+                let d = if tegak { 24.0 } else { 18.0 };
+                match terbaru {
+                    Some((pengirim, isi)) => {
+                        if tegak {
+                            a.push(samar(ikon(lebar - 12.0 - d, 12.0, d, self.ikon), 0.35));
+                            a.push(teks(12.0, 12.0, lebar - 24.0 - d, 16.0, pengirim));
+                            a.push(S { warna: Warna::Sec, ..self.baris(isi, 36.0, 13.0) });
+                        } else {
+                            a.push(self.baris(pengirim, 10.0, 14.0));
+                            a.push(S { warna: Warna::Sec, ..self.baris(isi, 30.0, 12.0) });
+                        }
+                        a.push(self.label(match jumlah {
+                            0 => self.nama.into(),
+                            1 => "1 message".into(),
+                            n => format!("{n} messages"),
+                        }));
+                    }
+                    None => {
+                        a.push(samar(ikon(lebar - 12.0 - d, 10.0, d, self.ikon), 0.35));
+                        a.push(teks(12.0, if tegak { 12.0 } else { 10.0 }, lebar - 24.0 - d, if tegak { 24.0 } else { 16.0 }, "No messages"));
+                        a.push(S { warna: Warna::Sec, ..self.baris("Tap to start a chat", if tegak { 46.0 } else { 32.0 }, 12.0) });
+                        a.push(self.label(self.nama));
+                    }
+                }
+            }
+            Isi::Kompas { .. } if kecil => return self.polos(),
+            Isi::Kompas { derajat } => match derajat {
+                Some(deg) => {
+                    let d = deg.rem_euclid(360);
+                    let arah = arah_kompas(d);
+                    a.push(self.besar(format!("{d}°"), if tegak { 44.0 } else { 28.0 }, 8.0, arah));
+                    if tegak {
+                        let (cx, cy, r) = (lebar - 38.0, 88.0 * s, 20.0);
+                        for i in 0..8 {
+                            let (sin, cos) = (i as f32 / 8.0 * std::f32::consts::TAU).sin_cos();
+                            a.push(blok(cx + r * cos - 1.5, cy + r * sin - 1.5, 3.0, 3.0, 1.5, campur(26.0)));
+                        }
+                        let (sin, cos) = ((d as f32 - 90.0).to_radians()).sin_cos();
+                        a.push(blok(cx + r * cos - 3.5, cy + r * sin - 3.5, 7.0, 7.0, 3.5, Warna::Acc));
+                        a.push(self.label(format!("Heading {arah}")));
+                    } else {
+                        a.push(self.label(self.nama));
+                    }
+                }
+                None => {
+                    let d = if tegak { 28.0 } else { 20.0 };
+                    a.push(samar(ikon(lebar - 12.0 - d, 10.0, d, self.ikon), 0.35));
+                    a.push(self.besar("--°", if tegak { 40.0 } else { 26.0 }, 8.0, ""));
+                    if tegak {
+                        a.push(S { warna: Warna::Sec, ..self.baris("Tap to open compass", 62.0, 12.0) });
+                    }
+                    a.push(self.label(self.nama));
+                }
+            },
+            Isi::Rekam { .. } if kecil => return self.polos(),
+            Isi::Rekam { jumlah } => {
+                let satuan = if *jumlah == 1 { "clip" } else { "clips" };
+                a.push(self.besar(jumlah.to_string(), if tegak { 44.0 } else { 28.0 }, 8.0, satuan));
+                if tegak {
+                    let n = if panjang { 36 } else { 18 };
+                    let k = (lebar - 24.0 + 2.0) / n as f32;
+                    let warna = if *jumlah > 0 { Warna::Acc } else { campur(26.0) };
+                    for (i, v) in gelombang(n).enumerate() {
+                        let t = v * 36.0 * s;
+                        a.push(blok(12.0 + i as f32 * k, 74.0 * s + (36.0 * s - t) / 2.0, k - 2.0, t, (k / 2.0 - 1.0).min(2.0), warna));
+                    }
+                }
+                a.push(self.label(if *jumlah == 0 { "Tap to record" } else { self.nama }));
             }
             Isi::Polos => return self.polos(),
         }
@@ -568,9 +671,7 @@ impl Ubin<'_> {
 
     /// Wajah depan.
     pub fn muka(&self) -> S {
-        // peta Files mengisi petaknya sendiri, tanpa alas
-        let peta = matches!(self.isi, Isi::Berkas { folder, .. } if self.petak.0 > 1 && !folder.is_empty());
-        self.alas((!peta).then_some(Warna::Card), self.isi_wajah())
+        self.alas(Some(Warna::Card), self.isi_wajah())
     }
 
     /// Wajah kedua yang bergantian tampil.
@@ -606,6 +707,12 @@ impl Ubin<'_> {
         }
         self.alas(None, vec![kotak])
     }
+}
+
+/// Arah mata angin 8 penjuru untuk derajat kompas.
+fn arah_kompas(deg: i32) -> &'static str {
+    const ARAH: [&str; 8] = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"];
+    ARAH[((deg.rem_euclid(360) + 22) / 45) as usize % 8]
 }
 
 const WARNA_MEMORI: [f32; 5] = [100.0, 58.0, 80.0, 32.0, 9.0];
@@ -650,5 +757,43 @@ mod uji {
         assert_eq!(berkedip(1.0), 1.0);
         assert!(berkedip(9.0 * 0.94) < 0.05);
         assert!(!mosaik_bergerak(0.0, 8));
+    }
+
+    #[test]
+    fn arah_kompas_8_penjuru() {
+        assert_eq!(arah_kompas(0), "N");
+        assert_eq!(arah_kompas(359), "N");
+        assert_eq!(arah_kompas(45), "NE");
+        assert_eq!(arah_kompas(90), "E");
+        assert_eq!(arah_kompas(180), "S");
+        assert_eq!(arah_kompas(270), "W");
+        assert_eq!(arah_kompas(-90), "W");
+    }
+
+    #[test]
+    fn varian_baru_render_tanpa_panic() {
+        let kasus = [
+            Isi::Kosong { utama: "--°".into(), sub: "Tap to load weather".into() },
+            Isi::Android { jalan: true, jumlah: 5 },
+            Isi::Android { jalan: false, jumlah: 0 },
+            Isi::Pesan { jumlah: 2, terbaru: Some(("Budi".into(), "Halo".into())) },
+            Isi::Pesan { jumlah: 0, terbaru: None },
+            Isi::Kompas { derajat: Some(135) },
+            Isi::Kompas { derajat: None },
+            Isi::Rekam { jumlah: 3 },
+            Isi::Rekam { jumlah: 0 },
+        ];
+        for isi in &kasus {
+            for (petak, kotak) in [
+                ((1, 1), [0.0, 0.0, 80.0, 80.0]),
+                ((2, 1), [0.0, 0.0, 165.0, 80.0]),
+                ((2, 2), [0.0, 0.0, 165.0, 166.0]),
+                ((4, 2), [0.0, 0.0, 338.0, 166.0]),
+            ] {
+                let u = Ubin { nama: "Test", ikon: MiniIcon::Compass, isi, petak, kotak, waktu: 0.0 };
+                let s = u.muka();
+                assert!(!s.anak.is_empty());
+            }
+        }
     }
 }

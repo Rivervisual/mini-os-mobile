@@ -415,7 +415,8 @@ impl MiniOs {
         self.android.active_pkg = pkg.map(|p| p.0.to_string());
         let title = pkg.map_or(app.title(), |p| p.1).to_string();
         let page = self.settings_page;
-        self.task_list.insert(0, Task { app, pkg: self.android.active_pkg.clone(), title, thumb: Vec::new(), live: None, snapshot: Vec::new(), page, pivot: 0, scroll: 0 });
+        let stack = if app == MiniAppId::Settings { self.settings_stack.clone() } else { Vec::new() };
+        self.task_list.insert(0, Task { app, pkg: self.android.active_pkg.clone(), title, thumb: Vec::new(), live: None, snapshot: Vec::new(), page, stack, pivot: 0, scroll: 0 });
         if app != MiniAppId::Android {
             self.capture_thumbnail();
         }

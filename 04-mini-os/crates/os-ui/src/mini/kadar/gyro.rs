@@ -10,7 +10,7 @@ use std::time::Instant;
 use super::{Aksi, Jembatan};
 use crate::apps::layar::{gyro, GyroAksi as A, GyroData};
 use crate::canvas::Backbuffer;
-use crate::mini::state::{MiniAppId, SettingsPage};
+use crate::mini::state::{MiniAction, MiniAppId, SettingsPage};
 use crate::mini::MiniOs;
 
 pub(super) struct L;
@@ -198,16 +198,10 @@ impl Jembatan for L {
                 st.tare_set = false;
                 SAMPLES.store(0, Ordering::Relaxed);
             }
-            A::Tutup => {
+            A::Kembali => {
                 AKTIF.store(false, Ordering::Relaxed);
-                os.settings_page = SettingsPage::Hardware;
+                os.dispatch(MiniAction::NavBack);
             }
         }
-    }
-
-    fn kembali(&self, os: &mut MiniOs) -> bool {
-        AKTIF.store(false, Ordering::Relaxed);
-        os.settings_page = SettingsPage::Hardware;
-        true
     }
 }

@@ -784,22 +784,46 @@ fn tombol_settings(page: super::state::SettingsPage) -> Option<super::kadar::Aks
     use crate::apps::layar::SettingsAksi as S;
     use super::state::SettingsPage as P;
     let a = match page {
-        P::Wifi => S::Wifi,
+        P::Network => S::Jaringan,
+        P::ConnectedDevices => S::Bt,
+        P::AppsHub => S::Android,
+        P::Notifications => S::Kabar,
+        P::Battery => S::Baterai,
+        P::Storage => S::Simpan,
         P::Sound => S::Bunyi,
         P::Display => S::Tampilan,
-        P::Security => S::Kunci,
-        P::Gestures => S::Gerak,
-        P::DateTime => S::Tanggal,
-        P::Bluetooth => S::Bt,
-        P::Android => S::Android,
+        P::WallpaperStyle => S::Gaya,
+        P::SecurityPrivacy => S::Kunci,
+        P::System => S::Sistem,
         P::About => S::Tentang,
-        P::Battery => S::Baterai,
-        P::Notifications => S::Kabar,
         P::Find => S::Cari,
-        P::Limits => S::Waktu,
-        P::Saver => S::Lega,
-        P::Clip => S::Papan,
-        P::Root | P::Backup | P::Update | P::Hardware | P::Gyro => return None,
+        P::Root
+        | P::Wifi
+        | P::MobileNetwork
+        | P::VpnDns
+        | P::Connectivity
+        | P::SpeedTest
+        | P::Bluetooth
+        | P::UsbDevices
+        | P::AllApps
+        | P::AppInfo
+        | P::DefaultApps
+        | P::Android
+        | P::Security
+        | P::Permissions
+        | P::Gestures
+        | P::Clip
+        | P::Limits
+        | P::Memory
+        | P::Saver
+        | P::DateTime
+        | P::Backup
+        | P::Update
+        | P::Languages
+        | P::ResetOptions
+        | P::Developer
+        | P::Hardware
+        | P::Gyro => return None,
     };
     Some(super::kadar::Aksi::Settings(a))
 }
@@ -932,4 +956,85 @@ fn shell_is_idle_behind_a_still_android_app() {
     let ulang = (0..60).filter(|_| { sleep(Duration::from_millis(5)); p.os.tick() }).count();
     // tick() juga menggambar tepat di pergantian menit
     assert!(ulang <= 1, "{ulang} dari 60 putaran menggambar ulang");
+}
+
+#[test]
+fn settings_back_stack_preserves_history_and_find_query() {
+    let mut p = Phone::unlocked();
+    p.os.dispatch(A::OpenApp(App::Settings));
+    p.settle();
+    assert_eq!(p.os.settings_page, Page::Root);
+
+    // 3-level: Root -> Battery -> Limits -> Back -> Battery -> Back -> Root
+    p.os.dispatch(A::Settings(Page::Battery));
+    p.os.dispatch(A::Settings(Page::Limits));
+    assert_eq!(p.os.settings_page, Page::Limits);
+    p.os.dispatch(A::NavBack);
+    assert_eq!(p.os.settings_page, Page::Battery);
+    p.os.dispatch(A::NavBack);
+    assert_eq!(p.os.settings_page, Page::Root);
+
+    // Find query preserved when returning from result
+    p.os.dispatch(A::Settings(Page::Find));
+    p.os.cmd_query = "wifi".into();
+    p.os.dispatch(A::Settings(Page::Display));
+    assert_eq!(p.os.settings_page, Page::Display);
+    p.os.dispatch(A::NavBack);
+    assert_eq!(p.os.settings_page, Page::Find);
+    assert_eq!(p.os.cmd_query, "wifi");
+    p.os.dispatch(A::NavBack);
+    assert_eq!(p.os.settings_page, Page::Root);
+
+    // Hardware -> Gyro -> Back -> Hardware -> Back -> Root (via stack, no manual override)
+    p.os.dispatch(A::Settings(Page::Hardware));
+    p.os.dispatch(A::Settings(Page::Gyro));
+    assert_eq!(p.os.settings_page, Page::Gyro);
+    p.os.dispatch(A::NavBack);
+    assert_eq!(p.os.settings_page, Page::Hardware);
+    p.os.dispatch(A::NavBack);
+    assert_eq!(p.os.settings_page, Page::Root);
+
+    // Self-navigation does not push duplicate stack entry
+    p.os.dispatch(A::Settings(Page::Connectivity));
+    p.os.dispatch(A::Settings(Page::Connectivity));
+    assert_eq!(p.os.settings_stack.len(), 1);
+    p.os.dispatch(A::NavBack);
+    assert_eq!(p.os.settings_page, Page::Root);
+
+    // Opening Find from outside Settings runs masuk_setelan (opens keyboard)
+    p.os.dispatch(A::GoHome);
+    assert_eq!(p.os.active_app, None);
+    p.os.dispatch(A::Settings(Page::Find));
+    assert_eq!(p.os.settings_page, Page::Find);
+    assert_eq!(p.os.kb_field, Some(Field::Search));
+
+    // Power menu cancel preserves current Settings page & back stack
+    p.os.dispatch(A::Settings(Page::About));
+    let saved_stack = p.os.settings_stack.clone();
+    p.os.open_power_menu();
+    p.os.dispatch(A::NavBack);
+    assert_eq!(p.os.settings_page, Page::About);
+    assert_eq!(p.os.settings_stack, saved_stack);
+
+    // Lock from Settings -> Battery -> Limits and unlock/resume via Task View preserves back stack
+    p.os.dispatch(A::GoHome);
+    p.os.dispatch(A::OpenApp(App::Settings));
+    p.os.dispatch(A::Settings(Page::Battery));
+    p.os.kadar_gulir = 42.0;
+    p.os.dispatch(A::Settings(Page::Limits));
+    p.os.dispatch(A::Lock);
+    assert!(p.os.locked);
+    p.os.dispatch(A::Unlock);
+    p.os.dispatch(A::TaskOpen(0));
+    assert_eq!(p.os.active_app, Some(App::Settings));
+    assert_eq!(p.os.settings_page, Page::Limits);
+    assert_eq!(
+        p.os.settings_stack.iter().map(|r| r.page).collect::<Vec<_>>(),
+        vec![Page::Root, Page::Battery]
+    );
+    p.os.dispatch(A::NavBack);
+    assert_eq!(p.os.settings_page, Page::Battery);
+    assert_eq!(p.os.kadar_gulir, 42.0);
+    // Ensure zero OpenApp / AndroidLaunch entries exist in Find (DAFTAR)
+    assert!(super::settings::DAFTAR.iter().all(|d| !matches!(d.2, A::OpenApp(_) | A::AndroidLaunch(_))));
 }

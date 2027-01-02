@@ -342,6 +342,11 @@ impl MiniOs {
             Isi::Catatan(c) => c.hash(&mut h),
             Isi::Hitung { soal, hasil } => (soal, hasil).hash(&mut h),
             Isi::Berkas { folder, bebas } => (folder, bebas.map(f64::to_bits)).hash(&mut h),
+            Isi::Kosong { utama, sub } => (2u8, utama, sub).hash(&mut h),
+            Isi::Android { jalan, jumlah } => (3u8, jalan, jumlah).hash(&mut h),
+            Isi::Pesan { jumlah, terbaru } => (4u8, jumlah, terbaru).hash(&mut h),
+            Isi::Kompas { derajat } => (5u8, derajat).hash(&mut h),
+            Isi::Rekam { jumlah } => (6u8, jumlah).hash(&mut h),
             Isi::Kamera => 1u8.hash(&mut h),
             Isi::Polos => 0u8.hash(&mut h),
         }

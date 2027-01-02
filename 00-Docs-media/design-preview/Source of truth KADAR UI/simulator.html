@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="dark" data-accent="blue">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KADAR Mini OS — Live Simulator</title>
+<link rel="stylesheet" href="core/tokens.css">
+<link rel="stylesheet" href="core/kadar.css">
+<style>
+  body { max-width: 1180px; margin: 0 auto; padding: 28px 20px 56px; }
+  .nav { flex-wrap: wrap; }
+  .sim-layout {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 32px;
+    align-items: flex-start;
+    justify-content: center;
+    margin-top: 24px;
+  }
+  .sim-device {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    padding: 12px;
+    border-radius: 36px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    box-shadow: 0 28px 72px rgba(0,0,0,.45);
+  }
+  .hw-keys {
+    position: absolute;
+    right: -12px;
+    top: 118px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .hw-key {
+    width: 10px;
+    border: 1px solid var(--line);
+    border-left: 0;
+    border-radius: 0 5px 5px 0;
+    background: var(--card);
+    cursor: pointer;
+    padding: 0;
+    transition: background .12s, border-color .12s;
+  }
+  .hw-key:hover { background: var(--acc); border-color: var(--acc); }
+  .hw-key.vol { height: 48px; }
+  .hw-key.pwr { height: 58px; margin-top: 18px; }
+
+  .sim-side {
+    flex: 1 1 320px;
+    max-width: 460px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .sim-panel {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--r-tombol);
+    padding: 16px;
+  }
+  .sim-panel h3 {
+    margin: 0 0 8px;
+    font-size: 13px;
+    font-weight: 400;
+    color: var(--sec);
+  }
+  .sim-meta {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 6px;
+  }
+  .sim-meta b { font-weight: 400; font-size: 18px; }
+  .sim-meta code {
+    font: 12px ui-monospace, Consolas, monospace;
+    color: var(--acc);
+    background: var(--base);
+    padding: 2px 8px;
+    border-radius: var(--r-sel);
+  }
+  .sim-src {
+    font: 12px ui-monospace, Consolas, monospace;
+    color: var(--ter);
+    margin: 0 0 8px;
+  }
+  .sim-desc {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--sec);
+  }
+  .sim-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+  .sim-chip {
+    height: 34px;
+    padding: 0 11px;
+    border-radius: var(--r-petak);
+    border: 1px solid var(--line);
+    background: var(--base);
+    color: var(--fg);
+    font: 13px Inter, 'Segoe UI', sans-serif;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+  }
+  .sim-chip:hover { border-color: var(--acc); }
+  .sim-chip.on { background: var(--acc); color: var(--on); border-color: var(--acc); }
+  .sim-select {
+    width: 100%;
+    height: 40px;
+    padding: 0 12px;
+    border-radius: var(--r-petak);
+    border: 1px solid var(--line);
+    background: var(--base);
+    color: var(--fg);
+    font: 13px Inter, 'Segoe UI', sans-serif;
+    outline: none;
+  }
+  .sim-select:focus { border-color: var(--acc); }
+  .sim-hints {
+    margin: 0;
+    padding-left: 18px;
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--sec);
+  }
+  .sim-hints b { font-weight: 400; color: var(--fg); }
+</style>
+</head>
+<body>
+<div class="top">
+  <div>
+    <h1>KADAR Mini OS — Live Simulator</h1>
+    <p>Satu HP 360×640 yang menjalankan <b>engine <code>Phone</code> ASLI KADAR</b> langsung dari modul <code>core/</code>, <code>shell/</code>, dan <code>apps/</code> (1 folder = 1 app): lengkap dengan Turnstile WP7, Live Tiles, gestur ikut-jari, Task View, keyboard prediktif, serta ekstensi Mini OS &amp; AOSP.</p>
+  </div>
+  <div class="sw" id="sw"></div>
+</div>
+<nav class="nav">
+  <a href="kadar.html">Galeri layar (Source of Truth)</a>
+  <a href="panduan.html">Panduan dev</a>
+  <a href="README.md">Struktur folder</a>
+  <a href="docs/ux-flows-index.md">Alur UX</a>
+</nav>
+
+<div class="sim-layout">
+  <div class="sim-device">
+    <div id="phoneHost"></div>
+    <div class="hw-keys" aria-label="Tombol fisik samping">
+      <button class="hw-key vol" id="hwVolUp" title="Volume + (PageUp)"></button>
+      <button class="hw-key vol" id="hwVolDn" title="Volume − (PageDown)"></button>
+      <button class="hw-key pwr" id="hwPower" title="Power (klik: kunci/bangun, tahan: menu daya)"></button>
+    </div>
+  </div>
+
+  <aside class="sim-side">
+    <div class="sim-panel">
+      <h3>Layar aktif</h3>
+      <div class="sim-meta">
+        <b id="curTitle">Start</b>
+        <code id="curId">start</code>
+      </div>
+      <div class="sim-src" id="curSrc">shell/start/shell.js</div>
+      <p class="sim-desc" id="curDesc">Tile adalah app dalam ukuran kecil. Ketuk, lalu semua tile berputar seperti pintu dan app-nya masuk.</p>
+    </div>
+
+    <div class="sim-panel">
+      <h3>Pintasan sistem &amp; tombol fisik</h3>
+      <div class="sim-actions">
+        <button class="sim-chip" data-jump="boot">Boot</button>
+        <button class="sim-chip" data-jump="lock">Lock</button>
+        <button class="sim-chip" data-jump="pinpad">PIN</button>
+        <button class="sim-chip" data-jump="start">Start</button>
+        <button class="sim-chip" data-jump="apps">All Apps</button>
+        <button class="sim-chip" data-jump="quick">Quick Panel</button>
+        <button class="sim-chip" data-jump="recent">Task View</button>
+        <button class="sim-chip" data-jump="search">Search</button>
+        <button class="sim-chip" data-jump="settings">Settings</button>
+        <button class="sim-chip" data-jump="power">Power</button>
+        <button class="sim-chip" id="btnCall">Incoming Call</button>
+        <button class="sim-chip" id="btnVolUp">Vol +</button>
+        <button class="sim-chip" id="btnVolDn">Vol −</button>
+      </div>
+    </div>
+
+    <div class="sim-panel">
+      <h3>Lompat ke semua layar (Source of Truth + Ekstensi)</h3>
+      <select class="sim-select" id="jumpSelect" aria-label="Pilih layar"></select>
+    </div>
+
+    <div class="sim-panel">
+      <h3>Gestur asli KADAR</h3>
+      <ul class="sim-hints">
+        <li><b>Ketuk pill bawah:</b> Start · <b>Tahan pill:</b> Task View (RAM &amp; korsel kartu).</li>
+        <li><b>Geser pill kiri / kanan / bawah:</b> Quick Panel / Search / mode satu tangan.</li>
+        <li><b>Geser dari tepi kiri atau kanan:</b> Back (ikut-jari).</li>
+        <li><b>Tarik dari atas:</b> Quick Panel &amp; notifikasi · <b>Tarik turun di Start:</b> Search.</li>
+        <li><b>Di Start:</b> geser kiri ke All Apps, tahan tile untuk <b>Edit Start</b>.</li>
+        <li><b>PIN contoh:</b> <code>123456</code> · <b>Volume fisik:</b> <code>PageUp</code> / <code>PageDown</code>.</li>
+      </ul>
+    </div>
+  </aside>
+</div>
+
+<!-- 1. Core Design System & Native Phone Engine (Source of Truth) -->
+<script src="core/icons.js"></script>
+<script src="core/data.js"></script>
+<script src="core/components.js"></script>
+<script src="core/phone.js"></script>
+
+<!-- 2. OS Shell Modules -->
+<script src="shell/start/shell.js"></script>
+<script src="shell/lock/shell.js"></script>
+<script src="shell/quick-panel/shell.js"></script>
+<script src="shell/task-view/shell.js"></script>
+<script src="shell/all-apps/shell.js"></script>
+<script src="shell/search/shell.js"></script>
+<script src="shell/system-moments/shell.js"></script>
+<script src="shell/system-tools/shell.js"></script>
+<script src="shell/dialogs/shell.js"></script>
+
+<!-- 3. 18 Native KADAR Apps (1 Folder = 1 App) -->
+<script src="apps/calculator/app.js"></script>
+<script src="apps/calendar/app.js"></script>
+<script src="apps/camera/app.js"></script>
+<script src="apps/clock/app.js"></script>
+<script src="apps/compass/app.js"></script>
+<script src="apps/contacts/app.js"></script>
+<script src="apps/files/app.js"></script>
+<script src="apps/memory/app.js"></script>
+<script src="apps/messages/app.js"></script>
+<script src="apps/music/app.js"></script>
+<script src="apps/notes/app.js"></script>
+<script src="apps/phone/app.js"></script>
+<script src="apps/photos/app.js"></script>
+<script src="apps/recorder/app.js"></script>
+<script src="apps/settings/app.js"></script>
+<script src="apps/tasks/app.js"></script>
+<script src="apps/water/app.js"></script>
+<script src="apps/weather/app.js"></script>
+
+<!-- 4. Gallery Metadata & Theme Switcher -->
+<script src="core/specimens.js"></script>
+
+<!-- 5. Mini OS & AOSP Extensions (running natively on Phone.prototype) -->
+<script src="core/extensions.js"></script>
+<script src="shell/system-moments/extensions.js"></script>
+<script src="apps/settings/aosp.js"></script>
+<script src="apps/camera/qr.js"></script>
+<script src="apps/terminal/app.js"></script>
+<script src="apps/browser/app.js"></script>
+<script src="apps/android-apps/app.js"></script>
+<script src="apps/dev-hardware/app.js"></script>
+
+<script>
+(function () {
+  'use strict';
+
+  /* Tambahkan 4 app ekstensi Mini OS ke daftar All Apps & Search (khusus di Simulator) */
+  [
+    ['Android apps', 'Android', 'android_hub', 12],
+    ['Browser', 'Globe', 'browser', 28],
+    ['Developer', 'Cpu', 'devhub', 3],
+    ['Terminal', 'Cpu', 'terminal', 6],
+  ].forEach(item => {
+    if (!APPS.some(a => a[2] === item[2])) APPS.push(item);
+  });
+  APPS.sort((a, b) => a[0].localeCompare(b[0]));
+
+  /* Peta sumber file 1-folder-1-app untuk panel inspeksi */
+  const SRC_MAP = {
+    start: 'shell/start/shell.js', edit: 'shell/start/shell.js',
+    boot: 'shell/lock/shell.js', lock: 'shell/lock/shell.js', pinpad: 'shell/lock/shell.js', pinset: 'shell/lock/shell.js', setup: 'shell/lock/shell.js',
+    quick: 'shell/quick-panel/shell.js', notif: 'shell/quick-panel/shell.js', banner: 'shell/quick-panel/shell.js',
+    recent: 'shell/task-view/shell.js', opening: 'shell/task-view/shell.js', droid: 'shell/task-view/shell.js', brave: 'shell/task-view/shell.js', aurora: 'shell/task-view/shell.js',
+    apps: 'shell/all-apps/shell.js', ctx: 'shell/all-apps/shell.js',
+    search: 'shell/search/shell.js',
+    volume: 'shell/system-moments/shell.js', alarm: 'shell/system-moments/shell.js', timeup: 'shell/system-moments/shell.js', power: 'shell/system-moments/shell.js', gone: 'shell/system-moments/shell.js', ringing: 'shell/system-moments/shell.js',
+    emergency: 'shell/system-moments/extensions.js', usbmode: 'shell/system-moments/extensions.js', screenrec: 'shell/system-moments/extensions.js',
+    limits: 'shell/system-tools/shell.js', saver: 'shell/system-tools/shell.js', clip: 'shell/system-tools/shell.js', crop: 'shell/system-tools/shell.js', backup: 'shell/system-tools/shell.js', update: 'shell/system-tools/shell.js',
+    dlg: 'shell/dialogs/shell.js', shs: 'shell/dialogs/shell.js', perm: 'shell/dialogs/shell.js', tst: 'shell/dialogs/shell.js', states: 'shell/dialogs/shell.js', form: 'shell/dialogs/shell.js', picker: 'shell/dialogs/shell.js', share: 'shell/dialogs/shell.js', openw: 'shell/dialogs/shell.js',
+    editor: 'core/phone.js',
+    calc: 'apps/calculator/app.js',
+    calendar: 'apps/calendar/app.js', event: 'apps/calendar/app.js',
+    camera: 'apps/camera/app.js', camera_qr: 'apps/camera/qr.js',
+    clock: 'apps/clock/app.js',
+    compass: 'apps/compass/app.js',
+    contacts: 'apps/contacts/app.js', person: 'apps/contacts/app.js',
+    files: 'apps/files/app.js', view: 'apps/files/app.js',
+    system: 'apps/memory/app.js',
+    sms: 'apps/messages/app.js',
+    music: 'apps/music/app.js',
+    notes: 'apps/notes/app.js',
+    phone: 'apps/phone/app.js', call: 'apps/phone/app.js',
+    photos: 'apps/photos/app.js',
+    recorder: 'apps/recorder/app.js',
+    settings: 'apps/settings/app.js',
+    aosp_privacy: 'apps/settings/aosp.js', aosp_a11y: 'apps/settings/aosp.js', aosp_lang: 'apps/settings/aosp.js', aosp_defaults: 'apps/settings/aosp.js', aosp_storage: 'apps/settings/aosp.js', aosp_hotspot: 'apps/settings/aosp.js', aosp_mobile: 'apps/settings/aosp.js', aosp_reset: 'apps/settings/aosp.js',
+    tasks: 'apps/tasks/app.js',
+    health: 'apps/water/app.js',
+    weather: 'apps/weather/app.js',
+    terminal: 'apps/terminal/app.js',
+    browser: 'apps/browser/app.js',
+    android_hub: 'apps/android-apps/app.js',
+    devhub: 'apps/dev-hardware/app.js', bench3d: 'apps/dev-hardware/app.js', degraded: 'apps/dev-hardware/app.js',
+  };
+
+  /* Kumpulkan metadata seluruh layar dari CAP (Source of Truth) + KADAR_EXT_SCREENS */
+  const META = {};
+  CAP.forEach(([group, list]) => {
+    Object.entries(list).forEach(([id, [title, desc]]) => {
+      META[id] = { title, desc, group };
+    });
+  });
+  KADAR_EXT_SCREENS.forEach(s => {
+    META[s.id] = { title: s.name, desc: s.desc, group: s.group };
+  });
+
+  /* Mount 1 instance Phone ASLI KADAR */
+  const host = document.getElementById('phoneHost');
+  Phone.prototype.id = 0;
+  const phone = new Phone(host, 'start');
+  phone.id = 0;
+  host.ph = phone;
+  phone.at = null;
+  phone.draw();
+
+  /* Sinkronisasi panel samping setiap kali phone.draw() terpanggil */
+  const jumpSelect = document.getElementById('jumpSelect');
+  const origDraw = phone.draw.bind(phone);
+  function syncUI() {
+    const id = phone.scr;
+    const m = META[id] || { title: id, desc: '' };
+    document.getElementById('curTitle').textContent = m.title;
+    document.getElementById('curId').textContent = id;
+    document.getElementById('curSrc').textContent = SRC_MAP[id] || 'core/phone.js';
+    document.getElementById('curDesc').textContent = m.desc || '';
+    if (jumpSelect.value !== id && [...jumpSelect.options].some(o => o.value === id)) {
+      jumpSelect.value = id;
+    }
+    document.querySelectorAll('[data-jump]').forEach(b => b.classList.toggle('on', b.dataset.jump === id));
+  }
+  phone.draw = function () {
+    origDraw();
+    syncUI();
+  };
+
+  /* Sinkronkan switcher tema/aksen di header dengan phone */
+  if (sw) {
+    sw.addEventListener('click', () => phone.draw());
+  }
+
+  /* Isi dropdown Quick Jump */
+  let selHtml = '';
+  CAP.forEach(([group, list]) => {
+    const opts = Object.entries(list)
+      .filter(([id]) => !['keyboard', 'banner', 'volume'].includes(id))
+      .map(([id, [title]]) => `<option value="${id}">${esc(title)} (${id})</option>`)
+      .join('');
+    if (opts) selHtml += `<optgroup label="${esc(group)}">${opts}</optgroup>`;
+  });
+  const extGroups = {};
+  KADAR_EXT_SCREENS.forEach(s => {
+    (extGroups[s.group] = extGroups[s.group] || []).push(s);
+  });
+  Object.entries(extGroups).forEach(([group, list]) => {
+    selHtml += `<optgroup label="${esc(group)}">${list.map(s => `<option value="${s.id}">${esc(s.name)} (${s.id})</option>`).join('')}</optgroup>`;
+  });
+  jumpSelect.innerHTML = selHtml;
+
+  function jumpTo(id) {
+    phone.pop = null;
+    phone.kb = 0;
+    phone.sy = 0;
+    if (id === 'boot') {
+      phone.scr = 'boot';
+      phone.draw();
+      clearTimeout(phone.bo);
+      phone.bo = setTimeout(() => { if (phone.scr === 'boot') { phone.scr = 'lock'; phone.draw(); } }, MO.boot.ms);
+      return;
+    }
+    if (id === 'settings') phone.set = 'root';
+    if (id === 'quick') { phone.from = phone.scr === 'quick' ? 'start' : phone.scr; phone.qx = 0; phone.qe = 0; }
+    if (id === 'ringing') return phone.incoming();
+    phone.scr = id;
+    phone.draw();
+  }
+
+  jumpSelect.onchange = () => jumpTo(jumpSelect.value);
+  document.querySelectorAll('[data-jump]').forEach(b => {
+    b.onclick = () => jumpTo(b.dataset.jump);
+  });
+
+  /* Tombol fisik samping */
+  document.getElementById('hwVolUp').onclick = () => phone.hud(10);
+  document.getElementById('hwVolDn').onclick = () => phone.hud(-10);
+  document.getElementById('btnVolUp').onclick = () => phone.hud(10);
+  document.getElementById('btnVolDn').onclick = () => phone.hud(-10);
+  document.getElementById('btnCall').onclick = () => phone.incoming();
+
+  let pwrTimer = null;
+  let pwrHeld = false;
+  const hwPwr = document.getElementById('hwPower');
+  hwPwr.addEventListener('pointerdown', () => {
+    pwrHeld = false;
+    pwrTimer = setTimeout(() => {
+      pwrHeld = true;
+      jumpTo('power');
+    }, 450);
+  });
+  hwPwr.addEventListener('pointerup', () => {
+    clearTimeout(pwrTimer);
+    if (pwrHeld) return;
+    if (phone.scr === 'gone') jumpTo('lock');
+    else if (phone.scr === 'lock') { phone.dead = 'po'; jumpTo('gone'); }
+    else jumpTo('lock');
+  });
+  hwPwr.addEventListener('pointerleave', () => clearTimeout(pwrTimer));
+
+  window.addEventListener('keydown', e => {
+    if (e.key === 'PageUp') { e.preventDefault(); phone.hud(10); }
+    if (e.key === 'PageDown') { e.preventDefault(); phone.hud(-10); }
+  });
+
+  /* URL query support (?screen=weather&theme=light&accent=teal&guide=1) */
+  const q = new URLSearchParams(location.search);
+  if (q.get('guide')) { root.classList.add('guides'); paint(); }
+  if (q.get('theme')) { root.dataset.theme = q.get('theme'); root.dataset.accent = q.get('accent') || 'blue'; paint(); phone.draw(); }
+  else if (q.get('accent')) { root.dataset.accent = q.get('accent'); paint(); phone.draw(); }
+  if (q.get('screen') && META[q.get('screen')]) jumpTo(q.get('screen'));
+  else syncUI();
+
+  window.SIM_PHONE = phone;
+  window.SIM_JUMP = jumpTo;
+
+  /*VERIFY_HOOK*/
+  const loop = t => {
+    phone.tick(KEEP ? 0 : t);
+    requestAnimationFrame(loop);
+  };
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+/* App — Photos */
+Object.assign(Phone.prototype, {
+ /* ---- PHOTOS: sebulan jadi sisir, geser untuk berpindah hari ---- */
+ photos(){const d=this.pd,n=SHOTS[d],W=[...Array(n)].map((_,i)=>({i,k:d*7+i*3,v:[5,3,2.4,2,1.6,1.4,1.2][i]})).filter(x=>!this.hidden[x.k]),comb=`<div class="row" data-d="pd" style="bottom:${this.pic<0?30:92}px;height:96px;left:12px;right:12px">${SHOTS.map((c,i)=>`<i style="position:absolute;left:${i*14}px;bottom:18px;width:11px;height:${4+c*9.5}px;border-radius:3px;background:${i===d?'var(--acc)':mix(34)}"></i>${(i+1)%5===0||i===d?`<span class="q" style="position:absolute;left:${i*14-4}px;width:20px;text-align:center;bottom:0;font-size:12px;${i===d?'color:var(--fg)':''}">${i+1}</span>`:''}`).join('')}</div>`;
+  if(this.pic>=0)return`<div style="position:absolute;inset:0 0 190px;overflow:hidden">${scene(this.pic)}</div>${comb}<div class="deck">${[['Heart','fav','Favourite'],['Share','share','Share'],['Sliders','edit','Edit'],['Trash','del','Delete']].map(([i,a,l])=>`<button class="k f1 ${a==='fav'&&this.fav[this.pic]?'go':''}" data-a="ph:${a}" aria-label="${l}">${ico(i)}</button>`).join('')}<button class="k f1" data-a="back" aria-label="Close">${ico('Close')}</button></div>`;
+  return`<div class="hd">December ${d+1}<small>${n?n+(n>1?' photos':' photo'):'No photos this day'}</small></div><div class="row" style="top:96px;left:12px;height:404px">${n?tree(W,0,0,340,408).map(b=>`<button class="blk" data-a="pic:${b.o.k}" aria-label="Photo ${b.o.i+1}" style="left:${b.x}px;top:${b.y}px;width:${b.w-4}px;height:${b.h-4}px;border-radius:var(--r-petak)">${scene(b.o.k)}</button>`).join(''):`<div style="color:var(--ter);position:absolute;left:10px;top:20px">${ico('Photos',72)}</div>`}</div>${comb}`},
+
+ do_ph(v){const k=this.pic;if(v==='fav'){this.fav[k]^=1;return this.draw()}if(v==='share')return this.go('share',{op:1});if(v==='edit')return this.go('crop',{pedit:1,ct:0,cb:100});
+  this.hidden[k]=1;this.pic=-1;this.undo_('Photo deleted',()=>delete this.hidden[k])},
+});

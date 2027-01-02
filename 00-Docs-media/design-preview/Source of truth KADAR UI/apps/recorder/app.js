@@ -1,0 +1,7 @@
+/* App — Recorder */
+Object.assign(Phone.prototype, {
+ /* ---- RECORDER ---- */
+ recorder(){const s=this.ro?(performance.now()-this.rst)/1000:0,mx=Math.max(...this.recs.map(r=>r[1]));return`<div class="hd">Recorder<small>Sample recordings, no sound yet</small></div><div class="big" style="position:absolute;left:24px;top:92px;font-size:104px">${p2(s/60)}:${p2(s%60)}</div><div class="row" style="top:206px;height:96px;display:flex;align-items:center;gap:3px;padding:0 12px">${[...Array(48)].map((_,i)=>`<i style="flex:1;border-radius:2px;height:${this.ro?8+88*Math.abs(Math.sin(i*.8+s*7)*Math.sin(i*.19-s*2.3)):4}px;background:${this.ro?'var(--acc)':mix(34)}"></i>`).join('')}</div><div class="row" style="top:326px;left:12px;right:12px">${this.recs.slice(0,3).map(([n,d],i)=>{const on=this.ri===i,at=on?Math.min(d,(performance.now()-this.rt0)/1000):0;return track(`${ico(on?'Pause':'Play',20)} <span class="two">${n}</span><small>${on?p2(at/60)+':'+p2(at%60)+' / ':''}${p2(d/60)}:${p2(d%60)}</small>`,on?at/Math.min(12,d)*100:d/mx*100,56,{n:on?100:34,at:`data-a="play_:${i}" data-l="hold:rec.${i}"`})}).join('')||'<div class="q" style="padding:12px;font-size:14px">No recordings yet. Tap Record to make one.</div>'}</div><div class="deck"><button class="k go f1" data-a="rc:go">${ico(this.ro?'Stop':'Record',24)} ${this.ro?'Stop':'Record'}</button></div>`},
+
+ do_play_(v){const i=+v;if(this.ri===i)this.ri=-1;else{this.ri=i;this.rt0=performance.now()}this.draw()},
+});

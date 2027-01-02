@@ -1,0 +1,11 @@
+/* App — Messages (SMS) */
+Object.assign(Phone.prototype, {
+ /* ---- MESSAGES: isi baris = panjang percakapan ---- */
+ sms(){if(this.th>=0){const[n,,m]=this.msgs[this.th];return`<div style="position:absolute;left:0;right:0;top:80px;bottom:${this.kb?350:98}px;overflow:hidden;display:flex;flex-direction:column;justify-content:end;gap:4px;padding:0 12px">${m.map(([me,x],b)=>`<div data-l="hold:bub.${b}" style="align-self:${me?'end':'start'};max-width:82%;padding:10px 12px;border-radius:var(--r-tombol);font-size:16px;line-height:1.35;${me?tint(100):'background:var(--card)'}">${esc(x)}</div>`).join('')}</div>${head('Phone','Call','pr_:x')}<div class="hd">${n}<small>Sample messages, no modem yet</small></div><div class="deck" style="${this.kb?'bottom:288px;height:50px':''}"><button class="k f1" data-a="kb" style="height:100%;justify-content:start;padding:0 16px;font-size:16px;overflow:hidden;white-space:nowrap"><span style="${this.draft||this.kb?'':'color:var(--ter)'}">${this.kb||this.draft?this.text():'Message'}</span></button><button class="k go" data-a="sm:send" aria-label="Send" style="height:100%">${ico('Send')}</button></div>${this.kbd()}`}
+  const u=this.msgs.reduce((a,x)=>a+x[1],0),mx=Math.max(...this.msgs.map(x=>x[2].length));return`${hero(u,'unread','Longer bar, longer conversation')}${this.msgs.length?'':stateView('Messages','No conversations','Start one with New message.')}<div class="row" style="top:152px;left:12px;right:12px">${this.msgs.map(([n,new_,m],i)=>track(`<span class="two">${n}<small>${esc(m.at(-1)?.[1]||'No messages yet')}</small></span><small>${new_||''}</small>`,m.length/mx*100,64,{n:new_?100:34,at:`data-a="sm:t${i}" data-l="hold:sms.${i}"`})).join('')}</div><div class="deck"><button class="k go f1" data-a="newm">${ico('Edit')} New message</button></div>`},
+
+ thread(name){let i=this.msgs.findIndex(m=>m[0]===name);if(i<0){this.msgs.push([name,0,[]]);i=this.msgs.length-1}this.msgs[i][1]=0;this.draft='';this.cr=0;if(this.scr==='sms'){this.th=i;return this.draw()}this.go('sms',{th:i,thx:1})},
+
+ do_pr_(){this.dial(this.msgs[this.th][0])},
+ do_newm(){this.ask({title:'New message to',items:PEOPLE.slice(0,7).map(p=>['User',p[0],()=>this.thread(p[0])])})},
+});

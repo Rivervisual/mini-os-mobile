@@ -1,0 +1,11 @@
+/* KADAR Design System — Tokens (Source of Truth) */
+@font-face{font-family:Inter;src:url('../../../../04-mini-os/crates/os-ui/assets/Inter.ttf')}
+/* Token: warna per tema, lalu sudut */
+:root{--r-sel:5px;--r-petak:7px;--r-tombol:14px;--r-lembar:20px;--r-layar:26px;--r-bulat:50%;--sp-1:4px;--sp-1-5:6px;--sp-2:8px;--sp-3:12px;--sp-4:16px;--sp-5:20px;--sp-6:24px;--sp-8:32px}
+[data-theme=dark]{color-scheme:dark;--out:#0b0c0f;--base:#16171b;--card:#212227;--fg:#fff;--sec:#b8bcc6;--ter:#7a7f8b;--line:rgba(255,255,255,.1);--on:#071018}
+[data-theme=light]{color-scheme:light;--out:#dfe2e8;--base:#f3f4f6;--card:#fff;--fg:#1a1a1a;--sec:#5b5f68;--ter:#7c808a;--line:rgba(0,0,0,.09);--on:#fff}
+[data-theme=dark][data-accent=blue]{--acc:#60cdff}[data-theme=light][data-accent=blue]{--acc:#0078d4}
+[data-theme=dark][data-accent=teal]{--acc:#4cc2b7}[data-theme=light][data-accent=teal]{--acc:#038387}
+[data-theme=dark][data-accent=orchid]{--acc:#c29df1}[data-theme=light][data-accent=orchid]{--acc:#8764b8}
+[data-theme=dark][data-accent=rust]{--acc:#f78a4f}[data-theme=light][data-accent=rust]{--acc:#ca5010}
+[data-theme=dark][data-accent=forest]{--acc:#6ccb5f}[data-theme=light][data-accent=forest]{--acc:#107c10}

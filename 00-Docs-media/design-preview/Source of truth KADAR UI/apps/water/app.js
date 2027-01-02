@@ -1,0 +1,7 @@
+/* App — Water (Health) */
+Object.assign(Phone.prototype, {
+ /* ---- WATER ---- */
+ health(){const n=this.cup,G=this.goal,l=G-n;return`<button class="k" data-a="goal" style="position:absolute;right:12px;top:34px;z-index:3;color:var(--fg);height:44px;font-size:14px">Goal ${G}</button><div class="lay" data-d="water">${level(`<div class="hd">Water<small>Drag the surface, or add a cup</small></div>${[...Array(G)].map((_,i)=>`<i style="position:absolute;right:0;top:${100-(i+1)/G*82}%;width:${i===G-1?40:16}px;height:1.5px;background:currentColor;opacity:.4"></i>`).join('')}<div class="big" style="position:absolute;left:24px;top:250px;font-size:220px">${n}</div><div style="position:absolute;left:24px;top:474px;font-size:16px">${l?`${l} more cup${l>1?'s':''} to go`:'Full. Well done'}<small class="q" style="display:block;margin-top:4px;font-size:13px">${(n*.25).toFixed(2)} of ${(G*.25).toFixed(1).replace('.0','')} litres</small></div>`,n/G*82,1)}</div><div class="deck"><button class="k f1" data-a="cup:1" style="background:var(--base);color:var(--fg)">${ico('Water',24)} Add a cup</button><button class="k" data-a="cup:-1" aria-label="Remove a cup">${ico('Minus')}</button></div>`},
+
+ do_goal(){this.ask({title:'Daily goal',msg:'This week: 6, 8, 5, 7, 8, 4 cups',items:[6,8,10,12].map(n=>['Water',n+' cups',()=>{this.goal=n;this.cup=Math.min(this.cup,n);this.draw()},n===this.goal?'Now':''])})},
+});

@@ -1,0 +1,9 @@
+/* Shell — All Apps & Context Menu */
+Object.assign(Phone.prototype, {
+ ctx(){const A=APPS.find(x=>x[2]===this.mapp)||APPS[0],k=APPS.indexOf(A),y=cl(96+k*52-this.sy,96,490);return this.apps()+(this.op?`<div class="dim" data-a="ui:close"></div><div style="position:absolute;z-index:11;left:12px;right:12px;top:${y}px">${track(`${ico(A[1])} ${A[0]}<small>${A[3]} min</small>`,A[3]/41*100,48,{n:34,st:'background:var(--card)'})}</div><div class="menu" style="left:56px;top:${y>300?y-204:y+56}px">${[['ExternalLink','Open'],['Pin','Pin to Start'],['Info','App info'],['Trash','Uninstall']].map(([i,l])=>plain(i,l,'','','data-a="ui:close"')).join('')}</div>`:'')},
+
+ /* ---- ALL APPS: daftar sekaligus waktu layar ---- */
+ rows(){const L=APPS.filter(a=>a[0].toLowerCase().includes(this.q.trim().toLowerCase()));if(this.sort)L.sort((a,b)=>b[3]-a[3]);return L.map(([n,i,a,m])=>track(`${ico(i)} ${n}<small>${m} min</small>`,m/41*100,48,{n:34,at:`data-a="open:${a}" data-l="menu:${a}"`,st:'background:none'})).join('')||'<div class="q" style="padding:12px;font-size:14px">No app with that name.</div>'},
+
+ apps(){return`<div class="lay" data-d="sc"><div class="sc" data-h="${this.kb?194:446}" style="top:96px;left:12px;right:12px">${this.rows()}</div></div><div style="position:absolute;inset:0 0 auto;height:96px;background:var(--base)"><div class="hd">All apps<small>The bar is today’s screen time</small></div></div><div class="foot" style="height:${this.kb?350:98}px"></div><div class="deck" style="${this.kb?'bottom:288px;height:50px':''}"><button class="k f1" data-a="kb" aria-label="Search apps" style="justify-content:start;padding:0 16px;height:100%;font-size:16px">${ico('Search',20)}<span style="${this.q||this.kb?'':'color:var(--ter)'}">${this.kb||this.q?this.text():'Search'}</span></button><button class="k ${this.sort?'on':''}" data-a="sort" aria-label="Sort by use" style="height:100%">${ico('Sort')}</button></div>${this.kbd()}</div>`},
+});
